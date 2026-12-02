@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV Glossary | AVTOOLS</title>
+<meta name="description" content="A searchable glossary of audio, video, lighting, display, networking and live production terms used across the AV industry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0F1115;--bg2:#12151B;--card:#171A21;--line:#2A2F3A;--line2:#3A4150;--text:#ECEEF2;--muted:#A3AAB8;--accent:#FF5A47}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--text);text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.mono{font-family:'JetBrains Mono',monospace}
+.disp{font-family:'Space Grotesk',sans-serif}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{padding-top:20px;padding-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.02em}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:block}
+nav.main{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+nav.main a{padding:12px 16px;font-size:15px;color:var(--muted)}
+nav.main a:hover{color:var(--accent)}
+nav.main a.current{color:var(--text);border-bottom:2px solid var(--accent)}
+nav.main a.btn{background:var(--accent);color:#0F1115;font-weight:600;border-radius:6px;padding:12px 20px}
+nav.main a.btn:hover{color:#0F1115;opacity:.9}
+.crumbs{padding:20px 0 0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crumbs a{color:var(--muted);padding:8px 0;display:inline-block}
+.crumbs a:hover{color:var(--accent)}
+.hero{padding:40px 0 40px}
+.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h1{margin:12px 0 16px;font-weight:700;font-size:56px;line-height:1.04;letter-spacing:-.02em}
+.lead{margin:0;font-size:19px;line-height:1.55;color:var(--muted);max-width:640px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.96);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .wrap{padding-top:16px;padding-bottom:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field.search{flex:2 1 320px}
+.field.sel{flex:1 1 200px}
+.field input,.field select{width:100%;height:48px;background:var(--card);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:0 14px;font-size:16px;font-family:'Inter',system-ui,sans-serif}
+.field input::placeholder{color:#8A92A1}
+.field select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23A3AAB8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6l5 5 5-5'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+.count{padding:24px 0 8px;font-size:14px;color:var(--muted)}
+.grid{display:flex;flex-wrap:wrap;gap:20px;padding:16px 0 80px}
+.card{flex:1 1 340px;min-width:0;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.card .cat{font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.card h2{margin:0;font-size:21px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.card p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.empty{display:none;padding:56px 0 96px;flex-direction:column;gap:16px;align-items:flex-start}
+.empty h2{margin:0;font-size:28px}
+.empty p{margin:0;color:var(--muted);font-size:17px}
+.empty button,.reset{background:var(--accent);color:#0F1115;border:0;border-radius:6px;padding:14px 22px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Inter',system-ui,sans-serif}
+footer.foot{border-top:1px solid var(--line);margin-top:auto;background:var(--bg2)}
+footer.foot .wrap{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+footer.foot .links{display:flex;flex-wrap:wrap;gap:8px}
+footer.foot .links a{padding:12px;font-size:14px;color:var(--muted)}
+footer.foot .links a:hover{color:var(--accent)}
+.note{font-size:14px;color:var(--muted)}
+@media (max-width:640px){h1{font-size:40px}.lead{font-size:17px}.bar{position:static}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html" class="current" aria-current="page">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#resources">Resources</a><span aria-hidden="true">/</span><span>Glossary</span></div>
+<section class="hero">
+<div class="eyebrow mono">Resources</div>
+<h1 class="disp">AV glossary</h1>
+<p class="lead">Plain-English definitions for the terms you hear across video, audio, lighting, displays, networking and live production. Search, filter by area, and sort however suits you.</p>
+</section>
+</div>
+
+<div class="bar" role="search">
+<div class="wrap">
+<div class="field search">
+<label for="q" class="mono">Search</label>
+<input id="q" type="search" placeholder="Search terms or definitions, e.g. genlock" autocomplete="off">
+</div>
+<div class="field sel">
+<label for="cat" class="mono">Category</label>
+<select id="cat"></select>
+</div>
+<div class="field sel">
+<label for="sort" class="mono">Order</label>
+<select id="sort">
+<option value="az">A to Z</option>
+<option value="za">Z to A</option>
+<option value="cat">By category, then A to Z</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="count mono" id="count" role="status" aria-live="polite"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty">
+<h2 class="disp">No terms found</h2>
+<p>Nothing matches that search. Try a shorter word, or clear the filters.</p>
+<button type="button" id="clear">Clear search and filters</button>
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Definitions are written for quick reference. Always check critical specs against manufacturer documentation.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top" id="toTop">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+var V="Video",A="Audio",D="Display",S="Signal & Cables",N="Networking",L="Lighting",M="Media Servers",P="Live Production",G="Staging & Power";
+var T=[
+/* VIDEO */
+["Aspect ratio",V,"The relationship between an image's width and height, written as two numbers such as 16:9 or 4:3."],
+["Resolution",V,"The number of pixels in an image, given as width by height, for example 1920 x 1080."],
+["Full HD (1080p)",V,"A 1920 x 1080 image. The p means every frame is drawn as a complete picture."],
+["UHD / 4K",V,"A 3840 x 2160 image, which has four times as many pixels as 1080p. Often called 4K in consumer and live use."],
+["DCI 4K",V,"The 4096 x 2160 cinema standard defined by Digital Cinema Initiatives. Slightly wider than UHD."],
+["Frame rate",V,"How many individual images are shown each second, measured in frames per second (fps). Common rates include 24, 25, 30, 50 and 60."],
+["Progressive scan",V,"A way of showing video where each frame is drawn as one whole image from top to bottom. Marked with a p, as in 1080p."],
+["Interlaced",V,"A way of showing video where each frame is split into two fields of alternating lines. Marked with an i, as in 1080i."],
+["Timecode",V,"A running address for every frame, shown as hours:minutes:seconds:frames, used to line up video, audio and cues."],
+["Drop-frame timecode",V,"A 29.97 fps timecode variant that skips certain frame numbers, not actual frames, so the count stays in step with a real clock."],
+["LTC (linear timecode)",V,"Timecode carried as an audio-style signal, usually over an XLR or jack cable, so it can be sent between devices."],
+["MTC (MIDI timecode)",V,"Timecode sent over a MIDI connection, commonly used to sync lighting, sound and show control."],
+["SMPTE",V,"The Society of Motion Picture and Television Engineers, which publishes many video standards. Often used as shorthand for SMPTE timecode."],
+["Genlock",V,"Locking the timing of several video devices to one shared reference so their frames start at exactly the same moment."],
+["Tri-level sync",V,"A reference signal used to genlock HD video equipment."],
+["Black burst",V,"An analogue reference signal used to genlock standard definition and some HD equipment."],
+["Codec",V,"Software or hardware that compresses and decompresses audio or video. The name comes from coder-decoder."],
+["H.264 (AVC)",V,"A very widely supported video codec that gives good quality at modest bitrates. Used for streaming, recording and delivery."],
+["H.265 (HEVC)",V,"The successor to H.264. It can deliver similar quality at roughly half the bitrate but needs more processing power."],
+["ProRes",V,"A family of high-quality video codecs from Apple, popular in editing and post-production."],
+["Container",V,"The file wrapper, such as MP4, MOV or MKV, that holds video, audio and metadata together. It is separate from the codec."],
+["Bitrate",V,"The amount of data used per second of video or audio, usually in Mbps. Higher bitrates generally mean better quality and larger files."],
+["Bit depth",V,"How many bits describe each colour channel. 8-bit gives 256 levels per channel, 10-bit gives 1,024."],
+["Chroma subsampling",V,"Storing less colour detail than brightness detail to save bandwidth. Written as ratios like 4:4:4, 4:2:2 and 4:2:0."],
+["Colour space",V,"The range of colours a system can capture or display, for example Rec. 709, Rec. 2020 or DCI-P3."],
+["Rec. 709",V,"The standard colour space and gamma for HD video."],
+["Rec. 2020",V,"The wide colour gamut standard used for UHD and HDR content."],
+["DCI-P3",V,"A wide colour space originally defined for digital cinema, now used by many displays and projectors."],
+["HDR",V,"High dynamic range. Video with a wider range between the darkest and brightest parts of the picture than standard video."],
+["Gamma",V,"A curve that describes how signal values map to displayed brightness. Mismatched gamma makes images look too dark or washed out."],
+["Letterbox",V,"Black bars above and below a picture, used when a wider image is shown in a taller frame."],
+["Pillarbox",V,"Black bars on the left and right of a picture, used when a narrower image is shown in a wider frame."],
+["Overscan",V,"When a display crops the edges of the picture. It can cut off graphics placed near the border."],
+["Safe area",V,"The central part of the frame that is guaranteed to be visible on every display. Keep titles and key graphics inside it."],
+["Chroma key",V,"Removing a solid background colour, usually green or blue, so another image can show through behind the subject."],
+["Key and fill",V,"A pair of signals used for graphics. The fill is the picture and the key is a matte that says which parts are transparent."],
+["Lower third",V,"A graphic placed in the lower part of the screen, usually naming a person or topic."],
+["Test pattern",V,"A standard image used to check alignment, colour, geometry and brightness of cameras, displays and projectors."],
+["Colour bars",V,"A test pattern of coloured vertical bars used to check and match colour and levels across devices."],
+["Proxy",V,"A smaller, lighter copy of a media file used for smooth editing or playback, replaced by the full-quality file later."],
+["Scaler",V,"A device or process that changes the resolution of a video signal, for example from 1080p to 4K."],
+["Frame sync",V,"A device that buffers an incoming source so it lines up with the house reference, preventing glitches when switching."],
+["Cross-converter",V,"A converter that changes a video signal between formats, such as different resolutions or frame rates."],
+["Embedder / de-embedder",V,"Devices that add audio into a digital video signal, or pull it back out of one."],
+["Latency (video)",V,"The delay between an image being captured or sent and it appearing on the display. Lower is better for live work."],
+/* AUDIO */
+["Decibel (dB)",A,"A logarithmic unit used to compare levels. A change of 6 dB roughly doubles or halves voltage, and 3 dB doubles or halves power."],
+["dBu",A,"A decibel level referenced to 0.775 volts. The standard way to describe professional line level."],
+["dBV",A,"A decibel level referenced to 1 volt, often used for consumer and some installed equipment."],
+["SPL",A,"Sound pressure level, measured in dB. It describes how loud something is at a particular point."],
+["Gain",A,"How much a signal is amplified at an input stage. Set too high it distorts, too low it adds noise."],
+["Gain staging",A,"Setting the level at each point in a signal chain so the signal stays strong, clean and away from clipping."],
+["Headroom",A,"The safety margin between normal operating level and the point where a system clips or distorts."],
+["Clipping",A,"Distortion that happens when a signal is pushed past the maximum a device can handle."],
+["Noise floor",A,"The level of background noise inherent in a system when no signal is present."],
+["Signal-to-noise ratio",A,"The difference between the wanted signal and the noise floor, in dB. A higher figure means a cleaner signal."],
+["Phantom power",A,"A 48 volt supply sent down a microphone cable to power condenser microphones and active DI boxes."],
+["Balanced audio",A,"A cable arrangement with two signal conductors that carry opposite polarity, letting interference cancel out over long runs."],
+["Unbalanced audio",A,"A simpler two-conductor connection that is more prone to noise, best kept to short cable runs."],
+["XLR",A,"A three-pin locking connector used for balanced microphone and line-level audio."],
+["TRS",A,"Tip-ring-sleeve. A three-contact jack that can carry balanced mono audio or unbalanced stereo."],
+["TS",A,"Tip-sleeve. A two-contact jack typically used for unbalanced instrument and line signals."],
+["Speakon",A,"A locking connector designed for connecting amplifiers to loudspeakers."],
+["DI box",A,"A direct injection box. It converts an unbalanced, high-impedance signal into a balanced, low-impedance one for a mixer."],
+["Preamp",A,"A circuit that raises the level of a small signal, such as a microphone, up to line level."],
+["Fader",A,"A sliding control that adjusts the level of a channel or group on a mixing console."],
+["Aux send",A,"An output from each channel that feeds a separate mix, such as monitors or effects."],
+["Subgroup",A,"A bus that combines several channels so they can be controlled together with one fader."],
+["VCA",A,"Voltage controlled amplifier. A fader that controls the level of several channels without combining their audio."],
+["Matrix",A,"A mixer output section that creates separate mixes from groups, used for zones, delays and broadcast feeds."],
+["Insert",A,"A connection point in a channel that sends the signal out to a processor, such as a compressor, and returns it."],
+["Feedback",A,"A loud howl or squeal caused when a microphone picks up its own amplified sound from a speaker."],
+["Compressor",A,"A processor that reduces the difference between the loudest and quietest parts of a signal."],
+["Limiter",A,"A processor that prevents a signal from going above a set level."],
+["Gate",A,"A processor that mutes a signal below a set threshold, used to cut background noise between phrases."],
+["EQ (equalizer)",A,"A tool that boosts or cuts parts of the frequency spectrum to shape tone."],
+["Parametric EQ",A,"An equalizer where frequency, gain and bandwidth of each band can all be adjusted."],
+["High-pass filter (HPF)",A,"A filter that removes low frequencies below a set point, used to cut rumble and handling noise."],
+["Crossover",A,"A filter that splits an audio signal into frequency ranges and sends each to the right speaker, such as subs and tops."],
+["DSP",A,"Digital signal processing. Processing audio, or video, with a digital processor for tasks like EQ, delay and routing."],
+["Time alignment",A,"Adjusting delay so sound from different speakers arrives at the listener together."],
+["Delay speaker",A,"A loudspeaker placed further from the stage and delayed so it lines up with sound from the main system."],
+["Front fill",A,"Small loudspeakers placed along the front of a stage to cover the audience closest to it."],
+["Line array",A,"A group of loudspeaker cabinets hung or stacked in a vertical line to cover a large audience with even sound."],
+["Point source",A,"A loudspeaker that radiates sound from a single location, as opposed to a line array."],
+["Subwoofer",A,"A loudspeaker designed to reproduce low bass frequencies."],
+["Monitor wedge",A,"An angled floor loudspeaker that lets performers hear themselves on stage."],
+["IEM",A,"In-ear monitors. Earpieces that give performers a private mix without stage loudspeakers."],
+["Wireless microphone",A,"A microphone that transmits audio by radio to a receiver, so the user is not tied to a cable."],
+["Diversity (RF)",A,"A wireless system that uses two antennas and picks the better signal, reducing dropouts."],
+["Antenna distribution",A,"A system that shares a few antennas across several wireless receivers."],
+["Frequency coordination",A,"Choosing radio frequencies for wireless gear so devices do not interfere with each other or local broadcasts."],
+["Condenser microphone",A,"A sensitive microphone that needs power, usually phantom power, and is often used for vocals, acoustic sources and speech."],
+["Dynamic microphone",A,"A rugged microphone that needs no power. Common for vocals, drums and guitar amps."],
+["Cardioid",A,"A heart-shaped pickup pattern that favours sound from the front and rejects sound from behind."],
+["Lavalier",A,"A small clip-on microphone worn on clothing, often used for presenters and actors."],
+["Impedance",A,"How much a circuit resists the flow of an alternating signal, measured in ohms."],
+["Polarity",A,"Whether a signal's positive and negative sides are the right way round. Reversed polarity can cause cancellation when sources are combined."],
+["Phase",A,"The timing relationship between waves. Out-of-phase signals can partly cancel each other when combined."],
+["Ground loop",A,"An unwanted current path between grounded devices that causes hum in audio."],
+["Stage box",A,"A box on stage with many microphone inputs and outputs that connects to the mixer over a multicore or digital link."],
+["Multicore (snake)",A,"A single cable containing many separate audio lines, used between stage and mixer."],
+["Sample rate",A,"How many times per second digital audio is measured. Common rates are 44.1, 48 and 96 kHz."],
+["Word clock",A,"A timing signal that keeps digital audio devices running at the same sample rate."],
+["Dante",A,"A widely used audio-over-IP system from Audinate that sends many channels of uncompressed audio over a standard network."],
+["AES67",A,"An interoperability standard for audio over IP that allows different audio network systems to exchange audio."],
+["AVB / TSN",A,"Audio Video Bridging, now evolving into Time-Sensitive Networking. Standards for guaranteed-timing audio and video over Ethernet."],
+["MADI",A,"A digital audio format that carries up to 64 channels on a single coax or fibre link."],
+["AES3 (AES/EBU)",A,"A professional two-channel digital audio standard, usually carried on XLR cable."],
+["S/PDIF",A,"A consumer digital audio format carrying two channels over coax or optical cable."],
+["Mix-minus",A,"A feed that contains everything except the listener's own voice, used so a remote guest does not hear an echo of themselves."],
+["Acoustic echo cancellation (AEC)",A,"Processing that removes the sound of the far end from the microphone signal in a conference room, so remote participants do not hear themselves."],
+/* DISPLAY */
+["Pixel pitch",D,"The distance from the centre of one LED pixel to the next, in millimetres. Smaller pitch means higher detail and a closer comfortable viewing distance."],
+["Nits",D,"A measure of brightness. One nit is one candela per square metre. LED walls are often several thousand nits."],
+["Lumens",D,"A measure of the total light a projector outputs. ANSI lumens is the standardised way to measure it."],
+["Contrast ratio",D,"The ratio between the brightest white and the darkest black a display can show."],
+["Throw ratio",D,"A projector lens measure: the distance to the screen divided by the image width. It decides how far back you need to place the projector."],
+["Lens shift",D,"Moving a projector's image up, down or sideways using the lens, without tilting the projector or distorting the picture."],
+["Keystone correction",D,"Digital adjustment that reshapes a projected image into a rectangle when the projector is not square to the screen. It reduces image quality."],
+["Edge blending",D,"Overlapping two or more projected images and fading the edges so they join into one seamless picture."],
+["Front projection",D,"A setup where the projector sits in front of the screen, on the same side as the audience."],
+["Rear projection",D,"A setup where the projector sits behind a translucent screen, keeping equipment and people out of the beam."],
+["Ultra short throw (UST)",D,"A projector that sits very close to the screen and throws a large image at a steep angle."],
+["LED cabinet",D,"A single panel of an LED wall. Cabinets are joined to build screens of any size."],
+["LED processor",D,"A device that takes a video signal and divides it up, scales it and sends it to the LED panels, often also handling brightness and colour."],
+["Refresh rate",D,"How many times per second a display redraws the image. A higher rate helps avoid visible flicker on camera."],
+["Viewing distance",D,"How far the viewer is from the screen. It drives the choice of pixel pitch or resolution."],
+["Viewing angle",D,"The widest angle from which a display still looks acceptable in brightness and colour."],
+["Native resolution",D,"The actual pixel grid of a display or projector. Other resolutions are scaled to fit it."],
+["Video wall",D,"A large display made from several screens or panels joined together to act as one."],
+["DLP",D,"Digital light processing. A projection technology that uses tiny mirrors on a chip to form the image."],
+["LCD projector",D,"A projector that uses liquid crystal panels to create the image."],
+["LCoS",D,"Liquid crystal on silicon. A reflective projection chip technology often found in high-end projectors."],
+["Laser phosphor",D,"A projector light source where a blue laser excites phosphor to create white light, giving long life and consistent brightness."],
+["Screen gain",D,"How much light a projection screen reflects toward the viewer compared with a standard reference surface."],
+["Ambient light",D,"Light in the room other than the projector. It lowers perceived contrast and washes out the image."],
+["Calibration",D,"Adjusting a display or projector so brightness, colour and gamma match a known standard."],
+["Colour temperature",D,"The warmth or coolness of white, measured in kelvin. 6500K is a common video reference white."],
+["Moiré",D,"An interference pattern that can appear when a camera captures an LED screen or fine-patterned surface."],
+["Bezel",D,"The frame around a display. On a video wall, thin bezels reduce the visible gap between screens."],
+["Burn-in",D,"A permanent ghost of a static image left on some display types after long exposure."],
+/* SIGNAL & CABLES */
+["HDMI",S,"A common connector and standard for sending digital video and audio, widely used on laptops, TVs and projectors."],
+["DisplayPort",S,"A digital video and audio connection standard common on computers and graphics cards, with high bandwidth for high resolutions and refresh rates."],
+["DVI",S,"An older digital video connector, still found on some monitors and equipment. It does not carry audio."],
+["VGA",S,"An older analogue video connector with 15 pins, now rare but still found in some venues."],
+["SDI",S,"Serial digital interface. A professional video connection over coax cable with BNC connectors. Variants include 3G, 6G and 12G for higher resolutions."],
+["BNC",S,"A bayonet-style coax connector used for SDI video, timecode and sync signals."],
+["USB-C",S,"A small reversible connector that can carry data, power and, with the right standard, video."],
+["Thunderbolt",S,"A high-speed connection standard that uses USB-C connectors and can carry data, display and power."],
+["HDCP",S,"A copy protection system used on HDMI and DisplayPort. It can cause blank screens when devices do not all support it."],
+["EDID",S,"Information a display sends to a source to say which resolutions and refresh rates it supports. EDID problems cause wrong or missing pictures."],
+["HDBaseT",S,"A standard for sending video, audio, control and power up to about 100 metres over a single twisted-pair cable."],
+["Extender",S,"A transmitter and receiver pair that sends a signal over a longer distance than the normal cable allows."],
+["Distribution amplifier (DA)",S,"A device that takes one signal and splits it into several identical outputs without losing quality."],
+["Matrix switcher",S,"A device that lets any of several inputs be routed to any of several outputs."],
+["Loop-through",S,"An output that passes the input signal on to another device so one source can feed several in a chain."],
+["Fibre optic",S,"A cable that carries signals as light, allowing very long runs and immunity to electrical interference."],
+["Single-mode fibre",S,"Fibre with a very thin core for long distances, up to many kilometres."],
+["Multi-mode fibre",S,"Fibre with a thicker core, used for shorter distances such as inside a venue."],
+["Coaxial cable",S,"A cable with a central conductor surrounded by shielding, used for video, sync and some RF signals."],
+["Cat6",S,"A twisted-pair network cable grade that supports gigabit Ethernet and short-run 10 gigabit. Widely used for AV over IP and HDBaseT."],
+["Active cable",S,"A cable with electronics built in to boost the signal, allowing longer runs than a passive cable."],
+["Signal flow",S,"The path a signal takes from source to destination through every device and connection."],
+["Adapter vs converter",S,"An adapter only changes the connector shape. A converter changes the signal itself, such as SDI to HDMI."],
+["Bandwidth",S,"The amount of data a connection can carry per second. Higher resolutions and frame rates need more bandwidth."],
+/* NETWORKING */
+["IP address",N,"A number that identifies a device on a network, for example 192.168.1.20."],
+["Subnet mask",N,"A setting that defines which IP addresses are on the same local network."],
+["Gateway",N,"The device, usually a router, that sends traffic from one network to another."],
+["DHCP",N,"A service that automatically gives devices an IP address when they join a network."],
+["Static IP",N,"A fixed IP address that is set manually and does not change."],
+["VLAN",N,"A virtual LAN. A way to split one physical switch into separate networks, keeping traffic like audio, video and control apart."],
+["Unicast",N,"Network traffic sent from one device to one other device."],
+["Multicast",N,"Network traffic sent from one device to many at once. Used by many AV over IP systems."],
+["IGMP snooping",N,"A switch feature that sends multicast streams only to the ports that want them, preventing network overload."],
+["QoS",N,"Quality of service. Settings that give time-critical traffic, such as audio, priority over other data."],
+["PoE",N,"Power over Ethernet. Sending power to a device, such as a camera or access point, down the same network cable."],
+["Managed switch",N,"A network switch with settings for VLANs, QoS and monitoring, as opposed to a plug-and-play unmanaged switch."],
+["Latency (network)",N,"The time a packet takes to travel across a network, usually in milliseconds."],
+["Jitter",N,"Variation in how long packets take to arrive. High jitter can cause audio or video dropouts."],
+["Packet loss",N,"Data packets that never arrive. Even small amounts can cause glitches in live video and audio."],
+["PTP",N,"Precision Time Protocol. A method of keeping clocks across a network in sync, used by Dante, AES67 and SMPTE 2110."],
+["NDI",N,"Network Device Interface. A system for sending video and audio between devices over a standard network."],
+["SMPTE ST 2110",N,"A set of standards for sending professional video, audio and data over IP as separate streams."],
+["SRT",N,"Secure Reliable Transport. An open protocol for sending video reliably over unpredictable networks like the internet."],
+["RTMP",N,"Real-Time Messaging Protocol. An older protocol still widely used to send a live stream to a streaming platform."],
+["SFP",N,"A small pluggable module that lets a network switch use copper or fibre connections."],
+["10GbE",N,"Ten gigabit Ethernet. A faster network standard often used for video and media servers."],
+["Link aggregation",N,"Combining several network cables into one logical link for more bandwidth or redundancy."],
+["Spanning tree (STP)",N,"A switch feature that prevents network loops by blocking redundant paths until they are needed."],
+["Redundancy",N,"Having a backup path or device ready to take over if the main one fails."],
+/* LIGHTING */
+["DMX512",L,"The standard digital control protocol for lighting and effects, with 512 channels per universe."],
+["Universe",L,"A group of 512 DMX channels. Larger rigs use many universes."],
+["Art-Net",L,"A protocol that sends DMX data over Ethernet, allowing many universes on one network."],
+["sACN",L,"Streaming ACN. Another protocol for sending DMX over Ethernet, built on an industry standard and commonly used in large rigs."],
+["RDM",L,"Remote device management. An extension to DMX that lets a controller read and set the properties of fixtures."],
+["Fixture",L,"Any individual lighting unit, such as a moving head, LED par or strip."],
+["Moving head",L,"A light that can pan and tilt, with controllable colour, beam and effects."],
+["Wash",L,"A light with a soft-edged, wide beam used to colour and fill a stage or surface."],
+["Spot",L,"A light with a sharp, defined beam, often with gobos and shutters."],
+["Beam",L,"A light with a tight, intense beam, popular for atmospheric effects."],
+["PAR",L,"A parabolic aluminised reflector light. A simple, bright light with a wide, soft-edged oval beam."],
+["Fresnel",L,"A light with a stepped lens that gives a soft-edged beam, commonly used in theatre and studio."],
+["Ellipsoidal (Leko)",L,"A theatrical spotlight with shutters and a gobo slot that can shape a sharp-edged beam."],
+["Gobo",L,"A template, in metal or glass, placed in a light to project a pattern or shape."],
+["Dimmer",L,"A device that controls how bright a light is."],
+["Cue",L,"A stored lighting, audio or video state, recalled at a specific moment in a show."],
+["Chase",L,"A sequence of lighting looks that repeats in a pattern."],
+["Lighting console",L,"The desk the lighting operator uses to control fixtures and run cues."],
+["Pixel mapping",L,"Treating LED fixtures as pixels and applying video-style content to them to create moving patterns."],
+["Follow spot",L,"A manually operated spotlight that follows a performer around the stage."],
+["Haze",L,"A fine mist that makes light beams visible without obscuring the view."],
+["Patch",L,"Assigning each fixture a DMX address and universe so the console can control it."],
+["CCT",L,"Correlated colour temperature. A measure in kelvin of how warm or cool white light appears."],
+["CRI",L,"Colour rendering index. A measure of how accurately a light shows the colours of objects. Higher is better, 100 being perfect."],
+["Gel",L,"A coloured filter placed in front of a light to change its colour."],
+/* MEDIA SERVERS */
+["Media server",M,"A computer system built to play back, mix and map video content across screens, projectors and LED, controlled live or by timeline."],
+["disguise",M,"A media server and visualisation platform widely used for large-scale live events, broadcast and virtual production."],
+["Notch",M,"A real-time graphics tool used to make generative visuals that can run live inside a media server."],
+["Layer",M,"A single piece of content in a media server's timeline or stack, which can be moved, scaled, blended and effected."],
+["Timeline",M,"A sequence of content and cues laid out against time, which a media server plays back."],
+["Canvas",M,"The total pixel area that content is drawn into, before being cut up and sent to outputs."],
+["Mapping",M,"Defining which part of the content canvas goes to which screen, projector or LED area."],
+["Projection mapping",M,"Projecting images onto irregular surfaces such as buildings or sets, and warping the picture to fit."],
+["Pixel map",M,"A layout that matches content pixels to the physical position of LED panels or fixtures."],
+["Real-time rendering",M,"Generating graphics live as they are shown, rather than playing back a pre-made video."],
+["RenderStream",M,"A disguise protocol that lets external real-time render engines send frames into the media server."],
+["Expression",M,"A small formula in a media server that calculates a value, such as a position or opacity, from other values like time or incoming control data."],
+["HAP",M,"A video codec designed for very fast playback by using the graphics card for decoding, popular for multi-layer visuals."],
+["Frame accuracy",M,"The ability to start, stop and sync playback to a specific frame, so video lines up with other elements."],
+["Warp",M,"Bending or shaping an image so that it fits a screen or surface."],
+["Mask",M,"A shape that hides part of an image, so only the chosen area shows."],
+["Camera tracking",M,"Capturing a camera's position and lens data in real time so virtual graphics move in step with the real camera."],
+["Virtual production",M,"Filming with real-time graphics on LED screens or in software, so actors and the environment are captured together."],
+["xR (extended reality)",M,"A production style that combines real performers with computer-generated scenery, usually shown on LED and extended with augmented elements on camera."],
+["ICVFX",M,"In-camera visual effects. Filming actors in front of LED screens showing a rendered background that is captured directly by the camera."],
+["Director / Actor / Understudy",M,"disguise roles in a multi-machine setup. The director controls the show, actors render outputs, and an understudy stands by as a backup."],
+["Failover",M,"Automatically switching to a backup system when the main one fails, so the show goes on."],
+["Playback server",M,"A system dedicated to playing video content for a show, often with a backup running in parallel."],
+/* LIVE PRODUCTION */
+["Program (PGM)",P,"The live output that the audience or broadcast sees."],
+["Preview (PVW)",P,"The source queued up to go live next, checked before being taken to program."],
+["Vision mixer (switcher)",P,"A device or desk used to cut and mix between video sources live."],
+["Clean feed",P,"A video output with no overlays or graphics, used for recording or sending to other destinations."],
+["Confidence monitor",P,"A screen facing the performer or presenter showing what is on air, slides or cues."],
+["IMAG",P,"Image magnification. Showing live camera pictures on screens so those far from the stage can see detail."],
+["Tally",P,"A light or signal showing which camera or source is live."],
+["PTZ camera",P,"A camera that can pan, tilt and zoom under remote control."],
+["CCU",P,"Camera control unit. Lets an operator adjust exposure, colour and other camera settings remotely."],
+["Teleprompter",P,"A device that displays a script in front of a camera lens so a presenter can read while looking at the camera."],
+["Multiview",P,"A monitor showing several sources at once, so an operator can watch everything on one screen."],
+["Talkback",P,"A direct voice link, usually from a director or operator to crew members."],
+["Intercom (comms)",P,"The communication system crew use to coordinate during a show."],
+["IFB",P,"Interruptible foldback. A private audio feed that lets a producer talk to on-camera talent."],
+["Return feed",P,"A video or audio feed sent back to a remote location so they can see or hear what is on air."],
+["Run of show",P,"A document listing every item in a show in order, with timings and responsibilities."],
+["Cue sheet",P,"A list of cues for lighting, audio, video or other departments, with their triggers."],
+["Show caller",P,"The person who calls the cues during a show, telling each department when to go."],
+["Stage manager",P,"The person responsible for running a show backstage and coordinating every department."],
+["FOH (front of house)",P,"The audience area, and by extension the control position, usually where audio and lighting operators sit."],
+["Load-in",P,"The period when equipment arrives and is installed at a venue."],
+["Load-out (strike)",P,"Taking down and packing away equipment after a show."],
+["Soundcheck",P,"A session before the show to set up and test sound with the performers."],
+["Line check",P,"Testing each input and output to confirm it is wired and working before soundcheck or showtime."],
+["Tech rehearsal",P,"A rehearsal that focuses on technical elements such as cues, video and lighting."],
+["Walk-in loop",P,"Content played while the audience arrives, before the show starts."],
+["Standby",P,"A warning given just before a cue so the operator is ready to trigger it."],
+["Streaming",P,"Sending live video over the internet so viewers can watch in real time."],
+/* STAGING & POWER */
+["Truss",G,"A rigid framework, usually aluminium, used to hang lights, speakers and screens."],
+["Rigging",G,"The equipment and methods used to safely suspend loads above a stage or audience."],
+["Chain hoist (motor)",G,"An electric motor that lifts and lowers truss or equipment on a chain."],
+["Riser",G,"A raised platform on a stage, used for performers or equipment."],
+["Cyc (cyclorama)",G,"A large smooth backdrop at the rear of a stage, often lit to create colour washes."],
+["Scrim (gauze)",G,"A fabric that looks solid when lit from the front and transparent when lit from behind."],
+["Upstage / downstage",G,"Upstage is the part of the stage furthest from the audience. Downstage is the part closest."],
+["Stage left / stage right",G,"Directions as seen from the performer's point of view looking at the audience."],
+["Wings",G,"The unseen areas to the sides of the stage."],
+["Proscenium",G,"The frame or arch separating a stage from the audience in a traditional theatre."],
+["Pipe and drape",G,"Adjustable poles and curtains used to create backdrops and divide spaces at events."],
+["Gaffer tape",G,"A strong, cloth-based tape that leaves little residue, used throughout live production."],
+["Spike mark",G,"A small coloured mark on the floor showing where a person or object needs to be."],
+["Flight case",G,"A strong case with foam or fittings, used to transport equipment safely."],
+["Power distribution (distro)",G,"A unit that splits a main power source into multiple protected outlets."],
+["Three-phase power",G,"A common supply for large events, with three live wires that balance heavy loads across phases."],
+["Powercon",G,"A locking mains connector used for powering lights, LED panels and audio gear."],
+["Camlock",G,"A heavy-duty single-pole connector used for high-current feeds."],
+["Cable ramp",G,"A protective cover that lets people and vehicles cross cables safely."]
+];
+
+var catSel=document.getElementById("cat"),sortSel=document.getElementById("sort"),q=document.getElementById("q"),grid=document.getElementById("grid"),count=document.getElementById("count"),empty=document.getElementById("empty");
+var cats=[V,A,D,S,N,L,M,P,G];
+var all=document.createElement("option");all.value="";all.textContent="All categories ("+T.length+")";catSel.appendChild(all);
+cats.forEach(function(c){var n=T.filter(function(t){return t[1]===c}).length;var o=document.createElement("option");o.value=c;o.textContent=c+" ("+n+")";catSel.appendChild(o)});
+
+function cmp(a,b){return a[0].localeCompare(b[0],"en",{sensitivity:"base",numeric:true})}
+function render(){
+ var term=q.value.trim().toLowerCase(),tokens=term?term.split(/\s+/):[],c=catSel.value,s=sortSel.value;
+ var list=T.filter(function(t){
+  if(c&&t[1]!==c)return false;
+  var hay=(t[0]+" "+t[2]+" "+t[1]).toLowerCase();
+  return tokens.every(function(k){return hay.indexOf(k)>-1});
+ });
+ if(s==="az")list.sort(cmp);
+ else if(s==="za")list.sort(function(a,b){return cmp(b,a)});
+ else list.sort(function(a,b){var d=cats.indexOf(a[1])-cats.indexOf(b[1]);return d||cmp(a,b)});
+ grid.textContent="";
+ var frag=document.createDocumentFragment();
+ list.forEach(function(t){
+  var card=document.createElement("article");card.className="card";
+  var cat=document.createElement("span");cat.className="cat mono";cat.textContent=t[1];
+  var h=document.createElement("h2");h.className="disp";h.textContent=t[0];
+  var p=document.createElement("p");p.textContent=t[2];
+  card.appendChild(cat);card.appendChild(h);card.appendChild(p);frag.appendChild(card);
+ });
+ grid.appendChild(frag);
+ count.textContent="Showing "+list.length+" of "+T.length+" terms";
+ empty.style.display=list.length?"none":"flex";
+ grid.style.display=list.length?"flex":"none";
+}
+q.addEventListener("input",render);catSel.addEventListener("change",render);sortSel.addEventListener("change",render);
+document.getElementById("clear").addEventListener("click",function(){q.value="";catSel.value="";sortSel.value="az";render();q.focus()});
+document.getElementById("toTop").addEventListener("click",function(e){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"})});
+render();
+})();
+</script>
+</body>
+</html>
