@@ -44,7 +44,7 @@
 <section class="panel" aria-labelledby="h-rec">
 <div>
 <h2 class="disp" id="h-rec">Recording</h2>
-<p class="sub">Pick a codec and format. Intra-frame codecs like ProRes and DNxHR fill in their bitrate for you; for H.264 and H.265 enter what your recorder is set to.</p>
+<p class="sub">Pick a codec and format. ProRes, DNxHR and media server codecs like NotchLC and HAP fill in their bitrate for you; for H.264 and H.265 enter what your recorder or encoder is set to.</p>
 </div>
 <div class="row">
 <div class="field" style="flex-basis:260px"><label class="lbl mono" for="codec">Codec</label><select id="codec"></select></div>
@@ -95,6 +95,7 @@
 
 <section class="notes" aria-label="Notes">
 <div class="note-card"><h3 class="disp">These are estimates</h3><p>ProRes and DNxHR figures are scaled from published 1080p 29.97 target rates by pixel count and frame rate. Real files vary a little with picture content. Long-GOP codecs depend entirely on your recorder's setting.</p></div>
+<div class="note-card"><h3 class="disp">Media server codecs</h3><p>HAP and DXV sizes are worst case from their fixed texture formats; their extra lossless pass often makes real files smaller, especially with flat graphics. NotchLC is shown at Optimal quality, which Notch puts at about 30% larger than HAP Q. Higher quality levels are bigger.</p></div>
 <div class="note-card"><h3 class="disp">TB on the box vs the computer</h3><p>Drive makers use 1 TB = 1,000 GB. Windows shows the same drive in binary units, so a 4 TB drive appears as about 3.64 TB. Figures here are in decimal units to match the box.</p></div>
 <div class="note-card"><h3 class="disp">Drive speed matters too</h3><p>A spinning disk sustains roughly 150 to 250 MB/s, a SATA SSD about 500 MB/s, and an NVMe SSD 1,500 MB/s or more. Leave plenty of margin when recording many streams to one drive.</p></div>
 </section>
@@ -115,23 +116,33 @@
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
-// ref = Mb/s at 1920x1080 29.97 (scaled by pixels x fps). fixed = default Mb/s, user-editable. bpp = uncompressed bits per pixel.
+// ref = Mb/s at 1920x1080 29.97 (scaled by pixels x fps). fixed = default Mb/s, user-editable. bpp = bits per pixel per frame.
+// GPU playback codecs (HAP, DXV, NotchLC) use fixed-size texture blocks, so bpp gives a worst case before their lossless pass.
 var CODECS=[
- {id:"prp",name:"Apple ProRes 422 Proxy",ref:45},
- {id:"prl",name:"Apple ProRes 422 LT",ref:102},
- {id:"pr",name:"Apple ProRes 422",ref:147},
- {id:"prh",name:"Apple ProRes 422 HQ",ref:220},
- {id:"pr4",name:"Apple ProRes 4444",ref:330},
- {id:"prx",name:"Apple ProRes 4444 XQ",ref:500},
- {id:"dlb",name:"Avid DNxHR LB",ref:45},
- {id:"dsq",name:"Avid DNxHR SQ",ref:145},
- {id:"dhq",name:"Avid DNxHR HQ / HQX",ref:220},
- {id:"d44",name:"Avid DNxHR 444",ref:440},
- {id:"h264",name:"H.264 (enter bitrate)",fixed:50},
- {id:"h265",name:"H.265 / HEVC (enter bitrate)",fixed:35},
- {id:"u422",name:"Uncompressed 10-bit 4:2:2",bpp:20},
- {id:"u444",name:"Uncompressed 10-bit 4:4:4",bpp:30},
- {id:"cust",name:"Custom bitrate",fixed:100}
+ {g:"Apple ProRes",id:"prp",name:"Apple ProRes 422 Proxy",ref:45},
+ {g:"Apple ProRes",id:"prl",name:"Apple ProRes 422 LT",ref:102},
+ {g:"Apple ProRes",id:"pr",name:"Apple ProRes 422",ref:147},
+ {g:"Apple ProRes",id:"prh",name:"Apple ProRes 422 HQ",ref:220},
+ {g:"Apple ProRes",id:"pr4",name:"Apple ProRes 4444",ref:330},
+ {g:"Apple ProRes",id:"prx",name:"Apple ProRes 4444 XQ",ref:500},
+ {g:"Avid DNxHR",id:"dlb",name:"Avid DNxHR LB",ref:45},
+ {g:"Avid DNxHR",id:"dsq",name:"Avid DNxHR SQ",ref:145},
+ {g:"Avid DNxHR",id:"dhq",name:"Avid DNxHR HQ / HQX",ref:220},
+ {g:"Avid DNxHR",id:"d44",name:"Avid DNxHR 444",ref:440},
+ {g:"Media server / GPU playback",id:"nlc",name:"NotchLC (Optimal)",bpp:10.4},
+ {g:"Media server / GPU playback",id:"hap",name:"HAP",bpp:4},
+ {g:"Media server / GPU playback",id:"hapa",name:"HAP Alpha",bpp:8},
+ {g:"Media server / GPU playback",id:"hapq",name:"HAP Q",bpp:8},
+ {g:"Media server / GPU playback",id:"hapqa",name:"HAP Q Alpha",bpp:12},
+ {g:"Media server / GPU playback",id:"hapr",name:"HAP R",bpp:8},
+ {g:"Media server / GPU playback",id:"dxv",name:"Resolume DXV3 Normal",bpp:4},
+ {g:"Media server / GPU playback",id:"dxvh",name:"Resolume DXV3 High Quality",bpp:8},
+ {g:"Long-GOP (set your bitrate)",id:"h264",name:"H.264 (enter bitrate)",fixed:50},
+ {g:"Long-GOP (set your bitrate)",id:"h265",name:"H.265 / HEVC (enter bitrate)",fixed:35},
+ {g:"Uncompressed",id:"u422",name:"Uncompressed 10-bit 4:2:2",bpp:20},
+ {g:"Uncompressed",id:"u444",name:"Uncompressed 10-bit 4:4:4",bpp:30},
+ {g:"Uncompressed",id:"u8a",name:"Uncompressed 8-bit RGBA",bpp:32},
+ {g:"Other",id:"cust",name:"Custom bitrate",fixed:100}
 ];
 var RES=[["1280x720","720p (1280×720)"],["1920x1080","1080 (1920×1080)"],["2560x1440","1440 (2560×1440)"],["3840x2160","UHD (3840×2160)"],["4096x2160","DCI 4K (4096×2160)"],["7680x4320","8K (7680×4320)"]];
 var FPS=[["23.976","23.976"],["24","24"],["25","25"],["29.97","29.97"],["30","30"],["50","50"],["59.94","59.94"],["60","60"]];
@@ -140,7 +151,7 @@ var LGOP={h264:{"1280x720":10,"1920x1080":50,"2560x1440":60,"3840x2160":100,"409
 var AUDIO_MBPS=48000*24/1e6; // per channel, 48 kHz 24-bit PCM
 
 function opts(sel,list,val){list.forEach(function(p){var o=document.createElement("option");o.value=p[0];o.textContent=p[1];sel.appendChild(o)});sel.value=val}
-opts($("codec"),CODECS.map(function(c){return [c.id,c.name]}),"prh");
+(function(){var sel=$("codec"),grp=null,cur=null;CODECS.forEach(function(c){if(c.g!==cur){cur=c.g;grp=document.createElement("optgroup");grp.label=cur;sel.appendChild(grp)}var o=document.createElement("option");o.value=c.id;o.textContent=c.name;grp.appendChild(o)});sel.value="prh"})();
 opts($("res"),RES,"1920x1080");
 opts($("fps"),FPS,"25");
 
