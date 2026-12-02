@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AV Glossary | AVTOOLS</title>
-<meta name="description" content="A searchable glossary of audio, video, lighting, display, networking and live production terms used across the AV industry.">
+<meta name="description" content="A searchable glossary of audio, video, lighting, display, networking and live production terms, plus UK crew slang used across the AV industry.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -89,7 +89,7 @@ footer.foot .links a:hover{color:var(--accent)}
 <section class="hero">
 <div class="eyebrow mono">Resources</div>
 <h1 class="disp">AV glossary</h1>
-<p class="lead">Plain-English definitions for the terms you hear across video, audio, lighting, displays, networking and live production. Search, filter by area, and sort however suits you.</p>
+<p class="lead">Plain-English definitions for the terms you hear across video, audio, lighting, displays, networking and live production, plus the UK crew slang you hear on site. Search, filter by area, and sort however suits you.</p>
 </section>
 </div>
 
@@ -135,7 +135,7 @@ footer.foot .links a:hover{color:var(--accent)}
 
 <script>
 (function(){
-var V="Video",A="Audio",D="Display",S="Signal & Cables",N="Networking",L="Lighting",M="Media Servers",P="Live Production",G="Staging & Power",R="Rigging";
+var V="Video",A="Audio",D="Display",S="Signal & Cables",N="Networking",L="Lighting",M="Media Servers",P="Live Production",G="Staging & Power",R="Rigging",K="UK Crew Slang";
 var T=[
 /* VIDEO */
 ["Aspect ratio",V,"The relationship between an image's width and height, written as two numbers such as 16:9 or 4:3."],
@@ -147,7 +147,7 @@ var T=[
 ["Progressive scan",V,"A way of showing video where each frame is drawn as one whole image from top to bottom. Marked with a p, as in 1080p."],
 ["Interlaced",V,"A way of showing video where each frame is split into two fields of alternating lines. Marked with an i, as in 1080i."],
 ["Timecode",V,"A running address for every frame, shown as hours:minutes:seconds:frames, used to line up video, audio and cues."],
-["Drop-frame timecode",V,"A 29.97 fps timecode variant that skips certain frame numbers, not actual frames, so the count stays in step with a real clock."],
+["Drop-frame timecode",V,"A 29.97 and 59.94 fps timecode variant that skips certain frame numbers, not actual frames, so the count stays in step with a real clock."],
 ["LTC (linear timecode)",V,"Timecode carried as an audio-style signal, usually over an XLR or jack cable, so it can be sent between devices."],
 ["MTC (MIDI timecode)",V,"Timecode sent over a MIDI connection, commonly used to sync lighting, sound and show control."],
 ["SMPTE",V,"The Society of Motion Picture and Television Engineers, which publishes many video standards. Often used as shorthand for SMPTE timecode."],
@@ -197,7 +197,7 @@ var T=[
 ["Phantom power",A,"A 48 volt supply sent down a microphone cable to power condenser microphones and active DI boxes."],
 ["Balanced audio",A,"A cable arrangement with two signal conductors that carry opposite polarity, letting interference cancel out over long runs."],
 ["Unbalanced audio",A,"A simpler two-conductor connection that is more prone to noise, best kept to short cable runs."],
-["XLR",A,"A three-pin locking connector used for balanced microphone and line-level audio."],
+["XLR",A,"A locking connector, most often three-pin, used for balanced microphone and line-level audio. Five-pin versions are used for DMX."],
 ["TRS",A,"Tip-ring-sleeve. A three-contact jack that can carry balanced mono audio or unbalanced stereo."],
 ["TS",A,"Tip-sleeve. A two-contact jack typically used for unbalanced instrument and line signals."],
 ["Speakon",A,"A locking connector designed for connecting amplifiers to loudspeakers."],
@@ -413,7 +413,7 @@ var T=[
 /* RIGGING */
 ["Rigging",R,"The equipment and methods used to safely suspend loads above a stage or audience."],
 ["Truss",R,"A rigid framework, usually aluminium, used to hang lights, speakers and screens."],
-["Spigot truss",R,"Truss that joins sections with conical couplers and pins, so it goes together quickly without bolts. The alternative is bolt-together truss."],
+["Spigot truss",R,"Truss that joins sections with spigots (male connectors that slot into the next section) and pins, so it goes together quickly without bolts. The alternative is bolt-together truss."],
 ["Chain hoist (chain motor, motor)",R,"An electric motor that lifts and lowers truss or equipment on a chain. Riggers usually just call them motors."],
 ["Chain fall (chain block)",R,"A hand-operated chain hoist. You pull a loop of hand chain to lift or lower the load."],
 ["Come-along (lever hoist)",R,"A hand-operated lever hoist used to lift, pull or tension a load over short distances."],
@@ -427,7 +427,7 @@ var T=[
 ["Web sling (strap, nylon, softie, belt)",R,"A flat or endless synthetic sling made of woven webbing."],
 ["Steel (wire rope sling)",R,"A sling made from wire rope. Riggers often just call them steels."],
 ["Grommet",R,"An endless wire rope sling formed as a continuous loop."],
-["Stinger",R,"A single-leg wire rope sling with a master link at one end and a hook or shackle at the other."],
+["Stinger",R,"A single-leg wire rope sling with a master link at one end and a hook or shackle at the other. In North America it is also slang for a single-circuit extension cable."],
 ["Choker",R,"A hitch where a sling wraps around the load and passes through its own eye, tightening as the load is lifted."],
 ["Basket hitch",R,"A sling passed under the load with both ends going up to the lifting point."],
 ["Bridle",R,"Two or more lines running from different points to a single point, holding a load in position and sharing its weight."],
@@ -436,14 +436,14 @@ var T=[
 ["Thimble",R,"A grooved metal insert placed inside a rope eye to protect it from kinking and wear."],
 ["Swage (crimp, Nicopress)",R,"A metal sleeve squeezed onto wire rope with a press tool to make a permanent loop or termination."],
 ["Pork chop (wire rope grip)",R,"A slang name for a wire rope grip, a device that bites onto a rope so it can be pulled or held under tension. Also called a rope dog or Haven grip."],
-["Wedge socket (becket)",R,"A fitting where wire rope is looped around a wedge to form an end termination that can be attached to equipment."],
+["Wedge socket",R,"A fitting where wire rope is looped around a wedge to form an end termination that can be attached to equipment."],
 ["Headache ball",R,"The heavy overhaul ball attached to a crane hook that keeps the hook line tight."],
 ["Carabiner (biner, crab)",R,"A clip with a spring gate for quick connections. Only use ones rated for the load."],
 ["Hoist ring (lift ring, load ring)",R,"A swivelling bolt-on lifting eye that bolts into a threaded hole in equipment."],
 ["Eye bolt",R,"A bolt with a loop at one end for attaching lifting equipment. Pulling at an angle reduces its rated load."],
 ["Beam clamp (girder clamp)",R,"A clamp that grips the flange of a steel I-beam, giving a rigging point without drilling or welding."],
 ["Hook clamp (G-clamp, C-clamp)",R,"A clamp that attaches a light or other item to a pipe or truss tube."],
-["Cheeseborough (cheeseboro)",R,"A heavy-duty right-angle clamp that joins two pipes or tubes together. Often shortened to cheeseboro."],
+["Cheeseborough (cheeseboro, swivel coupler)",R,"A scaffold-style coupler that clamps two pipes or truss tubes together. A swivel cheeseborough joins them at any angle; a fixed one locks them at 90 degrees. Often shortened to cheeseboro."],
 ["Half coupler (scaff clamp)",R,"A single-sided scaffold clamp that fits around a tube and provides a fixing point for other hardware."],
 ["Safety bond (safety cable)",R,"A secondary wire or cable that stops a fixture or object from falling if its main attachment fails."],
 ["Pick (pick point, rigging point)",R,"A point in a building or structure that is rated to take a load and where rigging is attached."],
@@ -488,11 +488,66 @@ var T=[
 ["Three-phase power",G,"A common supply for large events, with three live wires that balance heavy loads across phases."],
 ["Powercon",G,"A locking mains connector used for powering lights, LED panels and audio gear."],
 ["Camlock",G,"A heavy-duty single-pole connector used for high-current feeds."],
-["Cable ramp",G,"A protective cover that lets people and vehicles cross cables safely."]
+["Cable ramp",G,"A protective cover that lets people and vehicles cross cables safely."],
+["Lid",K,"Hard hat or safety helmet. \"Lids on\" means hard hats are required in this area, usually while working at height overhead."],
+["Hi-vis (hi-viz)",K,"A high-visibility vest or jacket, required on most loading docks and outdoor sites."],
+["Toe-tectors (steelies, toecaps)",K,"Safety boots with protective toe caps. Usually mandatory during load-in and load-out."],
+["Get-in / get-out",K,"UK theatre terms for load-in and load-out."],
+["Fit-up",K,"Installing the set, rig and equipment in a theatre before technical rehearsals."],
+["Recce",K,"A site visit to survey a venue before a job, from reconnaissance. A site survey in North America."],
+["Kit",K,"Equipment in general, as in \"the video kit\"."],
+["Gaffa (gaffa tape)",K,"UK spelling and shorthand for gaffer tape."],
+["Lantern (lamp)",K,"UK theatre word for a lighting fixture, called an instrument or unit in North America. Lamp can mean the fixture or the bulb inside it."],
+["Profile",K,"UK name for an ellipsoidal spotlight (Leko or ERS in North America)."],
+["Generic",K,"A conventional, non-moving lighting fixture such as a profile, fresnel or PAR."],
+["Mover",K,"A moving light."],
+["Bar",K,"UK term for a hanging pipe or batten that carries lights or scenery."],
+["Boom",K,"A vertical pipe on a base, used to mount side lighting. Called a boom in North America too, sometimes a light tree."],
+["Tank trap",K,"A heavy floor base that holds a boom or a vertical length of truss upright."],
+["Scaff (scaff bar)",K,"Scaffold tube, usually 48 mm, used for booms, bracing and pipe grids."],
+["Tabs",K,"Stage curtains, especially the main curtain that opens and closes across the stage."],
+["Blacks",K,"Black drapes used to mask the backstage area. Also the black clothing crew wear on show (show blacks)."],
+["Rostra (rostrum)",K,"UK term for a riser or stage platform."],
+["Treads",K,"UK term for a set of stage stairs."],
+["PS / OP",K,"Prompt side and opposite prompt. Prompt side is traditionally stage left, where the DSM's desk is."],
+["DSM",K,"Deputy stage manager. In UK theatre the DSM usually calls the show from the prompt desk."],
+["ASM",K,"Assistant stage manager, looking after props and backstage tasks."],
+["Dep",K,"A deputy: someone who covers another person's show or operating position for a performance."],
+["The half",K,"The call given 35 minutes before curtain up in UK theatre, meaning 30 minutes until beginners."],
+["Beginners",K,"The call for performers and crew needed for the opening of the show to go to their positions."],
+["Plotting",K,"UK term for programming lighting or sound cues into the desk."],
+["Desk",K,"A lighting, sound or video control console."],
+["Cans",K,"Headphones, especially the comms headset. Being on cans means on intercom."],
+["Sparks",K,"An electrician. In UK theatre and film it also means the lighting crew."],
+["Chippie (chippy)",K,"A carpenter."],
+["Gennie (genny)",K,"A generator."],
+["Ceeform",K,"UK trade name used for CEE (IEC 60309) industrial connectors, as in \"a 32 amp Ceeform\"."],
+["Kettle lead",K,"An IEC C13 mains cable, the type used on most computers, servers and switches."],
+["Figure 8 (fig 8)",K,"An IEC C7 two-pin mains cable, common on small power supplies and some consumer gear."],
+["Clover leaf (Mickey Mouse)",K,"An IEC C5 three-lobed mains cable, often found on laptop power supplies."],
+["Harting",K,"A heavy-duty multipin connector used for lighting and power multicores, named after the maker."],
+["Jumper",K,"A short extension or link cable."],
+["Tails",K,"Short lengths of cable used to connect a distro or generator to the supply."],
+["Tie line",K,"A permanent cable run between two locations, such as stage and control room, that you patch into at each end."],
+["Barrel",K,"An inline adaptor that joins two cable ends, such as a BNC barrel."],
+["Turnaround",K,"An adaptor that swaps a connector's gender, such as female to female XLR."],
+["Dress (dressing cables)",K,"Routing and tidying cables neatly so they are safe and out of sight."],
+["Gash",K,"Spare, surplus or rubbish. Gash cable is spare cable."],
+["Bodge",K,"A quick, improvised fix. Fine to get through a rehearsal, never to leave in for the show."],
+["Snag list",K,"A list of faults or unfinished jobs to fix. Called a punch list in North America."],
+["Brew",K,"A tea or coffee break."],
+["Cherry picker",K,"A boom-type mobile elevating work platform (MEWP). Called a boom lift in North America."],
+["MEWP",K,"Mobile elevating work platform: scissor lifts and cherry pickers. Operators usually need IPAF training in the UK."],
+["Tallescope",K,"A wheeled aluminium access tower with a platform on top, used to focus lights. Brand name used generally."],
+["Zarges",K,"A brand of aluminium ladders, often used as the name for any large combination ladder."],
+["Gallery",K,"UK term for a television production control room."],
+["OB (outside broadcast)",K,"Live television made away from the studio. Called a remote in North America."],
+["Scanner",K,"The main production truck of an outside broadcast. A production truck in North America."],
+["Racks",K,"UK term for camera shading. The racks operator controls exposure and colour through the CCUs."]
 ];
 
 var catSel=document.getElementById("cat"),sortSel=document.getElementById("sort"),q=document.getElementById("q"),grid=document.getElementById("grid"),count=document.getElementById("count"),empty=document.getElementById("empty");
-var cats=[V,A,D,S,N,L,M,P,R,G];
+var cats=[V,A,D,S,N,L,M,P,R,G,K];
 var all=document.createElement("option");all.value="";all.textContent="All categories ("+T.length+")";catSel.appendChild(all);
 cats.forEach(function(c){var n=T.filter(function(t){return t[1]===c}).length;var o=document.createElement("option");o.value=c;o.textContent=c+" ("+n+")";catSel.appendChild(o)});
 
