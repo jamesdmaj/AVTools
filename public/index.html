@@ -1,12 +1,234 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AVTools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVTOOLS | Free tools for AV and video production</title>
+<meta name="description" content="Free calculators, test patterns and reference sheets for live AV and video production.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1115;font-family:'Inter',system-ui,sans-serif;color:#ECEEF2}
+a{color:#ECEEF2;text-decoration:none}
+a:hover{color:#FF5A47}
+</style>
 </head>
 <body>
-  <h1>AVTools</h1>
-  <p>Tools for AV work. Coming soon.</p>
+<div style="background:#0F1115;color:#ECEEF2;min-height:100vh;display:flex;flex-direction:column;font-family:'Inter',system-ui,sans-serif">
+
+<!-- NAV -->
+<header style="border-bottom:1px solid #2A2F3A">
+<div style="max-width:1200px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<a href="#top" style="display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.02em">
+<span style="width:12px;height:12px;border-radius:50%;background:#FF5A47;display:block" aria-hidden="true"></span>
+<span>AVTOOLS</span>
+</a>
+<nav style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<a href="#tools" style="padding:12px 16px;font-size:15px;color:#A3AAB8">Tools</a>
+<a href="#resources" style="padding:12px 16px;font-size:15px;color:#A3AAB8">Resources</a>
+<a href="#about" style="padding:12px 16px;font-size:15px;color:#A3AAB8">About</a>
+<a href="#tools" style="padding:12px 20px;font-size:15px;font-weight:600;background:#FF5A47;color:#0F1115;border-radius:6px">Open a tool</a>
+</nav>
+</div>
+</header>
+
+<!-- HERO -->
+<section id="top" style="padding:96px 0 88px">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;gap:56px">
+<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.12em;color:#FF5A47;text-transform:uppercase">Free · No sign-up · Runs in your browser</div>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1.02;letter-spacing:-0.02em">The quick tools and references for live AV and video production.</h1>
+<p style="margin:0;font-size:19px;line-height:1.55;color:#A3AAB8;max-width:560px">Stop digging through spreadsheets at load-in. Pick a tool, plug in your numbers, get an answer you can trust on site.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a href="#tools" style="padding:16px 28px;font-size:16px;font-weight:600;background:#FF5A47;color:#0F1115;border-radius:6px">Browse the tools</a>
+<a href="#resources" style="padding:16px 28px;font-size:16px;font-weight:600;border:1px solid #3A4150;border-radius:6px">Read the references</a>
+</div>
+</div>
+
+<!-- decorative readout -->
+<div style="flex:1 1 380px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#A3AAB8;text-transform:uppercase">Timecode converter</span>
+<span style="display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#A3AAB8"><span style="width:8px;height:8px;border-radius:50%;background:#FF5A47;display:block" aria-hidden="true"></span>Preview</span>
+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:500;letter-spacing:0.02em;color:#ECEEF2">01:23:45:12</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 120px;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Frame rate</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:18px">25 fps</span>
+</div>
+<div style="flex:1 1 120px;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Frames</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:18px">124,137</span>
+</div>
+<div style="flex:1 1 120px;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Seconds</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:18px">4,965.48</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools" style="padding:88px 0;border-top:1px solid #2A2F3A;background:#12151B">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:620px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.12em;color:#FF5A47;text-transform:uppercase">Tools</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1;letter-spacing:-0.01em">Built for the questions you ask on site.</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<span style="padding:10px 16px;font-size:14px;font-weight:600;background:#ECEEF2;color:#0F1115;border-radius:999px">All</span>
+<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Video</span>
+<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Display</span>
+<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Audio</span>
+<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Signal</span>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="2"></rect><path d="M11 7v18M21 7v18"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Aspect ratio and scaling</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Resize any frame size while keeping the ratio, and see how it sits in a different canvas with letterbox or pillarbox.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><path d="M16 9v7l5 3"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Timecode and frame rate</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Convert between timecode, frames and seconds. Add and subtract durations at common broadcast and cinema frame rates.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="8" rx="11" ry="4"></ellipse><path d="M5 8v8c0 2.2 4.9 4 11 4s11-1.8 11-4V8M5 16v8c0 2.2 4.9 4 11 4s11-1.8 11-4v-8"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Storage and bitrate</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Estimate how much drive space a shoot or recording needs from codec, bitrate, duration and number of cameras.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="2"></rect><path d="M3 11h26M11 5v18M20 5v18M12 28h8"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">LED wall calculator</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Work out panel counts, resolution, pixel pitch and viewing distance for an LED wall from your target size.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l12-6 12 6v10l-12 4-12-4z"></path><path d="M4 12l12 6 12-6M16 18v8"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Projector throw distance</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Find the right projector position for a screen size and throw ratio, or the image size you get from a fixed distance.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h4l3-8 5 16 4-12 3 4h7"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Signal</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Cable run planner</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Check whether a video or audio signal will reach, by format and cable type, and when you need an extender or fibre.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="2"></rect><path d="M3 16h26M16 5v22"></path><circle cx="16" cy="16" r="7"></circle></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Test pattern generator</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Full-screen colour bars, grids, gradients and alignment patterns for checking displays, projectors and LED walls.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a href="#" style="flex:1 1 340px;min-width:0;border:1px dashed #3A4150;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#A3AAB8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6v20M6 16h20"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Next up</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Need something else?</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">More tools are on the way. Tell me what you reach for on site and it could be next.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Suggest a tool →</span>
+</a>
+
+</div>
+</div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources" style="padding:88px 0;border-top:1px solid #2A2F3A">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:56px">
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.12em;color:#FF5A47;text-transform:uppercase">Resources</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1;letter-spacing:-0.01em">Reference sheets to keep open on the second monitor.</h2>
+<p style="margin:0;font-size:17px;line-height:1.55;color:#A3AAB8">Short, printable, and free. Each one is a single page you can check at a glance.</p>
+</div>
+<div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column">
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid #2A2F3A">
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700">Connector and cable guide</span><span style="font-size:15px;color:#A3AAB8">HDMI, SDI, DisplayPort, XLR and the rest, with what each carries.</span></span>
+<span style="font-size:15px;font-weight:600;color:#FF5A47;white-space:nowrap">Read →</span>
+</a>
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid #2A2F3A">
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700">Resolution and frame rate cheat sheet</span><span style="font-size:15px;color:#A3AAB8">Standard formats, pixel counts and where each is used.</span></span>
+<span style="font-size:15px;font-weight:600;color:#FF5A47;white-space:nowrap">Read →</span>
+</a>
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid #2A2F3A">
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700">Show-day checklist</span><span style="font-size:15px;color:#A3AAB8">A load-in to strike list for video, audio and lighting crews.</span></span>
+<span style="font-size:15px;font-weight:600;color:#FF5A47;white-space:nowrap">Read →</span>
+</a>
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid #2A2F3A">
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700">disguise expressions</span><span style="font-size:15px;color:#A3AAB8">Copy-ready expression snippets for disguise layers and timelines, with notes on what each does.</span></span>
+<span style="font-size:15px;font-weight:600;color:#FF5A47;white-space:nowrap">Read →</span>
+</a>
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-top:1px solid #2A2F3A;border-bottom:1px solid #2A2F3A">
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700">AV glossary</span><span style="font-size:15px;color:#A3AAB8">Plain-English definitions for the jargon you hear in the control room.</span></span>
+<span style="font-size:15px;font-weight:600;color:#FF5A47;white-space:nowrap">Read →</span>
+</a>
+</div>
+</div>
+</section>
+
+<!-- ABOUT / CTA -->
+<section id="about" style="padding:88px 0;border-top:1px solid #2A2F3A;background:#12151B">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px">
+<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:36px;line-height:1.1">Made by someone who works in live production.</h2>
+<p style="margin:0;font-size:17px;line-height:1.55;color:#A3AAB8;max-width:640px">[YOUR SHORT BIO: a sentence or two on who you are and why these tools exist]</p>
+</div>
+<a href="#" style="padding:16px 28px;font-size:16px;font-weight:600;background:#FF5A47;color:#0F1115;border-radius:6px">Suggest a tool</a>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid #2A2F3A;margin-top:auto">
+<div style="max-width:1200px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<span style="display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px"><span style="width:10px;height:10px;border-radius:50%;background:#FF5A47;display:block" aria-hidden="true"></span>AVTOOLS</span>
+<span style="font-size:14px;color:#A3AAB8">Free to use. Always check critical numbers against manufacturer specs.</span>
+<span style="display:flex;gap:8px">
+<a href="#" style="padding:12px 12px;font-size:14px;color:#A3AAB8">GitHub</a>
+<a href="#" style="padding:12px 12px;font-size:14px;color:#A3AAB8">Contact</a>
+</span>
+</div>
+</footer>
+
+</div>
 </body>
 </html>
