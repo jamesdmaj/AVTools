@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cable run planner | AVTOOLS</title>
+<meta name="description" content="Free cable run planner. Check whether SDI, HDMI, DisplayPort, USB, audio, network and control signals will reach over your cable, and when you need an extender or fibre.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.st i{width:10px;height:10px;border-radius:50%;display:block}
+.st.ok i{background:var(--ok)} .st.warn i{background:var(--warn)} .st.no i{background:var(--accent)}
+tr.sel td{color:var(--text);background:rgba(255,90,71,.06)}
+table.t td{color:var(--muted)}
+table.t td:first-child{color:var(--text)}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Cable runs</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Signal</div>
+<h1 class="disp">Cable run planner</h1>
+<p class="lead">Pick a signal, a cable and a length. See if it will reach, how close to the edge you are, and what to use instead if it won't.</p>
+</section>
+
+<div class="panels">
+
+<section class="panel" aria-labelledby="h-run">
+<div>
+<h2 class="disp" id="h-run">Your run</h2>
+<p class="sub">Measure the real cable path, including up, over and down, not the straight line. Add a few metres for dressing and service loops.</p>
+</div>
+<div class="row">
+<div class="field" style="flex-basis:300px"><label class="lbl mono" for="sig">Signal</label><select id="sig"></select></div>
+<div class="field" style="flex-basis:300px"><label class="lbl mono" for="med">Cable or transport</label><select id="med"></select></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="len">Run length</label><input id="len" type="text" inputmode="decimal" value="60"></div>
+<div class="field"><label class="lbl mono" for="unit">Units</label><select id="unit"><option value="m">metres</option><option value="ft">feet</option></select></div>
+<div class="field"><label class="lbl mono" for="margin">Safety margin</label><div class="unit"><input id="margin" type="text" inputmode="numeric" value="20"><span>%</span></div></div>
+</div>
+<p class="err" id="err" role="status" aria-live="polite"></p>
+<div class="verdict" id="verdict"><i aria-hidden="true"></i><div><b id="vTitle">-</b><p id="vText"></p></div></div>
+</section>
+
+<section class="panel" aria-labelledby="h-opts">
+<div>
+<h2 class="disp" id="h-opts">Every option for this signal</h2>
+<p class="sub" id="optsSub">How each cable or transport copes with your length.</p>
+</div>
+<div class="tscroll"><table class="t" id="opts"><thead><tr><th>Cable or transport</th><th>Typical max</th><th>At your length</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Typical, not guaranteed</h3><p>Distances are conservative rules of thumb for good quality cable and equipment. Receivers, cable brand, connectors and patch points all change the real figure. Check the datasheets for anything critical.</p></div>
+<div class="note-card"><h3 class="disp">Every join costs you</h3><p>Barrels, patch panels and wall plates each add loss. On SDI and HDMI runs near the limit, take a metre or two off for every connection in the path.</p></div>
+<div class="note-card"><h3 class="disp">When in doubt, fibre</h3><p>Fibre doesn't care about ground loops or interference and reaches kilometres. For anything long, temporary across a venue, or near power, it is often the least risky choice.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against manufacturer specs.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+var FIBRE_SM={n:"Fibre, single-mode (extender or SFP)",max:10000,note:"Distance set by the optics, often 10 km. Best choice for long or venue-wide runs."};
+// Typical maximum lengths in metres
+var SIGNALS=[
+ {g:"Video",id:"sdi15",n:"HD-SDI 1.5G (720p, 1080i)",alt:"Re-clock with an SDI repeater or distribution amp part way, or move to fibre.",m:[
+  {n:"RG59 coax (1505A class)",max:90,note:"Thinner, lighter cable. Fine for short and medium runs."},
+  {n:"RG6 coax (1694A class)",max:120,note:"The standard choice for HD-SDI installs."},
+  {n:"12G-rated RG6 (4694R class)",max:140,note:"Low-loss cable; extra headroom at lower rates."},
+  {n:"Fibre, multimode (SFP)",max:500,note:"Depends on fibre grade and optics."},FIBRE_SM]},
+ {g:"Video",id:"sdi3",n:"3G-SDI (1080p50/60)",alt:"Add an SDI repeater, use low-loss 12G cable, or convert to fibre.",m:[
+  {n:"RG59 coax (1505A class)",max:60,note:"Reaches less far at 3G."},
+  {n:"RG6 coax (1694A class)",max:90,note:"Common for 3G runs."},
+  {n:"12G-rated RG6 (4694R class)",max:110,note:"Best copper option."},
+  {n:"Fibre, multimode (SFP)",max:400,note:"Depends on fibre grade and optics."},FIBRE_SM]},
+ {g:"Video",id:"sdi6",n:"6G-SDI (UHD 30)",alt:"Use 12G-rated cable with a repeater, or fibre.",m:[
+  {n:"RG59 coax (1505A class)",max:35,note:"Not recommended for 6G."},
+  {n:"RG6 coax (1694A class)",max:60,note:"Workable for medium runs."},
+  {n:"12G-rated RG6 (4694R class)",max:80,note:"Recommended copper cable."},FIBRE_SM]},
+ {g:"Video",id:"sdi12",n:"12G-SDI (UHD 50/60)",alt:"Fibre is the safe answer at 12G. Alternatively use quad-link 3G-SDI over four cables.",m:[
+  {n:"RG59 coax (1505A class)",max:20,note:"Short patch runs only."},
+  {n:"RG6 coax (1694A class)",max:40,note:"Older cable is not designed for 12G."},
+  {n:"12G-rated RG6 (4694R class)",max:70,note:"Use 12G-rated connectors too."},
+  {n:"Fibre, multimode (12G SFP)",max:300,note:"Check SFP rating."},FIBRE_SM]},
+ {g:"Video",id:"hdmi1080",n:"HDMI 1080p",alt:"Use an active optical HDMI cable, an HDBaseT extender over Cat6, or convert to SDI.",m:[
+  {n:"Passive HDMI cable",max:15,note:"Thick, good quality cable needed past 10 m."},
+  {n:"Active copper HDMI",max:30,note:"Direction matters: source end to source."},
+  {n:"Active optical HDMI (AOC)",max:100,note:"Thin and light. Directional; some need power at the display end."},
+  {n:"HDBaseT over Cat6",max:100,note:"Solid copper Cat6 in one continuous run, no patch panels if possible."},
+  {n:"HDBaseT long reach (1080p mode)",max:150,note:"Only on extenders that support long-reach mode."},
+  {n:"HDMI to SDI converter",max:120,note:"Then follow the HD-SDI limits."}]},
+ {g:"Video",id:"hdmi4k",n:"HDMI 4K60 (18 Gb/s)",alt:"Use an active optical cable, a fibre HDMI extender, or 12G-SDI converters.",m:[
+  {n:"Passive HDMI cable (Premium High Speed)",max:5,note:"Certified cable recommended."},
+  {n:"Active copper HDMI",max:15,note:"Can be fussy with some sources."},
+  {n:"Active optical HDMI (AOC)",max:100,note:"Directional. Check it passes HDCP and HDR from your source."},
+  {n:"HDBaseT over Cat6",max:100,note:"4K60 at 4:2:0 or with compression. 4:4:4 needs a newer HDBaseT 3.0 or compressed extender."},
+  {n:"HDMI fibre extender",max:300,note:"Multimode; single-mode versions reach kilometres."}]},
+ {g:"Video",id:"hdmi21",n:"HDMI 2.1 (4K120, 8K, 48 Gb/s)",alt:"Use a certified Ultra High Speed AOC or a fibre extender rated for 48 Gb/s.",m:[
+  {n:"Passive HDMI (Ultra High Speed)",max:3,note:"Certified cable only."},
+  {n:"Active optical HDMI (AOC)",max:30,note:"Must be rated for 48 Gb/s."},
+  {n:"HDMI 2.1 fibre extender",max:300,note:"Check feature support (VRR, eARC)."}]},
+ {g:"Video",id:"dp",n:"DisplayPort 4K60 (HBR2/HBR3)",alt:"Use an active or optical DisplayPort cable, or a DisplayPort fibre extender.",m:[
+  {n:"Passive DisplayPort cable",max:3,note:"Full bandwidth only guaranteed to about 2 to 3 m."},
+  {n:"Active DisplayPort cable",max:10,note:"Directional."},
+  {n:"Optical DisplayPort cable",max:30,note:"Some reach further at lower rates."}]},
+ {g:"Video",id:"dp1080",n:"DisplayPort 1080p",alt:"Use an active cable or convert to HDMI or SDI.",m:[
+  {n:"Passive DisplayPort cable",max:15,note:"Lower data rates travel further."},
+  {n:"Active DisplayPort cable",max:20,note:"Directional."},
+  {n:"Optical DisplayPort cable",max:50,note:""}]},
+ {g:"Video",id:"vga",n:"VGA analogue (1080p)",alt:"Convert to HDMI and use HDBaseT, or a VGA over Cat extender.",m:[
+  {n:"Good VGA cable (coax cores)",max:15,note:"Image softens and smears as length grows."},
+  {n:"VGA over Cat extender",max:100,note:"Needs skew adjustment on longer runs."}]},
+ {g:"Data",id:"usb2",n:"USB 2.0 (cameras, KVM, mics)",alt:"Use active repeater cables (up to 5 hops) or a USB over Cat extender.",m:[
+  {n:"Passive USB cable",max:5,note:"Spec limit."},
+  {n:"Active repeater cable",max:25,note:"Chain no more than 5."},
+  {n:"USB over Cat extender",max:100,note:"Check power at the far end."}]},
+ {g:"Data",id:"usb3",n:"USB 3.x (capture, webcams)",alt:"Use an optical USB 3 cable or a fibre USB extender.",m:[
+  {n:"Passive USB cable",max:3,note:"Shorter is better."},
+  {n:"Active USB 3 cable",max:15,note:""},
+  {n:"Optical USB 3 cable",max:50,note:"Usually needs power at the far end for devices."}]},
+ {g:"Audio",id:"mic",n:"Analogue mic level (balanced XLR)",alt:"Put a preamp or digital stagebox near the source and send line level or digital.",m:[
+  {n:"Balanced mic cable",max:100,note:"Longer runs work but lose high frequencies and pick up more noise."},
+  {n:"Multicore or snake",max:100,note:"Keep away from power and dimmers."}]},
+ {g:"Audio",id:"line",n:"Analogue line level (balanced)",alt:"Use a digital link such as Dante, MADI or AES.",m:[
+  {n:"Balanced line cable",max:300,note:"Robust over long distances."},
+  {n:"Unbalanced (RCA or TS jack)",max:5,note:"Prone to hum and noise. Use a DI box for anything longer."}]},
+ {g:"Audio",id:"aes",n:"AES3 / AES/EBU digital audio",alt:"Use 75 ohm AES3id coax with baluns, or move to MADI or Dante.",m:[
+  {n:"110 ohm twisted pair (XLR)",max:100,note:"Use proper 110 ohm cable, not mic cable."},
+  {n:"75 ohm coax (AES3id, BNC)",max:1000,note:"Needs baluns or AES3id-capable gear."}]},
+ {g:"Audio",id:"madi",n:"MADI (64 channels)",alt:"Use optical MADI.",m:[
+  {n:"75 ohm coax (BNC)",max:100,note:"Same cable as SDI."},
+  {n:"Optical, multimode",max:2000,note:""},FIBRE_SM]},
+ {g:"Network",id:"eth1",n:"1 Gb Ethernet (Dante, NDI, control)",alt:"Add a switch part way, or use fibre with SFP modules.",m:[
+  {n:"Cat5e",max:100,note:"Includes patch leads at each end."},
+  {n:"Cat6 / Cat6A",max:100,note:"Same limit; better noise immunity."},
+  {n:"Fibre, multimode",max:550,note:"With 1000BASE-SX SFPs."},FIBRE_SM]},
+ {g:"Network",id:"eth10",n:"10 Gb Ethernet (ST 2110, NDI HX, storage)",alt:"Use Cat6A or fibre.",m:[
+  {n:"Cat6",max:55,note:"Shorter reach at 10G."},
+  {n:"Cat6A",max:100,note:"Designed for 10G."},
+  {n:"Fibre, multimode OM3",max:300,note:"10GBASE-SR."},
+  {n:"Fibre, multimode OM4",max:400,note:"10GBASE-SR."},FIBRE_SM]},
+ {g:"Control",id:"dmx",n:"DMX512 lighting",alt:"Use a DMX splitter or repeater, or Art-Net or sACN over Ethernet.",m:[
+  {n:"120 ohm DMX cable",max:300,note:"Up to 32 devices per run. Terminate the last fixture."},
+  {n:"Mic cable used as DMX",max:30,note:"Wrong impedance. Works short, fails unpredictably long."}]},
+ {g:"Control",id:"rs232",n:"RS-232 serial control",alt:"Use RS-422/485 converters or serial over IP.",m:[
+  {n:"Shielded serial cable",max:15,note:"Can reach further at low baud rates."}]},
+ {g:"Control",id:"rs422",n:"RS-422 / RS-485 control",alt:"Use serial over IP.",m:[
+  {n:"Twisted pair",max:1000,note:"At typical control baud rates. Much less at high speed."}]},
+ {g:"Control",id:"ltc",n:"LTC timecode (audio)",alt:"Use a balanced line and a distribution amp, or send timecode over network.",m:[
+  {n:"Balanced audio cable",max:300,note:"Treat like line-level audio."},
+  {n:"Unbalanced cable",max:10,note:"Prone to errors from hum."}]}
+];
+
+var sig=$("sig"),med=$("med");
+var groups={};
+SIGNALS.forEach(function(s){if(!groups[s.g]){groups[s.g]=document.createElement("optgroup");groups[s.g].label=s.g;sig.appendChild(groups[s.g])}var o=document.createElement("option");o.value=s.id;o.textContent=s.n;groups[s.g].appendChild(o)});
+sig.value="sdi3";
+function cur(){for(var i=0;i<SIGNALS.length;i++)if(SIGNALS[i].id===sig.value)return SIGNALS[i]}
+function fillMedia(){var s=cur();med.textContent="";s.m.forEach(function(m,i){var o=document.createElement("option");o.value=i;o.textContent=m.n;med.appendChild(o)});med.value=Math.min(1,s.m.length-1)}
+function num(id){var s=$(id).value.replace(/[,\s]/g,"");return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function mark(id,on){var e=$(id);e.classList.toggle("bad",!!on);if(on)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid")}
+function L(m){var ft=$("unit").value==="ft";var v=ft?m/0.3048:m;if(m>=1000&&!ft)return (m/1000).toLocaleString("en-US",{maximumFractionDigits:1})+" km";return Math.round(v).toLocaleString("en-US")+(ft?" ft":" m")}
+function status(len,max,margin){if(len<=max*(1-margin/100))return "ok";if(len<=max)return "warn";return "no"}
+
+function compute(){
+  var s=cur(),m=s.m[+med.value],len=num("len"),mg=num("margin"),bad=null;
+  mark("len",!(len>0));mark("margin",!(mg>=0&&mg<100));
+  if(!(len>0))bad="Enter the run length";else if(!(mg>=0&&mg<100))bad="Margin must be 0 to 99%";
+  $("err").textContent=bad||"";
+  if(bad)return;
+  var lm=len*($("unit").value==="ft"?0.3048:1);
+  var st=status(lm,m.max,mg),v=$("verdict");
+  v.className="verdict "+st;
+  if(st==="ok"){$("vTitle").textContent="It should reach";$("vText").textContent=L(lm)+" is comfortably inside the typical "+L(m.max)+" for "+m.n+". "+m.note}
+  else if(st==="warn"){$("vTitle").textContent="Right at the edge";$("vText").textContent=L(lm)+" is within "+mg+"% of the typical "+L(m.max)+" limit. It may work on the day, but test it end to end before the show and have a backup. "+s.alt}
+  else{$("vTitle").textContent="Too long for this cable";$("vText").textContent=L(lm)+" is past the typical "+L(m.max)+" for "+m.n+". "+s.alt}
+  // table
+  var tb=$("opts").querySelector("tbody");tb.textContent="";
+  $("optsSub").textContent="How each option copes with "+L(lm)+" of "+s.n+".";
+  s.m.forEach(function(x,i){
+    var tr=document.createElement("tr");if(i===+med.value)tr.className="sel";
+    var k=status(lm,x.max,mg),lab={ok:"Should reach",warn:"At the edge",no:"Too long"}[k];
+    var c1=document.createElement("td");c1.textContent=x.n;
+    var c2=document.createElement("td");c2.className="num";c2.textContent=L(x.max);
+    var c3=document.createElement("td");var sp=document.createElement("span");sp.className="st "+k;var dot=document.createElement("i");dot.setAttribute("aria-hidden","true");sp.appendChild(dot);sp.appendChild(document.createTextNode(lab));c3.appendChild(sp);
+    var c4=document.createElement("td");c4.textContent=x.note;
+    [c1,c2,c3,c4].forEach(function(c){tr.appendChild(c)});
+    tr.style.cursor="pointer";tr.addEventListener("click",function(){med.value=i;compute()});
+    tb.appendChild(tr);
+  });
+}
+sig.addEventListener("change",function(){fillMedia();compute()});
+med.addEventListener("change",compute);
+["len","margin"].forEach(function(id){$(id).addEventListener("input",compute)});
+$("unit").addEventListener("change",function(){var v=num("len");if(v>0)$("len").value=Math.round($("unit").value==="ft"?v/0.3048:v*0.3048);compute()});
+document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"){try{e.target.select()}catch(_){}}});
+fillMedia();compute();
+})();
+</script>
+</body>
+</html>

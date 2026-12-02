@@ -18,6 +18,7 @@ body{margin:0;background:#0F1115;font-family:'Inter',system-ui,sans-serif;color:
 a{color:#ECEEF2;text-decoration:none}
 a:hover{color:#FF5A47}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #FF5A47;outline-offset:2px}
 .mono{font-family:'JetBrains Mono',monospace}
 
@@ -49,6 +50,42 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .tc-err{min-height:18px;margin:0;font-size:13px;color:#FF8A7A}
 .tc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#A3AAB8}
 .tc-open{font-size:15px;font-weight:600;color:#FF5A47;padding:8px 0}
+
+/* LinkedIn link */
+.li-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:17px;font-weight:600;color:#ECEEF2}
+.li-link svg{color:#0A66C2;background:#ECEEF2;border-radius:3px}
+.li-link:hover span{color:#FF5A47}
+
+/* Suggest a tool dialog */
+dialog.sg{width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:1px solid #2A2F3A;border-radius:14px;background:#171A21;color:#ECEEF2;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+dialog.sg::backdrop{background:rgba(5,6,8,.72)}
+.sg form{display:flex;flex-direction:column;gap:18px;padding:clamp(20px,5vw,28px)}
+.sg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.sg-head h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:1.15}
+.sg-head p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#A3AAB8}
+.sg-x{flex:0 0 44px;height:44px;border-radius:8px;border:1px solid #3A4150;background:transparent;color:#A3AAB8;font-size:22px;cursor:pointer}
+.sg-x:hover{color:#ECEEF2;border-color:#A3AAB8}
+.sg-lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#A3AAB8;display:block;margin-bottom:6px}
+.sg-subj{display:flex;align-items:stretch;border:1px solid #3A4150;border-radius:8px;background:#0F1115;min-width:0}
+.sg-subj:focus-within{border-color:#FF5A47}
+.sg-fixed{flex:none;display:flex;align-items:center;padding:0 12px;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:#FF5A47;border-right:1px solid #2A2F3A;white-space:nowrap}
+.sg-subj input{flex:1;min-width:0;height:48px;border:0;background:transparent;color:#ECEEF2;padding:0 12px;font-size:16px;font-family:'Inter',system-ui,sans-serif;outline:none}
+.sg-in{width:100%;height:48px;border:1px solid #3A4150;border-radius:8px;background:#0F1115;color:#ECEEF2;padding:0 14px;font-size:16px;font-family:'Inter',system-ui,sans-serif}
+.sg-in:focus{border-color:#FF5A47;outline:none}
+.sg-send[disabled]{opacity:.6;cursor:wait}
+.sg textarea{width:100%;min-height:180px;resize:vertical;border:1px solid #3A4150;border-radius:8px;background:#0F1115;color:#ECEEF2;padding:12px 14px;font-size:16px;line-height:1.5;font-family:'Inter',system-ui,sans-serif}
+.sg textarea:focus{border-color:#FF5A47;outline:none}
+.sg-preview{margin:6px 0 0;font-size:13px;color:#A3AAB8;overflow-wrap:anywhere}
+.sg-err{min-height:18px;margin:0;font-size:14px;color:#FF8A7A}
+.sg-send{width:100%;min-height:52px;border:0;border-radius:8px;background:#FF5A47;color:#0F1115;font-size:16px;font-weight:700;font-family:'Inter',system-ui,sans-serif;cursor:pointer}
+.sg-send:hover{opacity:.92}
+.sg-done{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,5vw,28px)}
+.sg-done h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:24px}
+.sg-done p{margin:0;font-size:15px;line-height:1.55;color:#A3AAB8}
+.sg-row{display:flex;flex-wrap:wrap;gap:10px}
+.sg-btn{min-height:44px;padding:10px 18px;border-radius:6px;border:1px solid #3A4150;background:transparent;color:#ECEEF2;font-size:15px;font-weight:600;font-family:'Inter',system-ui,sans-serif;cursor:pointer}
+.sg-btn:hover{border-color:#A3AAB8}
+@media (max-width:480px){.sg-fixed{font-size:12px;padding:0 10px}}
 
 @media (max-width:480px){
   .tc-box{flex:1 1 calc(50% - 6px);padding:10px 12px}
@@ -135,7 +172,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
 <div id="toolGrid" style="display:flex;flex-wrap:wrap;gap:20px">
 
-<a class="tool" data-cat="video" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="video" href="aspect.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="2"></rect><path d="M11 7v18M21 7v18"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
@@ -155,7 +192,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a class="tool" data-cat="video" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="video" href="storage.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="8" rx="11" ry="4"></ellipse><path d="M5 8v8c0 2.2 4.9 4 11 4s11-1.8 11-4V8M5 16v8c0 2.2 4.9 4 11 4s11-1.8 11-4v-8"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
@@ -165,7 +202,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a class="tool" data-cat="display" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="display" href="led.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="2"></rect><path d="M3 11h26M11 5v18M20 5v18M12 28h8"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
@@ -175,7 +212,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a class="tool" data-cat="display" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="display" href="projector.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l12-6 12 6v10l-12 4-12-4z"></path><path d="M4 12l12 6 12-6M16 18v8"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
@@ -185,7 +222,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a class="tool" data-cat="signal" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="signal" href="cable.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h4l3-8 5 16 4-12 3 4h7"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Signal</span>
@@ -195,7 +232,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a class="tool" data-cat="display" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="display" href="testpattern.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="2"></rect><path d="M3 16h26M16 5v22"></path><circle cx="16" cy="16" r="7"></circle></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
@@ -205,7 +242,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a class="tool" data-cat="always" href="#" style="flex:1 1 340px;min-width:0;border:1px dashed #3A4150;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="always" href="#suggest" data-suggest style="flex:1 1 340px;min-width:0;border:1px dashed #3A4150;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#A3AAB8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6v20M6 16h20"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Next up</span>
@@ -257,9 +294,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px">
 <div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px">
 <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:36px;line-height:1.1">Made by someone who works in live production.</h2>
-<p style="margin:0;font-size:17px;line-height:1.55;color:#A3AAB8;max-width:640px">[YOUR SHORT BIO: a sentence or two on who you are and why these tools exist]</p>
+<a href="https://www.linkedin.com/in/james-major/" target="_blank" rel="noopener" class="li-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span>Connect with James on LinkedIn</span></a>
 </div>
-<a href="#" style="padding:16px 28px;font-size:16px;font-weight:600;background:#FF5A47;color:#0F1115;border-radius:6px">Suggest a tool</a>
+<a href="#suggest" data-suggest style="padding:16px 28px;font-size:16px;font-weight:600;background:#FF5A47;color:#0F1115;border-radius:6px">Suggest a tool</a>
 </div>
 </section>
 
@@ -270,13 +307,95 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <span style="font-size:14px;color:#A3AAB8">Free to use. Always check critical numbers against manufacturer specs.</span>
 <span style="display:flex;gap:8px">
 <a href="#" style="padding:12px 12px;font-size:14px;color:#A3AAB8">GitHub</a>
-<a href="#" style="padding:12px 12px;font-size:14px;color:#A3AAB8">Contact</a>
+<a href="https://www.linkedin.com/in/james-major/" target="_blank" rel="noopener" style="padding:12px 12px;font-size:14px;color:#A3AAB8">LinkedIn</a>
+<a href="#suggest" data-suggest style="padding:12px 12px;font-size:14px;color:#A3AAB8">Contact</a>
 </span>
 </div>
 </footer>
 
 </div>
 
+<!-- Suggest a tool form -->
+<dialog class="sg" id="sg" aria-labelledby="sgTitle">
+<form id="sgForm" novalidate>
+<div class="sg-head">
+<div><h2 id="sgTitle">Suggest a tool</h2><p>What do you reach for on site that isn't here yet? Ideas, fixes and feedback are all welcome.</p></div>
+<button type="button" class="sg-x" id="sgClose" aria-label="Close">×</button>
+</div>
+<div>
+<label class="sg-lbl" for="sgSubj">Subject</label>
+<div class="sg-subj"><span class="sg-fixed" aria-hidden="true">AV TOOLS WEBSITE</span><input id="sgSubj" type="text" maxlength="120" placeholder="Add to the subject (optional)" autocomplete="off" aria-describedby="sgPrev"></div>
+<p class="sg-preview" id="sgPrev"></p>
+</div>
+<div>
+<label class="sg-lbl" for="sgEmail">Your email (optional, so I can reply)</label>
+<input id="sgEmail" class="sg-in" type="email" maxlength="200" placeholder="you@example.com" autocomplete="email">
+</div>
+<input type="checkbox" name="botcheck" id="sgBot" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+<div>
+<label class="sg-lbl" for="sgMsg">Message</label>
+<textarea id="sgMsg" maxlength="5000" placeholder="Describe the tool or idea, and how you would use it." aria-describedby="sgErr"></textarea>
+</div>
+<p class="sg-err" id="sgErr" role="status" aria-live="polite"></p>
+<button type="submit" class="sg-send" id="sgSend">Send</button>
+</form>
+<div class="sg-done" id="sgDone" hidden>
+<h2><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#3DDC84;margin-right:10px;vertical-align:middle" aria-hidden="true"></span>Thanks, it's sent</h2>
+<p id="sgDoneText">Your suggestion is on its way.</p>
+<div class="sg-row"><button type="button" class="sg-btn" id="sgAnother">Send another</button><button type="button" class="sg-btn" id="sgFinish">Close</button></div>
+</div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var ACCESS_KEY="116ee876-f5fa-4a60-a41b-700d96fb15e6",PREFIX="AV TOOLS WEBSITE";
+function $(id){return document.getElementById(id)}
+var dlg=$("sg"),form=$("sgForm"),done=$("sgDone"),subj=$("sgSubj"),email=$("sgEmail"),msg=$("sgMsg"),err=$("sgErr"),prev=$("sgPrev"),send=$("sgSend");
+function subject(){var x=subj.value.trim();return x?PREFIX+" - "+x:PREFIX}
+function updPrev(){prev.textContent="Sent as: "+subject()}
+var opener=null,busy=false;
+function reset(){subj.value="";email.value="";msg.value="";err.textContent="";updPrev()}
+function open(e){
+  if(e)e.preventDefault();
+  opener=document.activeElement;
+  form.hidden=false;done.hidden=true;err.textContent="";updPrev();
+  if(dlg.showModal){if(!dlg.open)dlg.showModal()}else dlg.setAttribute("open","");
+  setTimeout(function(){subj.focus()},30);
+}
+function close(){if(busy)return;if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
+dlg.addEventListener("cancel",function(e){if(busy)e.preventDefault()});
+dlg.addEventListener("close",function(){if(opener&&opener.focus)opener.focus()});
+[].forEach.call(document.querySelectorAll("[data-suggest]"),function(a){a.addEventListener("click",open)});
+if(location.hash==="#suggest")open();
+$("sgClose").addEventListener("click",close);
+$("sgFinish").addEventListener("click",close);
+$("sgAnother").addEventListener("click",function(){reset();done.hidden=true;form.hidden=false;subj.focus()});
+dlg.addEventListener("click",function(e){if(e.target===dlg)close()});
+subj.addEventListener("input",updPrev);
+msg.addEventListener("input",function(){if(msg.value.trim())err.textContent=""});
+email.addEventListener("input",function(){err.textContent=""});
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(busy)return;
+  var body=msg.value.trim(),from=email.value.trim();
+  if(!body){err.textContent="Write a message before sending";msg.focus();return}
+  if(from&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)){err.textContent="That email address doesn't look right. Fix it or leave it blank.";email.focus();return}
+  var data={access_key:ACCESS_KEY,subject:subject(),from_name:"AV TOOLS website",message:body,botcheck:$("sgBot").checked};
+  if(from){data.email=from;data.replyto=from}
+  busy=true;send.disabled=true;send.textContent="Sending…";err.textContent="";
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().catch(function(){return {success:false}})})
+    .then(function(j){
+      if(!j||!j.success)throw new Error((j&&j.message)||"Send failed");
+      $("sgDoneText").textContent=from?"Your suggestion is on its way. Any reply will go to "+from+".":"Your suggestion is on its way.";
+      form.hidden=true;done.hidden=false;reset();$("sgFinish").focus();
+    })
+    .catch(function(){err.textContent="Sorry, that didn't send. Check your connection and try again in a moment."})
+    .then(function(){busy=false;send.disabled=false;send.textContent="Send"});
+});
+})();
+</script>
 <script src="js/timecode.js"></script>
 <script>
 (function(){
@@ -298,8 +417,7 @@ function applyFilter(f){
   chips.forEach(function(ch){ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")===f?"true":"false")});
   if(f==="all")countEl.textContent="Showing all "+shown+" tools";
   else if(shown)countEl.textContent="Showing "+shown+" "+names[f]+" tool"+(shown===1?"":"s");
-  else countEl.textContent="No "+names[f]+" tools yet. They are on the way, or suggest one below.";
-}
+  else countEl.textContent="No "+names[f]+" tools yet. They are on the way, or suggest one below.";}
 chips.forEach(function(ch){ch.addEventListener("click",function(){applyFilter(ch.getAttribute("data-filter"))})});
 applyFilter("all");
 

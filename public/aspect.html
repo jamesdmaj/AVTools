@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspect ratio and scaling calculator | AVTOOLS</title>
+<meta name="description" content="Free aspect ratio calculator. Resize a frame while keeping its ratio, and see how it fits a different canvas with letterbox, pillarbox or crop.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Aspect ratio</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Video</div>
+<h1 class="disp">Aspect ratio and scaling</h1>
+<p class="lead">Resize any frame while keeping its shape, and see exactly how it sits inside a different canvas: letterboxed, pillarboxed, cropped or stretched.</p>
+</section>
+
+<div class="panels">
+
+<!-- 1. Resize -->
+<section class="panel" aria-labelledby="h-rs">
+<div>
+<h2 class="disp" id="h-rs">Resize and keep the ratio</h2>
+<p class="sub">Enter the original size, then type a new width or height. The other side follows.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="rsPreset">Start from</label><select id="rsPreset" class="preset"></select></div>
+<div class="field"><label class="lbl mono" for="rsW">Original width</label><div class="unit"><input id="rsW" type="text" inputmode="numeric" value="1920"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="rsH">Original height</label><div class="unit"><input id="rsH" type="text" inputmode="numeric" value="1080"><span>px</span></div></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="rsNW">New width</label><div class="unit"><input id="rsNW" type="text" inputmode="numeric" value="1280"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="rsNH">New height</label><div class="unit"><input id="rsNH" type="text" inputmode="numeric"><span>px</span></div></div>
+<div class="field"><span class="lbl mono">Rounding</span>
+<div class="seg" role="group" aria-label="Rounding"><button type="button" data-round="1" aria-pressed="false">Nearest pixel</button><button type="button" data-round="2" aria-pressed="true">Even numbers</button></div>
+</div>
+</div>
+<p class="err" id="rsErr" role="status" aria-live="polite"></p>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Aspect ratio</span><b id="rsRatio">16:9</b><small id="rsName">Widescreen HD</small></div>
+<div class="ro"><span class="lbl mono">As a decimal</span><b id="rsDec">1.778:1</b></div>
+<div class="ro"><span class="lbl mono">Scale</span><b id="rsScale">66.7%</b></div>
+<div class="ro"><span class="lbl mono">Pixel count</span><b id="rsPx">-</b></div>
+</div>
+</section>
+
+<!-- 2. Fit into canvas -->
+<section class="panel" aria-labelledby="h-fit">
+<div>
+<h2 class="disp" id="h-fit">Fit into a different canvas</h2>
+<p class="sub">See where your content lands on a screen, LED wall or output raster of a different shape.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="fSrcP">Content</label><select id="fSrcP" class="preset"></select></div>
+<div class="field"><label class="lbl mono" for="fSW">Width</label><div class="unit"><input id="fSW" type="text" inputmode="numeric" value="1920"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="fSH">Height</label><div class="unit"><input id="fSH" type="text" inputmode="numeric" value="1080"><span>px</span></div></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="fDstP">Canvas</label><select id="fDstP" class="preset"></select></div>
+<div class="field"><label class="lbl mono" for="fDW">Width</label><div class="unit"><input id="fDW" type="text" inputmode="numeric" value="1024"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="fDH">Height</label><div class="unit"><input id="fDH" type="text" inputmode="numeric" value="768"><span>px</span></div></div>
+</div>
+<div class="field"><span class="lbl mono">Scaling mode</span>
+<div class="seg" role="group" aria-label="Scaling mode" id="fMode">
+<button type="button" data-mode="fit" aria-pressed="true">Fit (show everything)</button>
+<button type="button" data-mode="fill" aria-pressed="false">Fill (crop edges)</button>
+<button type="button" data-mode="stretch" aria-pressed="false">Stretch</button>
+<button type="button" data-mode="none" aria-pressed="false">1:1 pixels</button>
+</div>
+</div>
+<p class="err" id="fErr" role="status" aria-live="polite"></p>
+<div class="split">
+<div class="diagram" aria-hidden="true"><svg id="fSvg" viewBox="0 0 400 300"></svg></div>
+<div class="readouts" style="align-content:flex-start">
+<div class="ro hl"><span class="lbl mono">Content size on canvas</span><b id="fSize">-</b></div>
+<div class="ro"><span class="lbl mono">Position (x, y)</span><b id="fPos">-</b></div>
+<div class="ro"><span class="lbl mono">Scale</span><b id="fScale">-</b></div>
+<div class="ro"><span class="lbl mono" id="fBarsL">Bars</span><b id="fBars">-</b></div>
+<div class="ro"><span class="lbl mono">Content lost</span><b id="fLost">-</b></div>
+</div>
+</div>
+<p class="sub" id="fSummary" style="margin:0"></p>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Why even numbers?</h3><p>Most video codecs and many processors expect dimensions divisible by 2 (often by 8 or 16). Odd sizes can cause a black line, a scaling blur or a refused encode.</p></div>
+<div class="note-card"><h3 class="disp">Letterbox vs pillarbox</h3><p>Letterbox puts bars top and bottom when content is wider than the canvas. Pillarbox puts them left and right when content is narrower. Fit mode picks whichever is needed.</p></div>
+<div class="note-card"><h3 class="disp">Check the pixel aspect</h3><p>These numbers assume square pixels, which is true for almost all modern HD and computer sources. Older SD and some anamorphic formats use non-square pixels.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against your equipment settings.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+var PRESETS=[
+ ["","Custom"],["1280x720","HD 720p (1280×720)"],["1920x1080","Full HD (1920×1080)"],["2560x1440","QHD (2560×1440)"],
+ ["3840x2160","UHD 4K (3840×2160)"],["4096x2160","DCI 4K (4096×2160)"],["7680x4320","UHD 8K (7680×4320)"],
+ ["1998x1080","DCI 2K flat (1998×1080)"],["2048x858","DCI 2K scope (2048×858)"],["1920x1200","WUXGA (1920×1200)"],
+ ["1024x768","XGA 4:3 (1024×768)"],["1400x1050","SXGA+ 4:3 (1400×1050)"],["1080x1920","Vertical 9:16 (1080×1920)"],
+ ["1080x1350","Social 4:5 (1080×1350)"],["1080x1080","Square (1080×1080)"],["720x576","PAL SD (720×576)"],["720x480","NTSC SD (720×480)"]
+];
+var NAMES=[[16/9,"Widescreen HD"],[4/3,"Standard 4:3"],[16/10,"Computer widescreen"],[21/9,"Ultrawide"],[2.39,"Cinema scope"],[1.85,"Cinema flat"],
+ [256/135,"DCI full container"],[1,"Square"],[9/16,"Vertical video"],[4/5,"Portrait social"],[5/4,"5:4 monitor"],[3/2,"3:2 photo"],[2,"2:1 Univisium"],[32/9,"Super ultrawide"]];
+
+function fill(sel,val){PRESETS.forEach(function(p){var o=document.createElement("option");o.value=p[0];o.textContent=p[1];sel.appendChild(o)});sel.value=val||""}
+function num(el){var s=el.value.replace(/[,\s]/g,"");if(!/^\d+(\.\d+)?$/.test(s))return NaN;return parseFloat(s)}
+function gcd(a,b){a=Math.round(a);b=Math.round(b);while(b){var t=b;b=a%b;a=t}return a||1}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function ratioText(w,h){var g=gcd(w,h);var a=Math.round(w)/g,b=Math.round(h)/g;if(a>100||b>100){return (w/h).toFixed(2)+":1"}return a+":"+b}
+function nameFor(r){for(var i=0;i<NAMES.length;i++)if(Math.abs(r/NAMES[i][0]-1)<0.01)return NAMES[i][1];return "Custom shape"}
+function mark(el,on){el.classList.toggle("bad",!!on);if(on)el.setAttribute("aria-invalid","true");else el.removeAttribute("aria-invalid")}
+function segInit(group,cb){var bs=[].slice.call(group.querySelectorAll("button"));bs.forEach(function(b){b.addEventListener("click",function(){bs.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});cb(b)})})}
+function syncPreset(sel,w,h){var v=Math.round(num(w))+"x"+Math.round(num(h));sel.value=PRESETS.some(function(p){return p[0]===v})?v:""}
+function applyPreset(sel,w,h){if(!sel.value)return;var p=sel.value.split("x");w.value=p[0];h.value=p[1]}
+
+/* ---------- 1. Resize ---------- */
+var rsW=$("rsW"),rsH=$("rsH"),rsNW=$("rsNW"),rsNH=$("rsNH"),rsErr=$("rsErr"),rsP=$("rsPreset");
+var step=2,lastEdited="w";
+fill(rsP,"1920x1080");
+function roundTo(n){return Math.max(step,Math.round(n/step)*step)}
+function rsCompute(){
+  var w=num(rsW),h=num(rsH),bad=null;
+  [rsW,rsH,rsNW,rsNH].forEach(function(e){mark(e,false)});
+  if(!(w>0)){mark(rsW,true);bad="Enter the original width"}
+  else if(!(h>0)){mark(rsH,true);bad="Enter the original height"}
+  if(!bad){
+    if(lastEdited==="w"){var nw=num(rsNW);if(!(nw>0)){mark(rsNW,true);bad="Enter a new width"}else rsNH.value=roundTo(nw*h/w)}
+    else{var nh=num(rsNH);if(!(nh>0)){mark(rsNH,true);bad="Enter a new height"}else rsNW.value=roundTo(nh*w/h)}
+  }
+  rsErr.textContent=bad||"";
+  if(bad)return;
+  $("rsRatio").textContent=ratioText(w,h);
+  $("rsName").textContent=nameFor(w/h);
+  $("rsDec").textContent=(w/h).toFixed(3)+":1";
+  var nW=num(rsNW),nH=num(rsNH);
+  $("rsScale").textContent=(nW/w*100).toFixed(1)+"%";
+  $("rsPx").textContent=fmt(nW*nH)+" px";
+}
+rsP.addEventListener("change",function(){applyPreset(rsP,rsW,rsH);rsCompute()});
+[rsW,rsH].forEach(function(e){e.addEventListener("input",function(){syncPreset(rsP,rsW,rsH);rsCompute()})});
+rsNW.addEventListener("input",function(){lastEdited="w";rsCompute()});
+rsNH.addEventListener("input",function(){lastEdited="h";rsCompute()});
+segInit(document.querySelector('[aria-label="Rounding"]'),function(b){step=+b.getAttribute("data-round");rsCompute()});
+
+/* ---------- 2. Fit ---------- */
+var fSW=$("fSW"),fSH=$("fSH"),fDW=$("fDW"),fDH=$("fDH"),fSrcP=$("fSrcP"),fDstP=$("fDstP"),fErr=$("fErr"),mode="fit";
+fill(fSrcP,"1920x1080");fill(fDstP,"1024x768");
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+function fCompute(){
+  var sw=num(fSW),sh=num(fSH),dw=num(fDW),dh=num(fDH),bad=null;
+  [[fSW,sw],[fSH,sh],[fDW,dw],[fDH,dh]].forEach(function(p){var b=!(p[1]>0);mark(p[0],b);if(b&&!bad)bad="Enter all four sizes as positive numbers"});
+  fErr.textContent=bad||"";
+  if(bad)return;
+  var sx,sy;
+  if(mode==="fit"){sx=sy=Math.min(dw/sw,dh/sh)}
+  else if(mode==="fill"){sx=sy=Math.max(dw/sw,dh/sh)}
+  else if(mode==="stretch"){sx=dw/sw;sy=dh/sh}
+  else{sx=sy=1}
+  var w=sw*sx,h=sh*sy,x=(dw-w)/2,y=(dh-h)/2;
+  $("fSize").textContent=fmt(w)+" × "+fmt(h);
+  $("fPos").textContent=fmt(x)+", "+fmt(y);
+  $("fScale").textContent=mode==="stretch"?(sx*100).toFixed(1)+"% × "+(sy*100).toFixed(1)+"%":(sx*100).toFixed(1)+"%";
+  var bx=Math.max(0,x),by=Math.max(0,y),barTxt,barLbl="Bars";
+  if(bx<0.5&&by<0.5){barTxt="None"}
+  else if(by>=0.5&&bx<0.5){barLbl="Letterbox bars";barTxt=fmt(by)+" px top and bottom"}
+  else if(bx>=0.5&&by<0.5){barLbl="Pillarbox bars";barTxt=fmt(bx)+" px left and right"}
+  else{barLbl="Border";barTxt=fmt(bx)+" px sides, "+fmt(by)+" px top/bottom"}
+  $("fBarsL").textContent=barLbl;$("fBars").textContent=barTxt;
+  var visW=Math.min(w,dw),visH=Math.min(h,dh),lost=1-(visW*visH)/(w*h);
+  var lostTxt="None";
+  if(lost>0.0005){
+    var cx=Math.max(0,-x)/sx,cy=Math.max(0,-y)/sy;
+    lostTxt=(lost*100).toFixed(1)+"%";
+    if(cx>=0.5&&cy<0.5)lostTxt+=" ("+fmt(cx)+" px each side)";
+    else if(cy>=0.5&&cx<0.5)lostTxt+=" ("+fmt(cy)+" px top and bottom)";
+  }
+  $("fLost").textContent=lostTxt;
+  var srcR=sw/sh,dstR=dw/dh,summary;
+  if(mode==="stretch"&&Math.abs(srcR/dstR-1)>0.005)summary="Stretching changes the shape: circles become ovals. Distortion is "+(Math.abs(sx/sy-1)*100).toFixed(1)+"%.";
+  else if(mode==="fit")summary=Math.abs(srcR/dstR-1)<0.005?"Same shape, so it fills the canvas with no bars.":"Everything is visible. The spare canvas shows as black bars.";
+  else if(mode==="fill")summary=Math.abs(srcR/dstR-1)<0.005?"Same shape, so nothing is cropped.":"The canvas is filled edge to edge, and the overflow is cropped off.";
+  else summary=sx===1&&w<=dw&&h<=dh?"Shown pixel for pixel, centred, with no scaling.":"Shown pixel for pixel. Parts that do not fit are cut off.";
+  if(mode==="stretch"&&Math.abs(srcR/dstR-1)<=0.005)summary="Same shape, so stretching causes no distortion.";
+  $("fSummary").textContent=summary;
+  // Diagram
+  var svg=$("fSvg");svg.textContent="";
+  var pad=20,maxW=360,maxH=260;
+  var minX=Math.min(0,x),minY=Math.min(0,y),spanW=Math.max(dw,x+w)-minX,spanH=Math.max(dh,y+h)-minY;
+  var k=Math.min(maxW/spanW,maxH/spanH);
+  var ox=pad+(maxW-spanW*k)/2-minX*k,oy=pad+(maxH-spanH*k)/2-minY*k;
+  el("rect",{x:ox,y:oy,width:dw*k,height:dh*k,fill:"#000",stroke:"#3A4150","stroke-width":1},svg);
+  var clipId="c"+Date.now();
+  var defs=el("defs",{},svg);var cp=el("clipPath",{id:clipId},defs);el("rect",{x:ox,y:oy,width:dw*k,height:dh*k},cp);
+  el("rect",{x:ox+x*k,y:oy+y*k,width:w*k,height:h*k,fill:"rgba(255,90,71,.08)",stroke:"#FF5A47","stroke-width":1,"stroke-dasharray":"4 3"},svg);
+  var g=el("g",{"clip-path":"url(#"+clipId+")"},svg);
+  el("rect",{x:ox+x*k,y:oy+y*k,width:w*k,height:h*k,fill:"rgba(255,90,71,.55)"},g);
+  // A circle in the source shows any distortion from stretching
+  var r0=Math.min(sw,sh)*0.3;
+  el("ellipse",{cx:ox+(x+w/2)*k,cy:oy+(y+h/2)*k,rx:r0*sx*k,ry:r0*sy*k,fill:"none",stroke:"#ECEEF2","stroke-width":1.5},g);
+  el("rect",{x:ox,y:oy,width:dw*k,height:dh*k,fill:"none",stroke:"#ECEEF2","stroke-width":1.5},svg);
+  var t=el("text",{x:ox+4,y:oy-6,fill:"#A3AAB8","font-size":11,"font-family":"JetBrains Mono, monospace"},svg);t.textContent="Canvas "+fmt(dw)+"×"+fmt(dh);
+}
+fSrcP.addEventListener("change",function(){applyPreset(fSrcP,fSW,fSH);fCompute()});
+fDstP.addEventListener("change",function(){applyPreset(fDstP,fDW,fDH);fCompute()});
+[fSW,fSH].forEach(function(e){e.addEventListener("input",function(){syncPreset(fSrcP,fSW,fSH);fCompute()})});
+[fDW,fDH].forEach(function(e){e.addEventListener("input",function(){syncPreset(fDstP,fDW,fDH);fCompute()})});
+segInit($("fMode"),function(b){mode=b.getAttribute("data-mode");fCompute()});
+
+document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"){try{e.target.select()}catch(_){}}});
+rsCompute();fCompute();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test pattern generator | AVTOOLS</title>
+<meta name="description" content="Free full-screen test patterns: colour bars, grids, greyscale, gradients, pixel detail, LED panel maps and motion. Download any pattern as a PNG at your output resolution.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+.preview{background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.preview canvas{display:block;max-width:100%;height:auto;image-rendering:auto}
+#fs{position:fixed;inset:0;background:#000;z-index:100;display:none;cursor:none}
+#fs.on{display:block}
+#fs canvas{position:absolute;inset:0;width:100%;height:100%}
+#fsHint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(15,17,21,.85);color:#ECEEF2;border:1px solid #3A4150;border-radius:999px;padding:10px 18px;font-size:14px;font-family:'Inter',system-ui,sans-serif;transition:opacity .4s;white-space:nowrap}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.opt[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:44px;height:44px;border-radius:8px;border:2px solid var(--line2);cursor:pointer}
+.sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--bg) inset}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Test patterns</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Display</div>
+<h1 class="disp">Test pattern generator</h1>
+<p class="lead">Put a pattern full screen on any laptop or media server output, or download it as a PNG at your exact raster size to load into a switcher, processor or playback system.</p>
+</section>
+
+<div class="panels">
+<section class="panel" aria-labelledby="h-pat">
+<div>
+<h2 class="disp" id="h-pat">Pattern</h2>
+<p class="sub">Full screen uses this display's native resolution. In full screen, press <span class="kbd">←</span> <span class="kbd">→</span> or tap to change pattern, <span class="kbd">Esc</span> to exit.</p>
+</div>
+<div class="pchips" role="group" aria-label="Pattern" id="pats"></div>
+
+<div class="row">
+<div class="field"><label class="lbl mono" for="res">Resolution for preview and download</label><select id="res"></select></div>
+<div class="field opt" id="customW" hidden><label class="lbl mono" for="cw">Width</label><div class="unit"><input id="cw" type="text" inputmode="numeric" value="1920"><span>px</span></div></div>
+<div class="field opt" id="customH" hidden><label class="lbl mono" for="ch">Height</label><div class="unit"><input id="ch" type="text" inputmode="numeric" value="1080"><span>px</span></div></div>
+</div>
+
+<div class="row">
+<div class="field opt" data-for="grid"><label class="lbl mono" for="gridN">Grid squares across</label><input id="gridN" type="text" inputmode="numeric" value="16"></div>
+<div class="field opt" data-for="checker"><label class="lbl mono" for="chkN">Squares across</label><input id="chkN" type="text" inputmode="numeric" value="8"></div>
+<div class="field opt" data-for="led"><label class="lbl mono" for="ledX">Panel width</label><div class="unit"><input id="ledX" type="text" inputmode="numeric" value="192"><span>px</span></div></div>
+<div class="field opt" data-for="led"><label class="lbl mono" for="ledY">Panel height</label><div class="unit"><input id="ledY" type="text" inputmode="numeric" value="192"><span>px</span></div></div>
+<div class="field opt" data-for="motion"><label class="lbl mono" for="speed">Speed</label><select id="speed"><option value="0.25">Slow</option><option value="0.5" selected>Medium</option><option value="1">Fast</option></select></div>
+<div class="field opt" data-for="solid"><span class="lbl mono">Colour</span><div class="swatches" id="sw"></div></div>
+<div class="field"><span class="lbl mono">Overlay</span><label class="chk"><input type="checkbox" id="label" checked> Show resolution and pattern name</label></div>
+</div>
+<p class="err" id="err" role="status" aria-live="polite"></p>
+
+<div class="preview"><canvas id="cv" width="1920" height="1080" aria-label="Test pattern preview" role="img"></canvas></div>
+<div class="actions">
+<button type="button" class="btn2 primary" id="goFs">Full screen</button>
+<button type="button" class="btn2" id="dl">Download PNG</button>
+<span class="note" id="info"></span>
+</div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Turn off scaling first</h3><p>For pixel-accurate patterns set the display scaling in your operating system to 100%, and make sure the output resolution matches the panel or processor input. The pixel detail pattern will show blur or moiré if anything is scaling.</p></div>
+<div class="note-card"><h3 class="disp">What to look for</h3><p>Grids and circles check geometry and alignment. Greyscale and gradients show crushed blacks, clipped whites and banding. The LED map makes it easy to spot a panel that is mapped or addressed wrongly.</p></div>
+<div class="note-card"><h3 class="disp">Browser colour</h3><p>Browsers can apply colour management, so treat on-screen bars as a quick visual check, not a reference signal. For calibration, use a hardware generator or load the downloaded PNG into your playback system.</p></div>
+</section>
+</div>
+</div>
+</main>
+
+<div id="fs" role="dialog" aria-label="Full screen test pattern"><canvas id="fsCv"></canvas><div id="fsHint">← → or tap to change pattern · Esc to exit</div></div>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against your equipment settings.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+var PATTERNS=[
+ ["bars","SMPTE colour bars"],["bars100","100% colour bars"],["grid","Grid and circles"],["steps","Greyscale steps"],
+ ["ramp","Gradients"],["solid","Solid colour"],["checker","Checkerboard"],["pixel","Pixel detail"],["led","LED panel map"],["motion","Motion"]
+];
+var SOLIDS=[["#FFFFFF","White"],["#000000","Black"],["#FF0000","Red"],["#00FF00","Green"],["#0000FF","Blue"],["#808080","50% grey"],["#00FFFF","Cyan"],["#FF00FF","Magenta"],["#FFFF00","Yellow"]];
+var dpr=window.devicePixelRatio||1;
+var native=[Math.round(screen.width*dpr),Math.round(screen.height*dpr)];
+var RES=[["native","This screen ("+native[0]+" × "+native[1]+")"],["1280x720","1280 × 720"],["1920x1080","1920 × 1080"],["1920x1200","1920 × 1200"],["2560x1440","2560 × 1440"],["3840x2160","3840 × 2160"],["4096x2160","4096 × 2160"],["1024x768","1024 × 768"],["1080x1920","1080 × 1920 (vertical)"],["custom","Custom"]];
+
+var state={p:"bars",solid:"#FFFFFF"};
+var pats=$("pats");
+PATTERNS.forEach(function(p){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=p[1];b.setAttribute("data-p",p[0]);b.setAttribute("aria-pressed",p[0]===state.p?"true":"false");b.addEventListener("click",function(){setPattern(p[0])});pats.appendChild(b)});
+var sw=$("sw");
+SOLIDS.forEach(function(s){var b=document.createElement("button");b.type="button";b.className="sw";b.style.background=s[0];b.title=s[1];b.setAttribute("aria-label",s[1]);b.setAttribute("aria-pressed",s[0]===state.solid?"true":"false");b.addEventListener("click",function(){state.solid=s[0];[].forEach.call(sw.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});render()});sw.appendChild(b)});
+var resSel=$("res");
+RES.forEach(function(r){var o=document.createElement("option");o.value=r[0];o.textContent=r[1];resSel.appendChild(o)});
+resSel.value="1920x1080";
+
+function name(id){for(var i=0;i<PATTERNS.length;i++)if(PATTERNS[i][0]===id)return PATTERNS[i][1]}
+function int(id,min,max){var s=$(id).value.replace(/[,\s]/g,"");if(!/^\d+$/.test(s))return NaN;var n=parseInt(s,10);return n>=min&&n<=max?n:NaN}
+function setPattern(id){
+  state.p=id;
+  [].forEach.call(pats.children,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-p")===id?"true":"false")});
+  [].forEach.call(document.querySelectorAll(".opt[data-for]"),function(e){e.hidden=e.getAttribute("data-for")!==id});
+  render();if(fsOn)renderFs();
+}
+function size(){
+  var v=resSel.value;
+  $("customW").hidden=$("customH").hidden=v!=="custom";
+  if(v==="native")return native;
+  if(v==="custom"){var w=int("cw",16,16384),h=int("ch",16,16384);return (w&&h)?[w,h]:null}
+  var p=v.split("x");return [+p[0],+p[1]];
+}
+
+/* ---------- Drawing ---------- */
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(x+w)-Math.round(x),Math.round(y+h)-Math.round(y))}
+function draw(c,W,H,t){
+  c.save();
+  c.fillStyle="#000";c.fillRect(0,0,W,H);
+  var p=state.p,i;
+  if(p==="bars"){
+    // SMPTE-style bars (75%) with reverse-blue strip and PLUGE row
+    var top=["#BFBFBF","#BFBF00","#00BFBF","#00BF00","#BF00BF","#BF0000","#0000BF"];
+    var mid=["#0000BF","#131313","#BF00BF","#131313","#00BFBF","#131313","#BFBFBF"];
+    var bw=W/7,h1=H*0.67,h2=H*0.08;
+    for(i=0;i<7;i++){rect(c,i*bw,0,bw,h1,top[i]);rect(c,i*bw,h1,bw,h2,mid[i])}
+    var y3=h1+h2,h3=H-y3,u=bw*5/4;
+    rect(c,0,y3,u,h3,"#00214C");rect(c,u,y3,u,h3,"#FFFFFF");rect(c,u*2,y3,u,h3,"#32006A");rect(c,u*3,y3,bw*5-u*3,h3,"#131313");
+    var px=bw*5,pw=bw/3;
+    rect(c,px,y3,pw,h3,"#090909");rect(c,px+pw,y3,pw,h3,"#131313");rect(c,px+pw*2,y3,pw,h3,"#1D1D1D");rect(c,bw*6,y3,bw,h3,"#131313");
+  }else if(p==="bars100"){
+    var cols=["#FFFFFF","#FFFF00","#00FFFF","#00FF00","#FF00FF","#FF0000","#0000FF","#000000"];
+    for(i=0;i<8;i++)rect(c,i*W/8,0,W/8,H,cols[i]);
+  }else if(p==="grid"){
+    var n=int("gridN",2,128)||16,s=W/n,rows=Math.round(H/s);var sy=H/rows;
+    rect(c,0,0,W,H,"#000");
+    c.strokeStyle="#FFFFFF";c.lineWidth=Math.max(1,Math.round(Math.min(W,H)/540));
+    c.beginPath();
+    for(i=0;i<=n;i++){var x=Math.min(W-c.lineWidth/2,Math.max(c.lineWidth/2,Math.round(i*s)));c.moveTo(x,0);c.lineTo(x,H)}
+    for(i=0;i<=rows;i++){var y=Math.min(H-c.lineWidth/2,Math.max(c.lineWidth/2,Math.round(i*sy)));c.moveTo(0,y);c.lineTo(W,y)}
+    c.stroke();
+    // centre circle, corner circles, centre cross
+    c.beginPath();c.arc(W/2,H/2,Math.min(W,H)*0.45,0,Math.PI*2);c.stroke();
+    var r=Math.min(W,H)*0.12;
+    [[r,r],[W-r,r],[r,H-r],[W-r,H-r]].forEach(function(q){c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.stroke()});
+    c.strokeStyle="#FF5A47";c.lineWidth*=2;c.beginPath();c.moveTo(W/2-r/2,H/2);c.lineTo(W/2+r/2,H/2);c.moveTo(W/2,H/2-r/2);c.lineTo(W/2,H/2+r/2);c.stroke();
+    // edge arrows to confirm nothing is cropped
+    c.fillStyle="#FF5A47";var a=Math.max(8,Math.min(W,H)*0.02);
+    [[W/2,0,0,1],[W/2,H,0,-1],[0,H/2,1,0],[W,H/2,-1,0]].forEach(function(q){c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+q[2]*a*1.5+q[3]*a,q[1]+q[3]*a*1.5+q[2]*a);c.lineTo(q[0]+q[2]*a*1.5-q[3]*a,q[1]+q[3]*a*1.5-q[2]*a);c.closePath();c.fill()});
+  }else if(p==="steps"){
+    var N=11;for(i=0;i<N;i++){var v=Math.round(i*255/(N-1));rect(c,i*W/N,0,W/N,H*0.75,"rgb("+v+","+v+","+v+")")}
+    // near-black and near-white detail strip
+    var lo=[0,2,4,6,8,10,12,16],hi=[235,240,245,248,250,252,254,255];
+    for(i=0;i<8;i++){rect(c,i*W/16,H*0.75,W/16,H*0.25,"rgb("+lo[i]+","+lo[i]+","+lo[i]+")");rect(c,(i+8)*W/16,H*0.75,W/16,H*0.25,"rgb("+hi[i]+","+hi[i]+","+hi[i]+")")}
+  }else if(p==="ramp"){
+    var bands=[[255,255,255],[255,0,0],[0,255,0],[0,0,255]],bh=H/4;
+    bands.forEach(function(b,k){var g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,"#000");g.addColorStop(1,"rgb("+b.join(",")+")");c.fillStyle=g;c.fillRect(0,Math.round(k*bh),W,Math.round((k+1)*bh)-Math.round(k*bh))});
+  }else if(p==="solid"){
+    rect(c,0,0,W,H,state.solid);
+  }else if(p==="checker"){
+    var cn=int("chkN",2,256)||8,cs=W/cn,cr=Math.max(1,Math.round(H/cs)),csy=H/cr;
+    for(var cx=0;cx<cn;cx++)for(var cy=0;cy<cr;cy++)if((cx+cy)%2===0)rect(c,cx*cs,cy*csy,cs,csy,"#FFFFFF");
+  }else if(p==="pixel"){
+    // quadrants: 1px checker, 1px vertical lines, 1px horizontal lines, 2px checker
+    var img=c.createImageData(W,H),d=img.data,hw=W>>1,hh=H>>1;
+    for(var yy=0;yy<H;yy++)for(var xx=0;xx<W;xx++){
+      var on;
+      if(xx<hw&&yy<hh)on=(xx+yy)&1;else if(xx>=hw&&yy<hh)on=xx&1;else if(xx<hw)on=yy&1;else on=((xx>>1)+(yy>>1))&1;
+      var o=(yy*W+xx)*4,vv=on?255:0;d[o]=d[o+1]=d[o+2]=vv;d[o+3]=255;
+    }
+    c.putImageData(img,0,0);
+  }else if(p==="led"){
+    var lx=int("ledX",4,4096)||192,ly=int("ledY",4,4096)||192,nx=Math.ceil(W/lx),ny=Math.ceil(H/ly);
+    var pal=["#1E3A5F","#5F1E3A","#1E5F3A","#5F4A1E"];
+    var fsz=Math.max(10,Math.min(lx,ly)*0.18);
+    c.textAlign="center";c.textBaseline="middle";
+    for(var a2=0;a2<nx;a2++)for(var b2=0;b2<ny;b2++){
+      rect(c,a2*lx,b2*ly,lx,ly,pal[(a2%2)+(b2%2)*2]);
+      c.strokeStyle="#FFFFFF";c.lineWidth=1;c.strokeRect(a2*lx+0.5,b2*ly+0.5,lx-1,ly-1);
+      c.fillStyle="#FFFFFF";c.font="600 "+fsz+"px 'JetBrains Mono', monospace";
+      c.fillText((a2+1)+"."+(b2+1),a2*lx+lx/2,b2*ly+ly/2-fsz*0.35);
+      c.font=(fsz*0.55)+"px 'JetBrains Mono', monospace";c.fillStyle="rgba(255,255,255,.7)";
+      c.fillText((a2*lx)+","+(b2*ly),a2*lx+lx/2,b2*ly+ly/2+fsz*0.6);
+    }
+  }else if(p==="motion"){
+    rect(c,0,0,W,H,"#202020");
+    var sp=parseFloat($("speed").value),bwid=Math.max(4,W/40),pos=((t||0)/1000*sp*W)%(W+bwid)-bwid;
+    rect(c,pos,0,bwid,H*0.5,"#FFFFFF");
+    // a stepped bar that jumps every frame for judder comparison, and a frame counter tick strip
+    var step2=Math.max(1,Math.round(W/120));var fr=Math.floor((t||0)/1000*60);
+    rect(c,(fr*step2*sp*2)%(W+bwid)-bwid,H*0.5,bwid,H*0.3,"#FF5A47");
+    for(i=0;i<60;i++)rect(c,i*W/60+1,H*0.86,W/60-2,H*0.08,i===fr%60?"#FFFFFF":"#3A4150");
+  }
+  if($("label").checked&&p!=="pixel"){
+    var fs=Math.max(12,Math.round(Math.min(W,H)/28)),txt=W+" × "+H+" · "+name(p);
+    c.font="500 "+fs+"px 'JetBrains Mono', monospace";c.textAlign="center";c.textBaseline="middle";
+    var tw=c.measureText(txt).width,bx=W/2-tw/2-fs*0.6,by=p==="bars"?H*0.335-fs:H/2-fs;
+    c.fillStyle="rgba(0,0,0,.72)";c.fillRect(bx,by,tw+fs*1.2,fs*2);
+    c.fillStyle="#FFFFFF";c.fillText(txt,W/2,by+fs);
+  }
+  c.restore();
+}
+
+var cv=$("cv"),raf=null;
+function render(){
+  var s=size();
+  $("err").textContent=s?"":"Enter a custom size between 16 and 16384 pixels";
+  if(!s)return;
+  if(cv.width!==s[0])cv.width=s[0];
+  if(cv.height!==s[1])cv.height=s[1];
+  $("info").textContent=s[0]+" × "+s[1]+(state.p==="pixel"?" · preview is scaled, use full screen or the PNG for a 1:1 view":"");
+  if(raf){cancelAnimationFrame(raf);raf=null}
+  if(state.p==="motion"){(function loop(t){draw(cv.getContext("2d"),cv.width,cv.height,t);if(fsOn)renderFs(t);raf=requestAnimationFrame(loop)})(performance.now())}
+  else draw(cv.getContext("2d"),cv.width,cv.height,0);
+}
+
+/* ---------- Full screen ---------- */
+var fs=$("fs"),fsCv=$("fsCv"),fsOn=false,hintT=null;
+function renderFs(t){
+  var w=Math.round(window.innerWidth*dpr),h=Math.round(window.innerHeight*dpr);
+  if(fsCv.width!==w)fsCv.width=w;if(fsCv.height!==h)fsCv.height=h;
+  draw(fsCv.getContext("2d"),w,h,t||0);
+}
+function showHint(){var hnt=$("fsHint");hnt.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(function(){hnt.style.opacity=0},2500)}
+function enterFs(){
+  fsOn=true;fs.classList.add("on");renderFs(performance.now());showHint();
+  var req=fs.requestFullscreen||fs.webkitRequestFullscreen;
+  if(req){try{var pr=req.call(fs);if(pr&&pr.catch)pr.catch(function(){})}catch(_){}}
+  render();
+}
+function exitFs(){
+  fsOn=false;fs.classList.remove("on");
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  render();
+}
+function cycle(dir){var i=0;PATTERNS.forEach(function(p,k){if(p[0]===state.p)i=k});setPattern(PATTERNS[(i+dir+PATTERNS.length)%PATTERNS.length][0]);showHint()}
+$("goFs").addEventListener("click",enterFs);
+fs.addEventListener("click",function(e){cycle(e.clientX<window.innerWidth/3?-1:1)});
+document.addEventListener("keydown",function(e){
+  if(!fsOn)return;
+  if(e.key==="Escape")exitFs();
+  else if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();cycle(1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();cycle(-1)}
+});
+function fsChange(){if(fsOn&&!(document.fullscreenElement||document.webkitFullscreenElement))exitFs()}
+document.addEventListener("fullscreenchange",fsChange);document.addEventListener("webkitfullscreenchange",fsChange);
+window.addEventListener("resize",function(){if(fsOn)renderFs(performance.now())});
+
+/* ---------- Download ---------- */
+$("dl").addEventListener("click",function(){
+  var s=size();if(!s)return;
+  var c2=document.createElement("canvas");c2.width=s[0];c2.height=s[1];
+  draw(c2.getContext("2d"),s[0],s[1],0);
+  var fn="avtools-"+state.p+"-"+s[0]+"x"+s[1]+".png";
+  c2.toBlob(function(b){if(!b)return;var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png");
+});
+
+resSel.addEventListener("change",render);
+["cw","ch","gridN","chkN","ledX","ledY"].forEach(function(id){$(id).addEventListener("input",render)});
+$("speed").addEventListener("change",render);
+$("label").addEventListener("change",render);
+// Redraw once web fonts load so the overlay text uses the right face
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+setPattern("bars");
+})();
+</script>
+</body>
+</html>

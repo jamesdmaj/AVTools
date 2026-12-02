@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage and bitrate calculator | AVTOOLS</title>
+<meta name="description" content="Free video storage calculator. Estimate drive space and data rate for ProRes, DNxHR, H.264, H.265 and uncompressed recordings across multiple cameras.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Storage</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Video</div>
+<h1 class="disp">Storage and bitrate</h1>
+<p class="lead">Work out how much drive space a recording needs, how fast the drive has to be, and how long a drive you already have will last.</p>
+</section>
+
+<div class="panels">
+
+<section class="panel" aria-labelledby="h-rec">
+<div>
+<h2 class="disp" id="h-rec">Recording</h2>
+<p class="sub">Pick a codec and format. Intra-frame codecs like ProRes and DNxHR fill in their bitrate for you; for H.264 and H.265 enter what your recorder is set to.</p>
+</div>
+<div class="row">
+<div class="field" style="flex-basis:260px"><label class="lbl mono" for="codec">Codec</label><select id="codec"></select></div>
+<div class="field"><label class="lbl mono" for="res">Resolution</label><select id="res"></select></div>
+<div class="field"><label class="lbl mono" for="fps">Frame rate</label><select id="fps"></select></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="mbps">Video bitrate</label><div class="unit"><input id="mbps" type="text" inputmode="decimal"><span>Mb/s</span></div></div>
+<div class="field"><label class="lbl mono" for="ach">Audio channels</label><input id="ach" type="text" inputmode="numeric" value="2"></div>
+<div class="field"><label class="lbl mono" for="cams">Cameras or streams</label><input id="cams" type="text" inputmode="numeric" value="4"></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="hrs">Duration hours</label><input id="hrs" type="text" inputmode="numeric" value="3"></div>
+<div class="field"><label class="lbl mono" for="mins">Minutes</label><input id="mins" type="text" inputmode="numeric" value="0"></div>
+<div class="field"><label class="lbl mono" for="head">Headroom</label><div class="unit"><input id="head" type="text" inputmode="numeric" value="20"><span>%</span></div></div>
+</div>
+<p class="err" id="err" role="status" aria-live="polite"></p>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Storage needed</span><b id="oTotal">-</b><small id="oTotalSub"></small></div>
+<div class="ro"><span class="lbl mono">Per stream, per hour</span><b id="oHour">-</b></div>
+<div class="ro"><span class="lbl mono">Data rate, one stream</span><b id="oRate">-</b></div>
+<div class="ro"><span class="lbl mono">Data rate, all streams</span><b id="oAll">-</b><small id="oAllSub"></small></div>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="h-drive">
+<div>
+<h2 class="disp" id="h-drive">How long will my drive last?</h2>
+<p class="sub">Uses the recording settings above.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="drv">Drive size</label><div class="unit"><input id="drv" type="text" inputmode="decimal" value="4"><span>TB</span></div></div>
+<div class="field"><label class="lbl mono" for="drvFree">Usable space</label><div class="unit"><input id="drvFree" type="text" inputmode="numeric" value="95"><span>%</span></div></div>
+</div>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Record time, all streams</span><b id="dAll">-</b></div>
+<div class="ro"><span class="lbl mono">Record time, one stream</span><b id="dOne">-</b></div>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="h-cmp">
+<div>
+<h2 class="disp" id="h-cmp">Compare codecs</h2>
+<p class="sub" id="cmpSub">Storage per hour for one stream at the selected resolution and frame rate.</p>
+</div>
+<div class="tscroll"><table class="t" id="cmp"><thead><tr><th>Codec</th><th>Bitrate</th><th>Per hour</th><th>Your recording</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">These are estimates</h3><p>ProRes and DNxHR figures are scaled from published 1080p 29.97 target rates by pixel count and frame rate. Real files vary a little with picture content. Long-GOP codecs depend entirely on your recorder's setting.</p></div>
+<div class="note-card"><h3 class="disp">TB on the box vs the computer</h3><p>Drive makers use 1 TB = 1,000 GB. Windows shows the same drive in binary units, so a 4 TB drive appears as about 3.64 TB. Figures here are in decimal units to match the box.</p></div>
+<div class="note-card"><h3 class="disp">Drive speed matters too</h3><p>A spinning disk sustains roughly 150 to 250 MB/s, a SATA SSD about 500 MB/s, and an NVMe SSD 1,500 MB/s or more. Leave plenty of margin when recording many streams to one drive.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against manufacturer specs.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+// ref = Mb/s at 1920x1080 29.97 (scaled by pixels x fps). fixed = default Mb/s, user-editable. bpp = uncompressed bits per pixel.
+var CODECS=[
+ {id:"prp",name:"Apple ProRes 422 Proxy",ref:45},
+ {id:"prl",name:"Apple ProRes 422 LT",ref:102},
+ {id:"pr",name:"Apple ProRes 422",ref:147},
+ {id:"prh",name:"Apple ProRes 422 HQ",ref:220},
+ {id:"pr4",name:"Apple ProRes 4444",ref:330},
+ {id:"prx",name:"Apple ProRes 4444 XQ",ref:500},
+ {id:"dlb",name:"Avid DNxHR LB",ref:45},
+ {id:"dsq",name:"Avid DNxHR SQ",ref:145},
+ {id:"dhq",name:"Avid DNxHR HQ / HQX",ref:220},
+ {id:"d44",name:"Avid DNxHR 444",ref:440},
+ {id:"h264",name:"H.264 (enter bitrate)",fixed:50},
+ {id:"h265",name:"H.265 / HEVC (enter bitrate)",fixed:35},
+ {id:"u422",name:"Uncompressed 10-bit 4:2:2",bpp:20},
+ {id:"u444",name:"Uncompressed 10-bit 4:4:4",bpp:30},
+ {id:"cust",name:"Custom bitrate",fixed:100}
+];
+var RES=[["1280x720","720p (1280×720)"],["1920x1080","1080 (1920×1080)"],["2560x1440","1440 (2560×1440)"],["3840x2160","UHD (3840×2160)"],["4096x2160","DCI 4K (4096×2160)"],["7680x4320","8K (7680×4320)"]];
+var FPS=[["23.976","23.976"],["24","24"],["25","25"],["29.97","29.97"],["30","30"],["50","50"],["59.94","59.94"],["60","60"]];
+// Typical long-GOP defaults by resolution (Mb/s) so the field is sensible when you change format
+var LGOP={h264:{"1280x720":10,"1920x1080":50,"2560x1440":60,"3840x2160":100,"4096x2160":100,"7680x4320":200},h265:{"1280x720":6,"1920x1080":35,"2560x1440":45,"3840x2160":80,"4096x2160":80,"7680x4320":160}};
+var AUDIO_MBPS=48000*24/1e6; // per channel, 48 kHz 24-bit PCM
+
+function opts(sel,list,val){list.forEach(function(p){var o=document.createElement("option");o.value=p[0];o.textContent=p[1];sel.appendChild(o)});sel.value=val}
+opts($("codec"),CODECS.map(function(c){return [c.id,c.name]}),"prh");
+opts($("res"),RES,"1920x1080");
+opts($("fps"),FPS,"25");
+
+function codec(id){for(var i=0;i<CODECS.length;i++)if(CODECS[i].id===id)return CODECS[i]}
+function pix(){var p=$("res").value.split("x");return (+p[0])*(+p[1])}
+function fps(){return parseFloat($("fps").value)}
+function videoMbps(c){
+  if(c.ref)return c.ref*(pix()*fps())/(1920*1080*29.97);
+  if(c.bpp)return pix()*c.bpp*fps()/1e6;
+  var d=LGOP[c.id];return d?d[$("res").value]:c.fixed;
+}
+function editable(c){return !c.ref&&!c.bpp}
+function num(id){var s=$(id).value.replace(/[,\s]/g,"");return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function size(gb){if(gb>=1000)return (gb/1000).toLocaleString("en-US",{maximumFractionDigits:2})+" TB";return gb.toLocaleString("en-US",{maximumFractionDigits:gb<10?2:0})+" GB"}
+function rate(mbps){return mbps.toLocaleString("en-US",{maximumFractionDigits:mbps<10?1:0})+" Mb/s"}
+function mbs(mbps){return (mbps/8).toLocaleString("en-US",{maximumFractionDigits:1})+" MB/s"}
+function hm(h){if(!isFinite(h))return "-";var m=Math.floor(h*60);var d=Math.floor(m/1440);m-=d*1440;var hh=Math.floor(m/60),mm=m%60;return (d?d+"d ":"")+hh+"h "+(mm<10?"0":"")+mm+"m"}
+function mark(id,on){var e=$(id);e.classList.toggle("bad",!!on);if(on)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid")}
+
+var userRate=false;
+function setRateField(){
+  var c=codec($("codec").value);
+  var inp=$("mbps");
+  inp.readOnly=!editable(c);
+  inp.style.color=editable(c)?"":"var(--muted)";
+  if(!editable(c)||!userRate)inp.value=(Math.round(videoMbps(c)*10)/10).toString();
+}
+
+function compute(){
+  var c=codec($("codec").value);
+  var v=num("mbps"),a=num("ach"),cams=num("cams"),h=num("hrs"),m=num("mins"),hd=num("head"),bad=null;
+  [["mbps",v>0,"Enter a bitrate"],["ach",a>=0,"Audio channels must be 0 or more"],["cams",cams>=1,"At least one camera or stream"],["hrs",h>=0,"Enter hours"],["mins",m>=0,"Enter minutes"],["head",hd>=0,"Headroom must be 0 or more"]].forEach(function(t){var b=!t[1];mark(t[0],b);if(b&&!bad)bad=t[2]});
+  if(!bad&&h*60+m<=0){bad="Enter a duration";mark("hrs",true)}
+  $("err").textContent=bad||"";
+  if(bad)return;
+  var stream=v+a*AUDIO_MBPS, all=stream*cams;
+  var gbHour=stream*3600/8/1000;
+  var dur=h+m/60;
+  var total=gbHour*dur*cams, withHead=total*(1+hd/100);
+  $("oTotal").textContent=size(withHead);
+  $("oTotalSub").textContent=size(total)+" of media plus "+hd+"% headroom";
+  $("oHour").textContent=size(gbHour);
+  $("oRate").textContent=rate(stream);
+  $("oAll").textContent=mbs(all);
+  var need=all/8, kind=need<120?"a spinning disk or any SSD":need<350?"a SATA SSD or a fast RAID":need<1200?"an NVMe SSD or fast RAID":"multiple NVMe drives or a striped RAID";
+  $("oAllSub").textContent=rate(all)+" sustained. Plan for "+kind+".";
+  // drive
+  var tb=num("drv"),free=num("drvFree");
+  mark("drv",!(tb>0));mark("drvFree",!(free>0&&free<=100));
+  if(tb>0&&free>0&&free<=100){
+    var usableGB=tb*1000*free/100;
+    $("dAll").textContent=hm(usableGB/(gbHour*cams));
+    $("dOne").textContent=hm(usableGB/gbHour);
+  }else{$("dAll").textContent=$("dOne").textContent="-"}
+  // compare
+  var tb2=$("cmp").querySelector("tbody");tb2.textContent="";
+  $("cmpSub").textContent="Storage per hour for one stream at "+$("res").selectedOptions[0].textContent+", "+$("fps").value+" fps, with "+a+" audio channel"+(a===1?"":"s")+". Your recording column covers all "+cams+" stream"+(cams===1?"":"s")+" for "+hm(dur)+".";
+  CODECS.forEach(function(k){
+    if(k.id==="cust")return;
+    var vr=(k.id===c.id&&editable(k))?v:videoMbps(k);
+    var s=vr+a*AUDIO_MBPS,g=s*3600/8/1000;
+    var tr=document.createElement("tr");
+    if(k.id===c.id)tr.style.color="var(--accent)";
+    [k.name.replace(" (enter bitrate)",editable(k)&&k.id!==c.id?" (typical)":""),rate(s),size(g),size(g*dur*cams)].forEach(function(t,i){var td=document.createElement("td");td.textContent=t;if(i)td.className="num";tr.appendChild(td)});
+    tb2.appendChild(tr);
+  });
+}
+$("codec").addEventListener("change",function(){userRate=false;setRateField();compute()});
+$("res").addEventListener("change",function(){userRate=false;setRateField();compute()});
+$("fps").addEventListener("change",function(){if(!editable(codec($("codec").value)))setRateField();compute()});
+$("mbps").addEventListener("input",function(){userRate=true;compute()});
+["ach","cams","hrs","mins","head","drv","drvFree"].forEach(function(id){$(id).addEventListener("input",compute)});
+document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"&&!e.target.readOnly){try{e.target.select()}catch(_){}}});
+setRateField();compute();
+})();
+</script>
+</body>
+</html>

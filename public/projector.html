@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projector throw distance calculator | AVTOOLS</title>
+<meta name="description" content="Free projector throw calculator. Find the projector distance for a screen size and throw ratio, or the image size from a fixed position, plus screen brightness.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Projector throw</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Display</div>
+<h1 class="disp">Projector throw distance</h1>
+<p class="lead">Find where the projector needs to go for your screen, or what image size you get from a fixed position. Add the lumens to check the screen will be bright enough.</p>
+</section>
+
+<div class="panels">
+
+<section class="panel" aria-labelledby="h-lens">
+<div>
+<h2 class="disp" id="h-lens">Lens and image</h2>
+<p class="sub">Throw ratio is distance divided by image width. For a zoom lens enter both ends of the range; for a fixed lens use the same number twice.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="trMin">Throw ratio, wide</label><div class="unit"><input id="trMin" type="text" inputmode="decimal" value="1.39"><span>: 1</span></div></div>
+<div class="field"><label class="lbl mono" for="trMax">Throw ratio, tele</label><div class="unit"><input id="trMax" type="text" inputmode="decimal" value="2.22"><span>: 1</span></div></div>
+<div class="field"><label class="lbl mono" for="ar">Image aspect</label><select id="ar">
+<option value="1.7778">16:9</option><option value="1.6">16:10</option><option value="1.3333">4:3</option><option value="1.8963">17:9 (DCI)</option><option value="1.85">1.85:1</option><option value="2.39">2.39:1</option><option value="1">1:1</option>
+</select></div>
+<div class="field"><label class="lbl mono" for="unit">Units</label><select id="unit"><option value="m">metres</option><option value="ft">feet</option></select></div>
+</div>
+<div class="field"><span class="lbl mono">I know the</span>
+<div class="seg" role="group" aria-label="Calculation" id="mode">
+<button type="button" data-mode="screen" aria-pressed="true">Screen size → distance</button>
+<button type="button" data-mode="dist" aria-pressed="false">Distance → image size</button>
+</div>
+</div>
+<div class="row" id="screenRow">
+<div class="field"><label class="lbl mono" for="sBy">Screen measured by</label><select id="sBy"><option value="w">Width</option><option value="h">Height</option><option value="d">Diagonal</option><option value="din">Diagonal in inches</option></select></div>
+<div class="field"><label class="lbl mono" for="sVal" id="sValL">Screen width</label><div class="unit"><input id="sVal" type="text" inputmode="decimal" value="4"><span id="sValU">m</span></div></div>
+</div>
+<div class="row" id="distRow" hidden>
+<div class="field"><label class="lbl mono" for="dVal">Lens to screen distance</label><div class="unit"><input id="dVal" type="text" inputmode="decimal" value="8"><span class="uLbl">m</span></div></div>
+</div>
+<p class="err" id="err" role="status" aria-live="polite"></p>
+<div class="diagram" aria-hidden="true"><svg id="svg" viewBox="0 0 600 170"></svg></div>
+<div class="readouts" id="outScreen">
+<div class="ro hl"><span class="lbl mono" id="o1L">Projector distance</span><b id="o1">-</b><small id="o1s"></small></div>
+<div class="ro"><span class="lbl mono" id="o2L">Image size</span><b id="o2">-</b><small id="o2s"></small></div>
+<div class="ro"><span class="lbl mono">Image diagonal</span><b id="o3">-</b></div>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="h-bright">
+<div>
+<h2 class="disp" id="h-bright">Brightness on screen</h2>
+<p class="sub">Uses the image size above. Rated lumens are new-lamp, full-white figures; real output after calibration and ageing is often 20 to 30% lower.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="lm">Projector brightness</label><div class="unit"><input id="lm" type="text" inputmode="numeric" value="10000"><span>lm</span></div></div>
+<div class="field"><label class="lbl mono" for="gain">Screen gain</label><input id="gain" type="text" inputmode="decimal" value="1.0"></div>
+<div class="field"><label class="lbl mono" for="loss">Allow for losses</label><div class="unit"><input id="loss" type="text" inputmode="numeric" value="20"><span>%</span></div></div>
+</div>
+<div class="verdict" id="bVerdict"><i aria-hidden="true"></i><div><b id="bTitle">-</b><p id="bText"></p></div></div>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Foot-lamberts</span><b id="bFl">-</b></div>
+<div class="ro"><span class="lbl mono">Nits (cd/m²)</span><b id="bNit">-</b></div>
+<div class="ro"><span class="lbl mono">Lux on screen</span><b id="bLux">-</b></div>
+</div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Measure from the lens</h3><p>Throw distance is from the front of the lens to the screen, not from the back of the projector. Leave space behind for cabling, airflow and access.</p></div>
+<div class="note-card"><h3 class="disp">How bright is enough?</h3><p>Cinema targets about 14 to 16 fL in the dark. A dim conference room wants 30 fL or more, and a lit stage or ballroom often 50 fL and up to compete with ambient light.</p></div>
+<div class="note-card"><h3 class="disp">Lens shift and keystone</h3><p>Shift moves the image without changing its size, so the distance stays the same. Avoid digital keystone where you can: it throws away pixels and brightness.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against manufacturer specs.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function num(id){var s=$(id).value.replace(/[,\s]/g,"");return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function mark(id,on){var e=$(id);e.classList.toggle("bad",!!on);if(on)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid")}
+function f(n,dp){return n.toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp})}
+var mode="screen";
+var bs=[].slice.call($("mode").querySelectorAll("button"));
+bs.forEach(function(b){b.addEventListener("click",function(){bs.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});mode=b.getAttribute("data-mode");$("screenRow").hidden=mode!=="screen";$("distRow").hidden=mode!=="dist";compute()})});
+
+function U(){return $("unit").value==="ft"?0.3048:1} // metres per unit
+function len(m){var u=$("unit").value;return u==="ft"?f(m/0.3048,1)+" ft":f(m,2)+" m"}
+function other(m){var u=$("unit").value;return u==="ft"?f(m,2)+" m":f(m/0.3048,1)+" ft"}
+function syncLabels(){
+  var by=$("sBy").value,u=$("unit").value;
+  $("sValL").textContent=by==="w"?"Screen width":by==="h"?"Screen height":"Screen diagonal";
+  $("sValU").textContent=by==="din"?"in":u;
+  [].forEach.call(document.querySelectorAll(".uLbl"),function(e){e.textContent=u});
+}
+
+var last=null;
+function compute(){
+  syncLabels();
+  var a=num("trMin"),b=num("trMax"),r=parseFloat($("ar").value),bad=null;
+  mark("trMin",!(a>0));mark("trMax",!(b>0));
+  if(!(a>0&&b>0))bad="Enter the throw ratio range";
+  var lo=Math.min(a,b),hi=Math.max(a,b);
+  var res=null;
+  if(!bad&&mode==="screen"){
+    var v=num("sVal"),by=$("sBy").value;mark("sVal",!(v>0));
+    if(!(v>0))bad="Enter the screen size";
+    else{
+      var m=by==="din"?v*0.0254:v*U(),w;
+      if(by==="w")w=m;else if(by==="h")w=m*r;else w=m*r/Math.sqrt(r*r+1);
+      res={w1:w,w2:w,d1:w*lo,d2:w*hi};
+    }
+  }else if(!bad){
+    var d=num("dVal");mark("dVal",!(d>0));
+    if(!(d>0))bad="Enter the distance";
+    else{var dm=d*U();res={d1:dm,d2:dm,w1:dm/hi,w2:dm/lo}}
+  }
+  $("err").textContent=bad||"";
+  if(bad)return;
+  last=res;
+  var same=Math.abs(lo-hi)<1e-9;
+  if(mode==="screen"){
+    $("o1L").textContent="Projector distance";
+    $("o1").textContent=same?len(res.d1):len(res.d1)+" to "+len(res.d2);
+    $("o1s").textContent=same?other(res.d1):other(res.d1)+" to "+other(res.d2)+". Wide end of zoom is closest.";
+    $("o2L").textContent="Image size";
+    $("o2").textContent=len(res.w1)+" × "+len(res.w1/r);
+    $("o2s").textContent=other(res.w1)+" × "+other(res.w1/r);
+    $("o3").textContent=f(Math.sqrt(res.w1*res.w1*(1+1/(r*r)))/0.0254,0)+"″";
+  }else{
+    $("o1L").textContent="Image width";
+    $("o1").textContent=same?len(res.w1):len(res.w1)+" to "+len(res.w2);
+    $("o1s").textContent=same?other(res.w1):"Tele end gives the smaller image";
+    $("o2L").textContent="Image height";
+    $("o2").textContent=same?len(res.w1/r):len(res.w1/r)+" to "+len(res.w2/r);
+    $("o2s").textContent="";
+    var dg=function(w){return f(Math.sqrt(w*w*(1+1/(r*r)))/0.0254,0)+"″"};
+    $("o3").textContent=same?dg(res.w1):dg(res.w1)+" to "+dg(res.w2);
+  }
+  draw(res,r);
+  bright();
+}
+function bright(){
+  if(!last)return;
+  var lm=num("lm"),g=num("gain"),loss=num("loss");
+  mark("lm",!(lm>0));mark("gain",!(g>0));mark("loss",!(loss>=0&&loss<100));
+  if(!(lm>0&&g>0&&loss>=0&&loss<100)){$("bFl").textContent=$("bNit").textContent=$("bLux").textContent="-";return}
+  var eff=lm*(1-loss/100);
+  // Use the largest image in the range (worst case for brightness)
+  var w=Math.max(last.w1,last.w2),h=w/parseFloat($("ar").value),area=w*h,areaFt=area/0.092903;
+  var lux=eff/area,fl=eff*g/areaFt,nit=fl*3.426;
+  $("bFl").textContent=f(fl,1)+" fL";
+  $("bNit").textContent=f(nit,0);
+  $("bLux").textContent=f(lux,0);
+  var v=$("bVerdict"),t,x;
+  if(fl<14){v.className="verdict no";t="Too dim for most uses";x="Below cinema level even in a dark room. Use a brighter projector, a smaller image or a higher gain screen."}
+  else if(fl<30){v.className="verdict warn";t="Fine in a dark room";x="Good for blacked-out cinema or theatre, but will look washed out with house lights or daylight."}
+  else if(fl<50){v.className="verdict ok";t="Good for dim rooms";x="Comfortable for conference rooms and presentations with controlled lighting."}
+  else{v.className="verdict ok";t="Bright";x="Should hold up against stage lighting and moderate ambient light."}
+  $("bTitle").textContent=t;$("bText").textContent=x+(Math.abs(last.w1-last.w2)>1e-9?" Worked out for the largest image in the zoom range.":"");
+}
+
+var NS="http://www.w3.org/2000/svg";
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function txt(x,y,s,p,anchor,col){var t=el("text",{x:x,y:y,fill:col||"#A3AAB8","font-size":12,"font-family":"JetBrains Mono, monospace","text-anchor":anchor||"middle"},p);t.textContent=s}
+function draw(res,r){
+  var svg=$("svg");svg.textContent="";
+  var dMax=Math.max(res.d1,res.d2),wMax=Math.max(res.w1,res.w2);
+  var k=Math.min(480/dMax,110/wMax);
+  var sx=560,cy=80;
+  // screen
+  var wDraw=wMax*k;
+  el("line",{x1:sx,y1:cy-wDraw/2,x2:sx,y2:cy+wDraw/2,stroke:"#ECEEF2","stroke-width":4,"stroke-linecap":"round"},svg);
+  // beams for min and max distance
+  [[res.d1,res.w1,"#FF5A47"],[res.d2,res.w2,"rgba(255,90,71,.45)"]].forEach(function(p,i){
+    var px=sx-p[0]*k,hw=p[1]*k/2;
+    el("path",{d:"M"+px+" "+cy+"L"+sx+" "+(cy-hw)+"L"+sx+" "+(cy+hw)+"Z",fill:i?"rgba(255,90,71,.06)":"rgba(255,90,71,.12)",stroke:p[2],"stroke-width":1},svg);
+    el("rect",{x:px-16,y:cy-8,width:16,height:16,rx:3,fill:"#171A21",stroke:p[2],"stroke-width":1.5},svg);
+  });
+  var near=sx-Math.min(res.d1,res.d2)*k,far=sx-dMax*k;
+  el("line",{x1:far,y1:155,x2:sx,y2:155,stroke:"#3A4150"},svg);
+  txt((far+sx)/2,150,mode==="screen"&&Math.abs(res.d1-res.d2)>1e-9?len(Math.min(res.d1,res.d2))+" – "+len(dMax):len(dMax),svg);
+  txt(sx-6,Math.max(14,cy-wDraw/2-6),"Screen",svg,"end");
+}
+
+["trMin","trMax","sVal","dVal"].forEach(function(id){$(id).addEventListener("input",compute)});
+["lm","gain","loss"].forEach(function(id){$(id).addEventListener("input",bright)});
+$("ar").addEventListener("change",compute);
+$("sBy").addEventListener("change",compute);
+$("unit").addEventListener("change",function(){
+  var k=$("unit").value==="ft"?1/0.3048:0.3048;
+  ["dVal"].concat($("sBy").value==="din"?[]:["sVal"]).forEach(function(id){var v=num(id);if(v>0)$(id).value=+(v*k).toFixed(2)});
+  compute();
+});
+document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"){try{e.target.select()}catch(_){}}});
+compute();
+})();
+</script>
+</body>
+</html>

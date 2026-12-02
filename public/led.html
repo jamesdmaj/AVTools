@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED wall calculator | AVTOOLS</title>
+<meta name="description" content="Free LED wall calculator. Panel counts, resolution, pixel pitch, viewing distance, weight, power and processor port estimates from your target wall size.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>LED wall</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Display</div>
+<h1 class="disp">LED wall calculator</h1>
+<p class="lead">Pick a panel, give a target size, and get the panel count, resolution, viewing distance, weight, power and a rough processor port count.</p>
+</section>
+
+<div class="panels">
+
+<section class="panel" aria-labelledby="h-panel">
+<div>
+<h2 class="disp" id="h-panel">Panel</h2>
+<p class="sub">Presets use typical figures for common cabinet sizes. Edit any value to match your product's datasheet.</p>
+</div>
+<div class="row">
+<div class="field" style="flex-basis:300px"><label class="lbl mono" for="preset">Panel type</label><select id="preset"></select></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="pW">Panel width</label><div class="unit"><input id="pW" type="text" inputmode="decimal"><span>mm</span></div></div>
+<div class="field"><label class="lbl mono" for="pH">Panel height</label><div class="unit"><input id="pH" type="text" inputmode="decimal"><span>mm</span></div></div>
+<div class="field"><label class="lbl mono" for="pX">Pixels across</label><div class="unit"><input id="pX" type="text" inputmode="numeric"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="pY">Pixels down</label><div class="unit"><input id="pY" type="text" inputmode="numeric"><span>px</span></div></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="pKg">Weight per panel</label><div class="unit"><input id="pKg" type="text" inputmode="decimal"><span>kg</span></div></div>
+<div class="field"><label class="lbl mono" for="pWmax">Max power per panel</label><div class="unit"><input id="pWmax" type="text" inputmode="decimal"><span>W</span></div></div>
+<div class="field"><label class="lbl mono" for="pAvg">Typical draw</label><div class="unit"><input id="pAvg" type="text" inputmode="numeric" value="35"><span>% of max</span></div></div>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="h-wall">
+<div>
+<h2 class="disp" id="h-wall">Wall</h2>
+<p class="sub">Give a target size and choose how to round to whole panels, or set the panel count directly.</p>
+</div>
+<div class="field"><span class="lbl mono">Size the wall by</span>
+<div class="seg" role="group" aria-label="Size the wall by" id="by">
+<button type="button" data-by="size" aria-pressed="true">Target size</button>
+<button type="button" data-by="count" aria-pressed="false">Panel count</button>
+</div>
+</div>
+<div class="row" id="sizeRow">
+<div class="field"><label class="lbl mono" for="tW">Target width</label><input id="tW" type="text" inputmode="decimal" value="6"></div>
+<div class="field"><label class="lbl mono" for="tH">Target height</label><input id="tH" type="text" inputmode="decimal" value="3.5"></div>
+<div class="field"><label class="lbl mono" for="tU">Units</label><select id="tU"><option value="m">metres</option><option value="ft">feet</option></select></div>
+<div class="field"><label class="lbl mono" for="round">Rounding</label><select id="round"><option value="near">Closest</option><option value="under">No bigger than target</option><option value="over">At least the target</option></select></div>
+</div>
+<div class="row" id="countRow" hidden>
+<div class="field"><label class="lbl mono" for="cX">Panels across</label><input id="cX" type="text" inputmode="numeric" value="12"></div>
+<div class="field"><label class="lbl mono" for="cY">Panels down</label><input id="cY" type="text" inputmode="numeric" value="7"></div>
+</div>
+<p class="err" id="err" role="status" aria-live="polite"></p>
+
+<div class="split">
+<div class="diagram" aria-hidden="true"><svg id="svg" viewBox="0 0 400 240"></svg></div>
+<div class="readouts" style="align-content:flex-start">
+<div class="ro hl"><span class="lbl mono">Panels</span><b id="oGrid">-</b><small id="oGridSub"></small></div>
+<div class="ro hl"><span class="lbl mono">Resolution</span><b id="oRes">-</b><small id="oResSub"></small></div>
+</div>
+</div>
+
+<div class="readouts">
+<div class="ro"><span class="lbl mono">Actual size</span><b id="oSize">-</b><small id="oSizeSub"></small></div>
+<div class="ro"><span class="lbl mono">Aspect ratio</span><b id="oAR">-</b></div>
+<div class="ro"><span class="lbl mono">Pixel pitch</span><b id="oPitch">-</b></div>
+<div class="ro"><span class="lbl mono">Viewing distance</span><b id="oView">-</b><small id="oViewSub"></small></div>
+</div>
+<div class="readouts">
+<div class="ro"><span class="lbl mono">Weight (panels only)</span><b id="oKg">-</b><small id="oKgSub"></small></div>
+<div class="ro"><span class="lbl mono">Power, max</span><b id="oPmax">-</b><small id="oPmaxSub"></small></div>
+<div class="ro"><span class="lbl mono">Power, typical</span><b id="oPavg">-</b></div>
+<div class="ro"><span class="lbl mono">1G processor ports</span><b id="oPorts">-</b><small id="oPortsSub"></small></div>
+</div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Viewing distance rule of thumb</h3><p>The closest comfortable distance in metres is roughly the pixel pitch in millimetres. For a seamless image most people prefer two to three times that. Content and audience matter more than the formula.</p></div>
+<div class="note-card"><h3 class="disp">Port loading</h3><p>One gigabit port carries about 650,000 pixels at 8-bit 60 Hz on most processors. Higher bit depth or frame rate lowers this. Check your processor's mapping tool before you cable.</p></div>
+<div class="note-card"><h3 class="disp">Weight and power</h3><p>Weight here is panels only. Add frames, flown bars, cabling and processors. Plan distribution on the max figure; typical draw depends heavily on content brightness.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against manufacturer specs.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+// [label, w mm, h mm, px w, px h, kg, max W]
+var PANELS=[
+ ["500 × 500 mm · 1.9 mm (256 × 256)",500,500,256,256,7.5,180],
+ ["500 × 500 mm · 2.6 mm (192 × 192)",500,500,192,192,7.5,180],
+ ["500 × 1000 mm · 2.6 mm (192 × 384)",500,1000,192,384,13.5,360],
+ ["500 × 500 mm · 2.9 mm (168 × 168)",500,500,168,168,7.5,190],
+ ["500 × 1000 mm · 2.9 mm (168 × 336)",500,1000,168,336,13.5,380],
+ ["500 × 500 mm · 3.9 mm (128 × 128)",500,500,128,128,7.5,180],
+ ["500 × 1000 mm · 3.9 mm (128 × 256)",500,1000,128,256,13.5,360],
+ ["600 × 337.5 mm · 1.56 mm (384 × 216)",600,337.5,384,216,6,120],
+ ["960 × 960 mm · 6 mm outdoor (160 × 160)",960,960,160,160,30,800],
+ ["Custom",0,0,0,0,0,0]
+];
+var sel=$("preset");
+PANELS.forEach(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=p[0];sel.appendChild(o)});
+sel.value=1;
+function loadPreset(){var p=PANELS[+sel.value];if(!p[1])return;$("pW").value=p[1];$("pH").value=p[2];$("pX").value=p[3];$("pY").value=p[4];$("pKg").value=p[5];$("pWmax").value=p[6]}
+function matchPreset(){var v=[num("pW"),num("pH"),num("pX"),num("pY"),num("pKg"),num("pWmax")];var hit=PANELS.length-1;PANELS.forEach(function(p,i){if(p[1]===v[0]&&p[2]===v[1]&&p[3]===v[2]&&p[4]===v[3]&&p[5]===v[4]&&p[6]===v[5])hit=i});sel.value=hit}
+function num(id){var s=$(id).value.replace(/[,\s]/g,"");return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
+function mark(id,on){var e=$(id);e.classList.toggle("bad",!!on);if(on)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid")}
+function f(n,dp){return n.toLocaleString("en-US",{minimumFractionDigits:dp||0,maximumFractionDigits:dp||0})}
+function gcd(a,b){while(b){var t=b;b=a%b;a=t}return a}
+function ar(w,h){var g=gcd(w,h),a=w/g,b=h/g;var d=(w/h).toFixed(2)+":1";return (a<=32&&b<=32)?a+":"+b+" ("+d+")":d}
+function ftin(m){var inch=m/0.0254,ft=Math.floor(inch/12),i=Math.round(inch-ft*12);if(i===12){ft++;i=0}return ft+"′ "+i+"″"}
+
+var by="size";
+var bs=[].slice.call($("by").querySelectorAll("button"));
+bs.forEach(function(b){b.addEventListener("click",function(){
+  // carry the current grid over when switching modes
+  if(last){$("cX").value=last.cx;$("cY").value=last.cy}
+  bs.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  by=b.getAttribute("data-by");$("sizeRow").hidden=by!=="size";$("countRow").hidden=by!=="count";compute();
+})});
+
+var last=null;
+function pick(target,unit,mode){var n=target/unit;var r=mode==="under"?Math.floor(n+1e-9):mode==="over"?Math.ceil(n-1e-9):Math.round(n);return Math.max(1,r)}
+
+function compute(){
+  var pW=num("pW"),pH=num("pH"),pX=num("pX"),pY=num("pY"),kg=num("pKg"),wmax=num("pWmax"),avg=num("pAvg"),bad=null;
+  [["pW",pW>0],["pH",pH>0],["pX",pX>0&&pX%1===0],["pY",pY>0&&pY%1===0]].forEach(function(t){mark(t[0],!t[1]);if(!t[1]&&!bad)bad="Enter the panel size and whole-number pixel counts"});
+  mark("pKg",!(kg>=0));mark("pWmax",!(wmax>=0));mark("pAvg",!(avg>=0&&avg<=100));
+  var cx,cy;
+  if(!bad){
+    if(by==="size"){
+      var k=$("tU").value==="ft"?0.3048:1,tw=num("tW"),th=num("tH");
+      mark("tW",!(tw>0));mark("tH",!(th>0));
+      if(!(tw>0&&th>0))bad="Enter a target width and height";
+      else{cx=pick(tw*k*1000,pW,$("round").value);cy=pick(th*k*1000,pH,$("round").value)}
+    }else{
+      cx=num("cX");cy=num("cY");
+      var okx=cx>=1&&cx%1===0,oky=cy>=1&&cy%1===0;mark("cX",!okx);mark("cY",!oky);
+      if(!(okx&&oky))bad="Enter whole numbers of panels";
+    }
+  }
+  if(!bad&&cx*cy>20000)bad="That is more than 20,000 panels. Check the units.";
+  $("err").textContent=bad||"";
+  if(bad)return;
+  last={cx:cx,cy:cy};
+  var n=cx*cy,wm=cx*pW/1000,hm=cy*pH/1000,rx=cx*pX,ry=cy*pY,px=rx*ry;
+  var pitch=pW/pX,pitchY=pH/pY;
+  $("oGrid").textContent=cx+" × "+cy;
+  $("oGridSub").textContent=f(n)+" panels in total";
+  $("oRes").textContent=f(rx)+" × "+f(ry);
+  var fits=rx<=1920&&ry<=1080?"Fits inside a 1080p raster":rx<=3840&&ry<=2160?"Needs a UHD (3840 × 2160) raster":rx<=7680&&ry<=4320?"Needs an 8K raster, or split across outputs":"Larger than 8K: split across several outputs";
+  $("oResSub").textContent=f(px)+" pixels. "+fits+".";
+  $("oSize").textContent=f(wm,2)+" × "+f(hm,2)+" m";
+  var diag=Math.sqrt(wm*wm+hm*hm);
+  $("oSizeSub").textContent=ftin(wm)+" × "+ftin(hm)+" · "+f(diag/0.0254)+"″ diagonal · "+f(wm*hm,1)+" m²";
+  $("oAR").textContent=ar(rx,ry);
+  $("oPitch").textContent=Math.abs(pitch-pitchY)<0.01?f(pitch,2)+" mm":f(pitch,2)+" × "+f(pitchY,2)+" mm";
+  var minV=pitch,goodV=pitch*2.5;
+  $("oView").textContent=f(minV,1)+" m minimum";
+  $("oViewSub").textContent="Best from about "+f(goodV,1)+" m ("+f(goodV/0.3048)+" ft) and further";
+  if(kg>=0){$("oKg").textContent=f(kg*n)+" kg";$("oKgSub").textContent=f(kg*n*2.20462)+" lb · "+f(kg/(pW*pH/1e6),1)+" kg/m²"}
+  if(wmax>=0){
+    var W=wmax*n;
+    $("oPmax").textContent=W>=1000?f(W/1000,1)+" kW":f(W)+" W";
+    $("oPmaxSub").textContent=f(W/230,1)+" A at 230 V · "+f(W/120,1)+" A at 120 V";
+    if(avg>=0)$("oPavg").textContent=(W*avg/100>=1000?f(W*avg/100000,1)+" kW":f(W*avg/100)+" W");
+  }
+  var PORT=650000,perPanel=pX*pY,panelsPerPort=Math.floor(PORT/perPanel);
+  // ports by whole panels per port (a panel cannot be split across ports)
+  var ports=panelsPerPort>0?Math.ceil(n/panelsPerPort):NaN;
+  $("oPorts").textContent=isFinite(ports)?f(ports):"-";
+  $("oPortsSub").textContent=panelsPerPort>0?"Up to "+panelsPerPort+" panels per port at 8-bit 60 Hz":"Panel exceeds one port";
+  draw(cx,cy,pW,pH,rx,ry);
+}
+
+var NS="http://www.w3.org/2000/svg";
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function draw(cx,cy,pW,pH,rx,ry){
+  var svg=$("svg");svg.textContent="";
+  var W=cx*pW,H=cy*pH,k=Math.min(370/W,210/H),ox=(400-W*k)/2,oy=(240-H*k)/2;
+  el("rect",{x:ox,y:oy,width:W*k,height:H*k,fill:"#171A21",stroke:"#ECEEF2","stroke-width":1.5},svg);
+  var step=Math.max(1,Math.ceil(Math.max(cx,cy)/60)); // thin out lines for huge walls
+  for(var i=step;i<cx;i+=step)el("line",{x1:ox+i*pW*k,y1:oy,x2:ox+i*pW*k,y2:oy+H*k,stroke:"#3A4150","stroke-width":1},svg);
+  for(var j=step;j<cy;j+=step)el("line",{x1:ox,y1:oy+j*pH*k,x2:ox+W*k,y2:oy+j*pH*k,stroke:"#3A4150","stroke-width":1},svg);
+  // 16:9 safe outline of the largest 16:9 area for reference
+  var r=16/9,bw=W,bh=W/r;if(bh>H){bh=H;bw=H*r}
+  el("rect",{x:ox+(W-bw)/2*k,y:oy+(H-bh)/2*k,width:bw*k,height:bh*k,fill:"none",stroke:"#FF5A47","stroke-width":1,"stroke-dasharray":"4 3"},svg);
+  var t=el("text",{x:ox+(W-bw)/2*k+4,y:oy+(H-bh)/2*k+13,fill:"#FF5A47","font-size":10,"font-family":"JetBrains Mono, monospace"},svg);t.textContent="16:9 area";
+}
+
+sel.addEventListener("change",function(){loadPreset();compute()});
+["pW","pH","pX","pY","pKg","pWmax"].forEach(function(id){$(id).addEventListener("input",function(){matchPreset();compute()})});
+["pAvg","tW","tH","cX","cY"].forEach(function(id){$(id).addEventListener("input",compute)});
+["tU","round"].forEach(function(id){$(id).addEventListener("change",function(){
+  if(id==="tU"){var k=$("tU").value==="ft"?1/0.3048:0.3048;["tW","tH"].forEach(function(t){var v=num(t);if(v>0)$(t).value=+(v*k).toFixed(2)})}
+  compute();
+})});
+document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"){try{e.target.select()}catch(_){}}});
+loadPreset();compute();
+})();
+</script>
+</body>
+</html>
