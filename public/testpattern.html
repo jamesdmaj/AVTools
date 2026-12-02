@@ -58,6 +58,14 @@ details.grp[open]>summary::before{transform:rotate(90deg)}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
 .seg.sm button{min-height:40px;padding:8px 14px}
 .ro small b{font-size:inherit}
+#shareDlg{background:var(--card);color:var(--text);border:1px solid var(--line2);border-radius:12px;padding:clamp(16px,4vw,28px);width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#shareDlg::backdrop{background:rgba(5,6,8,.7)}
+#shareDlg[open]{display:flex;flex-direction:column;gap:16px}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sh-head h2{margin:0;font-size:24px}
+.sh-head .sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+a.btn2{display:inline-flex;align-items:center}
+#shFileName{margin:0;overflow-wrap:anywhere}
 @media (max-width:640px){
   .logo-row{grid-template-columns:48px 1fr auto}
   .logo-row img{width:48px;height:48px}
@@ -229,6 +237,7 @@ details.grp[open]>summary::before{transform:rotate(90deg)}
 <button type="button" class="btn2 primary" id="goFs">Full screen</button>
 <button type="button" class="btn2" id="dl">Download PNG</button>
 <button type="button" class="btn2" id="vdl" hidden>Export video</button>
+<button type="button" class="btn2" id="share">Share</button>
 <span class="note" id="info"></span>
 </div>
 </section>
@@ -242,6 +251,25 @@ details.grp[open]>summary::before{transform:rotate(90deg)}
 </div>
 </div>
 </main>
+
+<dialog id="shareDlg" aria-labelledby="shH">
+<div class="sh-head"><div><h2 class="disp" id="shH">Share this pattern</h2><p class="sub" id="shTitle"></p></div><button type="button" class="xbtn" id="shClose" aria-label="Close">×</button></div>
+<div class="grp">
+<h3>Send the file</h3>
+<p class="hint">Opens your phone or computer's share menu, so you can pick Mail, Outlook, Teams, WhatsApp, AirDrop, Nearby Share and other apps you have installed.</p>
+<div class="actions" id="shProg"><div class="progress"><i id="shBar"></i></div><span class="note mono" id="shTxt"></span></div>
+<p class="note mono" id="shFileName"></p>
+<div class="actions"><button type="button" class="btn2 primary" id="shFileGo" disabled>Share file</button><button type="button" class="btn2" id="shFileDl" disabled>Download file</button></div>
+<p class="hint" id="shNoShare" hidden>This browser can't open a share menu for files. Download the file and attach it to your email or Teams message, or send the link below.</p>
+</div>
+<div class="grp">
+<h3>Send a link</h3>
+<p class="hint">The link opens this page with the same pattern and settings, ready for full screen or download on any device.</p>
+<div class="field"><input id="shLink" type="text" readonly aria-label="Link to this pattern" style="font-size:14px"></div>
+<div class="actions"><button type="button" class="btn2" id="shCopy">Copy link</button><a class="btn2" id="shMail" href="#">Email</a><a class="btn2" id="shTeams" href="#" target="_blank" rel="noopener">Teams</a><a class="btn2" id="shWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="btn2" id="shLinkShare">More…</button><span class="note" id="shCopied" role="status" aria-live="polite"></span></div>
+<p class="hint" id="shLogoNote" hidden>Logos stay on your device, so they aren't in the link. Share the file to include them.</p>
+</div>
+</dialog>
 
 <div id="fs" role="dialog" aria-label="Full screen test pattern"><canvas id="fsCv"></canvas><div id="fsHint">← → or tap to change pattern · Esc to exit</div></div>
 
@@ -708,36 +736,40 @@ function fsChange(){if(fsOn&&!(document.fullscreenElement||document.webkitFullsc
 document.addEventListener("fullscreenchange",fsChange);document.addEventListener("webkitfullscreenchange",fsChange);
 window.addEventListener("resize",function(){if(fsOn&&state.p!=="motion")renderFs()});
 
-/* ---------- Still downloads ---------- */
+/* ---------- Building output files (shared by download and share) ---------- */
 function fileBase(g){
   var b="avtools-"+(state.p==="led"?"ledmap-"+(int("ledC",1,200))+"x"+(int("ledR",1,200))+"panels":state.p)+"-"+g.W+"x"+g.H;
   if(COLOUR_PATS[state.p])b+="-"+state.bits+"bit-"+state.range;
   return b;
 }
+/* Still image of the current pattern -> Promise<{blob,name}> */
+function makeStill(){
+  var g=outGeom();if(g.err)return Promise.reject(new Error(g.err));
+  return new Promise(function(res,rej){setTimeout(function(){
+    try{
+      if(COLOUR_PATS[state.p]){
+        var R=renderCodes(g.W,g.H,state.bits,state.range);
+        // composite overlays (label, code values, logos) into the code values, mapped into the chosen range
+        var ovc=document.createElement("canvas");ovc.width=g.W;ovc.height=g.H;var oc=ovc.getContext("2d");
+        drawMarks(oc,g.W,g.H,R);drawLabel(oc,g.W,g.H);drawLogos(oc,g.W,g.H);
+        var od=oc.getImageData(0,0,g.W,g.H).data,b=R.buf,L=R.L,sc=(L.wht-L.blk)/255;
+        for(var i=0,j=0;i<od.length;i+=4,j+=3){var a=od[i+3];if(!a)continue;a/=255;
+          for(var k=0;k<3;k++){var v=L.blk+od[i+k]*sc;b[j+k]=Math.round(b[j+k]*(1-a)+v*a)}}
+        var tiff=$("fmt").value==="tiff";
+        (tiff?AVX.tiff:AVX.png)(g.W,g.H,b,state.bits).then(function(blob){res({blob:blob,name:fileBase(g)+(tiff?".tif":".png")})},rej);
+        return;
+      }
+      var c2=document.createElement("canvas");c2.width=g.W;c2.height=g.H;
+      var F=fpsVal(),fr=state.p==="motion"?Math.floor((performance.now()-motionStart)/1000*F.fps):0;
+      draw(c2.getContext("2d"),g.W,g.H,{frame:fr,ledOffset:g.off});
+      c2.toBlob(function(bl){bl?res({blob:bl,name:fileBase(g)+".png"}):rej(new Error("couldn't create the image"))},"image/png");
+    }catch(e){rej(e)}
+  },30)});
+}
 $("dl").addEventListener("click",function(){
-  var g=outGeom();if(g.err)return;
-  var btn=$("dl"),old=btn.textContent;
-  if(COLOUR_PATS[state.p]){
-    btn.disabled=true;btn.textContent="Preparing…";
-    setTimeout(function(){
-      var R=renderCodes(g.W,g.H,state.bits,state.range);
-      // composite overlays (label, code values, logos) into the code values, mapped into the chosen range
-      var ovc=document.createElement("canvas");ovc.width=g.W;ovc.height=g.H;var oc=ovc.getContext("2d");
-      drawMarks(oc,g.W,g.H,R);drawLabel(oc,g.W,g.H);drawLogos(oc,g.W,g.H);
-      var od=oc.getImageData(0,0,g.W,g.H).data,b=R.buf,L=R.L,sc=(L.wht-L.blk)/255;
-      for(var i=0,j=0;i<od.length;i+=4,j+=3){var a=od[i+3];if(!a)continue;a/=255;
-        for(var k=0;k<3;k++){var v=L.blk+od[i+k]*sc;b[j+k]=Math.round(b[j+k]*(1-a)+v*a)}}
-      var tiff=$("fmt").value==="tiff";
-      (tiff?AVX.tiff:AVX.png)(g.W,g.H,b,state.bits).then(function(blob){AVX.save(blob,fileBase(g)+(tiff?".tif":".png"))})
-      .catch(function(e){$("err").textContent="Export failed: "+e.message})
-      .then(function(){btn.disabled=false;btn.textContent=old});
-    },30);
-    return;
-  }
-  var c2=document.createElement("canvas");c2.width=g.W;c2.height=g.H;
-  var F=fpsVal(),fr=state.p==="motion"?Math.floor((performance.now()-motionStart)/1000*F.fps):0;
-  draw(c2.getContext("2d"),g.W,g.H,{frame:fr,ledOffset:g.off});
-  c2.toBlob(function(b){if(b)AVX.save(b,fileBase(g)+".png")},"image/png");
+  var btn=$("dl"),old=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";
+  makeStill().then(function(f){AVX.save(f.blob,f.name)}).catch(function(e){$("err").textContent="Export failed: "+e.message})
+  .then(function(){btn.disabled=false;btn.textContent=old});
 });
 
 /* ---------- Video export ---------- */
@@ -758,22 +790,29 @@ function vNote(){$("vfmtNote").textContent=VNOTES[$("vfmt").value]||"";$("vdl").
 $("vfmt").addEventListener("change",vNote);vNote();
 var cancelV=false;
 $("vcancel").addEventListener("click",function(){cancelV=true});
-function prog(f,txt){$("vbar").style.width=(f*100).toFixed(1)+"%";$("vtxt").textContent=txt}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-$("vdl").addEventListener("click",function(){
-  var g=outGeom();if(g.err)return;
+/* Video file of the motion pattern in the chosen format -> Promise<{blob,name}>. onp(fraction, text) reports progress */
+function makeVideo(onp){
   var mode=$("vfmt").value;
-  if(mode==="still"){$("dl").click();return}
+  if(mode==="still")return makeStill();
+  var g=outGeom();if(g.err)return Promise.reject(new Error(g.err));
   var F=fpsVal(),dur=+$("dur").value,total=Math.round(dur*F.fps),W=g.W,H=g.H;
-  if(mode==="mp4"&&(W%2||H%2)){$("err").textContent="MP4 needs even dimensions. Change the size to "+(W+W%2)+" × "+(H+H%2)+" or export a PNG sequence.";return}
+  if(mode==="mp4"&&(W%2||H%2))return Promise.reject(new Error("MP4 needs even dimensions. Change the size to "+(W+W%2)+" × "+(H+H%2)+" or export a PNG sequence."));
   var c2=document.createElement("canvas");c2.width=W;c2.height=H;var ctx=c2.getContext("2d");
-  cancelV=false;$("vprog").hidden=false;$("vdl").disabled=true;prog(0,"Starting…");
+  cancelV=false;
   var base="avtools-motion-"+W+"x"+H+"-"+(+F.fps.toFixed(3))+"fps-"+dur+"s";
-  var job=mode==="mp4"?exportMp4(ctx,c2,W,H,F,total,base):mode==="pngseq"?exportSeq(ctx,c2,W,H,total,base):exportRec(c2,ctx,W,H,F,total,base);
-  job.catch(function(e){if(e&&e.message!=="cancelled")$("err").textContent="Export failed: "+(e&&e.message||e)})
+  return mode==="mp4"?exportMp4(ctx,c2,W,H,F,total,base,onp):mode==="pngseq"?exportSeq(ctx,c2,W,H,total,base,onp):exportRec(c2,ctx,W,H,F,total,base,onp);
+}
+$("vdl").addEventListener("click",function(){
+  $("err").textContent="";
+  if($("vfmt").value!=="still"){$("vprog").hidden=false;$("vdl").disabled=true}
+  makeVideo(function(f,txt){$("vbar").style.width=(f*100).toFixed(1)+"%";$("vtxt").textContent=txt})
+  .then(function(f){AVX.save(f.blob,f.name)})
+  .catch(function(e){if(e&&e.message!=="cancelled")$("err").textContent="Export failed: "+(e&&e.message||e)})
   .then(function(){$("vprog").hidden=true;$("vdl").disabled=false});
 });
-async function exportMp4(ctx,c2,W,H,F,total,base){
+function frameOverlay(ctx,W,H,f){drawMotion(ctx,W,H,f);drawLabel(ctx,W,H);drawLogos(ctx,W,H)}
+async function exportMp4(ctx,c2,W,H,F,total,base,onp){
   var px=W*H,br=Math.min(150e6,Math.max(8e6,Math.round(px*F.fps*0.16)));
   var cands=["avc1.640034","avc1.640033","avc1.640032","avc1.64002A","avc1.640028","avc1.4D0034","avc1.4D0033","avc1.4D002A","avc1.42003E","avc1.42E033","avc1.42E01F"],cfg=null;
   for(var i=0;i<cands.length&&!cfg;i++){
@@ -788,30 +827,31 @@ async function exportMp4(ctx,c2,W,H,F,total,base){
   for(var f=0;f<total;f++){
     if(cancelV){enc.close();throw new Error("cancelled")}
     if(encErr)throw encErr;
-    drawMotion(ctx,W,H,f);drawLabel(ctx,W,H);drawLogos(ctx,W,H);
+    frameOverlay(ctx,W,H,f);
     var vf=new VideoFrame(c2,{timestamp:Math.round(f*1e6*F.den/F.num),duration:Math.round(1e6*F.den/F.num)});
     enc.encode(vf,{keyFrame:f%gop===0});vf.close();
     while(enc.encodeQueueSize>6)await sleep(2);
-    if(f%5===0){prog(f/total,"Encoding frame "+(f+1)+" of "+total);await sleep(0)}
+    if(f%5===0){onp(f/total,"Encoding frame "+(f+1)+" of "+total);await sleep(0)}
   }
-  prog(0.99,"Finishing…");
+  onp(0.99,"Finishing…");
   await enc.flush();enc.close();
   if(encErr)throw encErr;
-  AVX.save(mux.finish(),base+".mp4");prog(1,"Done");
+  onp(1,"Done");
+  return {blob:mux.finish(),name:base+".mp4"};
 }
-async function exportSeq(ctx,c2,W,H,total,base){
+async function exportSeq(ctx,c2,W,H,total,base,onp){
   var zip=new AVX.Zip(),pad=String(total).length<5?5:String(total).length;
   for(var f=0;f<total;f++){
     if(cancelV)throw new Error("cancelled");
-    drawMotion(ctx,W,H,f);drawLabel(ctx,W,H);drawLogos(ctx,W,H);
+    frameOverlay(ctx,W,H,f);
     var blob=await new Promise(function(r){c2.toBlob(r,"image/png")});
     zip.add(base+"/frame_"+String(f).padStart(pad,"0")+".png",new Uint8Array(await blob.arrayBuffer()));
-    if(f%3===0)prog(f/total,"Frame "+(f+1)+" of "+total);
+    if(f%3===0)onp(f/total,"Frame "+(f+1)+" of "+total);
   }
-  prog(1,"Packing ZIP…");await sleep(20);
-  AVX.save(zip.finish(),base+"-png-sequence.zip");prog(1,"Done");
+  onp(1,"Packing ZIP…");await sleep(20);
+  return {blob:zip.finish(),name:base+"-png-sequence.zip"};
 }
-async function exportRec(c2,ctx,W,H,F,total,base){
+async function exportRec(c2,ctx,W,H,F,total,base,onp){
   var stream=c2.captureStream(0),track=stream.getVideoTracks()[0],chunks=[];
   var rec=new MediaRecorder(stream,{mimeType:mrType[0],videoBitsPerSecond:Math.min(80e6,Math.max(8e6,Math.round(W*H*F.fps*0.12)))});
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
@@ -820,22 +860,110 @@ async function exportRec(c2,ctx,W,H,F,total,base){
   var t0=performance.now(),fd=1000/F.fps;
   for(var f=0;f<total;f++){
     if(cancelV){rec.stop();throw new Error("cancelled")}
-    drawMotion(ctx,W,H,f);drawLabel(ctx,W,H);drawLogos(ctx,W,H);
+    frameOverlay(ctx,W,H,f);
     if(track.requestFrame)track.requestFrame();
-    prog(f/total,"Recording "+(f+1)+" of "+total);
+    onp(f/total,"Recording "+(f+1)+" of "+total);
     var wait=t0+(f+1)*fd-performance.now();await sleep(Math.max(0,wait));
   }
   rec.stop();await done;
-  AVX.save(new Blob(chunks,{type:mrType[0].split(";")[0]}),base+"."+mrType[1]);prog(1,"Done");
+  return {blob:new Blob(chunks,{type:mrType[0].split(";")[0]}),name:base+"."+mrType[1]};
 }
+
+/* ---------- Settings link (#hash) ---------- */
+var LINK_IDS=["aspect","ra","rb","cw","ch","gridN","chkN","stepN","solidPick","ledPanel","ledX","ledY","ledC","ledR","ledName","ledRaster","ledOX","ledOY","ledNc","ledC0","ledC1","ledC2","ledC3","ledLine","ledOv","speed","fps","dur","vfmt","label","showCodes","fmt","logoMargin"];
+function snap(){
+  var o={p:state.p,bits:String(state.bits),range:state.range,solid:state.solid.map(function(v){return +v.toFixed(4)}).join(",")};
+  LINK_IDS.forEach(function(id){var e=$(id);o[id]=e.type==="checkbox"?(e.checked?"1":"0"):e.value});
+  FEAT.forEach(function(f){o["f_"+f[0]]=led.f[f[0]]?"1":"0"});
+  THICK.forEach(function(t){o["t_"+t[0]]=String(led.t[t[0]])});
+  return o;
+}
+var DEFAULTS=null;
+function shareLink(){
+  var cur=snap(),q=new URLSearchParams();
+  Object.keys(cur).forEach(function(k){if(k==="p"||cur[k]!==DEFAULTS[k])q.set(k,cur[k])});
+  return location.origin+location.pathname+"#"+q.toString();
+}
+function applyLink(){
+  var h=location.hash.replace(/^#/,"");if(!h||h.indexOf("p=")<0)return;
+  var q=new URLSearchParams(h);
+  LINK_IDS.forEach(function(id){if(!q.has(id))return;var e=$(id),v=q.get(id);
+    if(e.type==="checkbox")e.checked=v==="1";
+    else if(e.tagName==="SELECT"){if([].some.call(e.options,function(o){return o.value===v}))e.value=v}
+    else e.value=v.slice(0,64)});
+  $("ratioCustom").hidden=aspSel.value!=="custom";$("ledOffRow").hidden=!$("ledRaster").checked;ncVis();
+  if(q.has("bits")&&/^(8|10|12)$/.test(q.get("bits")))state.bits=+q.get("bits");
+  if(q.get("range")==="legal"||q.get("range")==="full")state.range=q.get("range");
+  each($("bitsSeg").children,function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-v")===state.bits?"true":"false")});
+  each($("rangeSeg").children,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===state.range?"true":"false")});
+  if(q.has("solid")){var sv=q.get("solid").split(",").map(Number);if(sv.length===3&&sv.every(function(v){return v>=0&&v<=1}))state.solid=sv;
+    each(sw.querySelectorAll(".sw"),function(x,i){x.setAttribute("aria-pressed",SOLIDS[i][1]===sv[0]&&SOLIDS[i][2]===sv[1]&&SOLIDS[i][3]===sv[2]?"true":"false")})}
+  var fi=$("ledFeat").querySelectorAll("input");
+  FEAT.forEach(function(f,i){if(q.has("f_"+f[0])){led.f[f[0]]=q.get("f_"+f[0])==="1";fi[i].checked=led.f[f[0]]}});
+  THICK.forEach(function(t){if(q.has("t_"+t[0])){var n=parseInt(q.get("t_"+t[0]),10);if(n>=0&&n<=200){led.t[t[0]]=n;$("th_"+t[0]).value=n}}});
+  each($("ledPresets").children,function(x){x.setAttribute("aria-pressed","false")});
+  buildRes();vNote();
+  var pp=q.get("p");if(PATTERNS.some(function(x){return x[0]===pp}))state.p=pp;
+}
+
+/* ---------- Share dialog ---------- */
+var shDlg=$("shareDlg"),shFile=null,shJob=0;
+var canShareFiles=!!(navigator.canShare&&navigator.share);
+function shStatus(t,f){$("shTxt").textContent=t;$("shBar").style.width=((f||0)*100).toFixed(1)+"%"}
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+function openShare(){
+  $("err").textContent="";
+  var g=outGeom();if(g.err){$("err").textContent=g.err;return}
+  var job=++shJob;shFile=null;
+  var link=shareLink(),title="AVTOOLS test pattern: "+name(state.p),desc=name(state.p)+", "+g.W+" × "+g.H;
+  $("shTitle").textContent=desc;
+  $("shLink").value=link;
+  $("shMail").href="mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(desc+"\n\nOpen this test pattern with the same settings:\n"+link+"\n");
+  $("shTeams").href="https://teams.microsoft.com/share?href="+encodeURIComponent(link)+"&msgText="+encodeURIComponent(title)+"&preview=true";
+  $("shWa").href="https://wa.me/?text="+encodeURIComponent(title+" "+link);
+  $("shLogoNote").hidden=!logos.length;
+  $("shFileGo").disabled=true;$("shFileDl").disabled=true;$("shCopied").textContent="";
+  $("shFileGo").hidden=!canShareFiles;$("shNoShare").hidden=canShareFiles;
+  $("shProg").hidden=false;shStatus("Preparing the file…",0);
+  if(shDlg.showModal)shDlg.showModal();else shDlg.setAttribute("open","");
+  var p=state.p==="motion"?makeVideo(function(f,t){if(job===shJob)shStatus(t,f)}):makeStill();
+  p.then(function(f){
+    if(job!==shJob)return;
+    shFile=f;$("shProg").hidden=true;
+    $("shFileName").textContent=f.name+" · "+fmtSize(f.blob.size);
+    $("shFileDl").disabled=false;
+    if(canShareFiles){var file=new File([f.blob],f.name,{type:f.blob.type||"application/octet-stream"});
+      if(navigator.canShare({files:[file]})){f.file=file;$("shFileGo").disabled=false}
+      else{$("shFileGo").hidden=true;$("shNoShare").hidden=false;$("shNoShare").textContent="This device can't share "+(f.name.split(".").pop().toUpperCase())+" files directly. Download it and attach it, or send the link below."}}
+  }).catch(function(e){if(job!==shJob)return;$("shFileName").textContent="";shStatus(e&&e.message==="cancelled"?"Cancelled":"Couldn't make the file: "+(e&&e.message||e),0)});
+}
+function closeShare(){shJob++;cancelV=true;if(shDlg.close)shDlg.close();else shDlg.removeAttribute("open")}
+$("share").addEventListener("click",openShare);
+$("shClose").addEventListener("click",closeShare);
+shDlg.addEventListener("cancel",function(){shJob++;cancelV=true});
+shDlg.addEventListener("click",function(e){if(e.target===shDlg)closeShare()});
+$("shFileGo").addEventListener("click",function(){
+  if(!shFile||!shFile.file)return;
+  navigator.share({files:[shFile.file],title:"AVTOOLS test pattern",text:$("shTitle").textContent})
+  .catch(function(e){if(e&&e.name!=="AbortError")$("shCopied").textContent="Sharing didn't work here. Download the file and attach it instead."});
+});
+$("shFileDl").addEventListener("click",function(){if(shFile)AVX.save(shFile.blob,shFile.name)});
+$("shCopy").addEventListener("click",function(){
+  var inp=$("shLink"),done=function(){$("shCopied").textContent="Link copied"};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(done,function(){inp.select();try{document.execCommand("copy");done()}catch(_){}});
+  else{inp.select();try{document.execCommand("copy");done()}catch(_){}}
+});
+$("shLinkShare").addEventListener("click",function(){navigator.share({title:"AVTOOLS test pattern",text:$("shTitle").textContent,url:$("shLink").value}).catch(function(){})});
+$("shLinkShare").hidden=!navigator.share;
 
 /* ---------- Wiring ---------- */
 ["gridN","chkN","ledC","ledR","ledName","ledOX","ledOY"].forEach(function(id){$(id).addEventListener("input",render)});
 ["stepN","speed","label","showCodes","fmt","logoMargin","dur"].forEach(function(id){$(id).addEventListener("change",render)});
 $("fps").addEventListener("change",function(){motionStart=performance.now();render()});
 buildRes();
+DEFAULTS=snap();applyLink();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
-setPattern("bars");
+setPattern(state.p);
 })();
 </script>
 </body>
