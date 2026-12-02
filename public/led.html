@@ -14,6 +14,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tool.css">
+<style>
+.combo-box{position:relative}
+.combo-box input{padding-right:44px;font-family:'Inter',system-ui,sans-serif;font-size:16px}
+.combo-btn{position:absolute;right:1px;top:1px;bottom:1px;width:42px;border:0;background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23A3AAB8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg>") no-repeat center;cursor:pointer;border-radius:0 8px 8px 0}
+.combo-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;max-height:min(380px,60vh);overflow-y:auto;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:6px 0;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.combo-grp{padding:10px 14px 4px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.combo-opt{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.3}
+.combo-opt small{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;align-self:center}
+.combo-opt[aria-selected="true"],.combo-opt:hover{background:var(--bg2);color:var(--text)}
+.combo-opt[aria-selected="true"]{box-shadow:inset 3px 0 0 var(--accent)}
+.combo-opt mark{background:none;color:var(--accent)}
+.combo-none{padding:12px 14px;color:var(--muted);font-size:14px}
+.src{margin:-8px 0 0;font-size:13px;color:var(--muted);line-height:1.5;min-height:20px}
+.src a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.src a:hover{color:var(--accent)}
+@media (max-width:640px){.combo-opt small{display:none}}
+</style>
 </head>
 <body id="top">
 
@@ -44,11 +61,20 @@
 <section class="panel" aria-labelledby="h-panel">
 <div>
 <h2 class="disp" id="h-panel">Panel</h2>
-<p class="sub">Presets use typical figures for common cabinet sizes. Edit any value to match your product's datasheet.</p>
+<p class="sub">Pick a generic size, or search for a manufacturer panel to load its datasheet figures. Edit any value to match your product.</p>
 </div>
 <div class="row">
-<div class="field" style="flex-basis:300px"><label class="lbl mono" for="preset">Panel type</label><select id="preset"></select></div>
+<div class="field" style="flex-basis:300px"><label class="lbl mono" for="preset">Generic panel type</label><select id="preset"></select></div>
+<div class="field combo" style="flex-basis:300px">
+<label class="lbl mono" for="mfr">Manufacturer panel</label>
+<div class="combo-box">
+<input id="mfr" type="text" role="combobox" autocomplete="off" spellcheck="false" placeholder="Search brand, model or pitch" aria-autocomplete="list" aria-expanded="false" aria-controls="mfrList">
+<button type="button" class="combo-btn" id="mfrBtn" tabindex="-1" aria-label="Show all manufacturer panels"></button>
+<div class="combo-list" id="mfrList" role="listbox" aria-label="Manufacturer panels" hidden></div>
 </div>
+</div>
+</div>
+<p class="src" id="src" aria-live="polite"></p>
 <div class="row">
 <div class="field"><label class="lbl mono" for="pW">Panel width</label><div class="unit"><input id="pW" type="text" inputmode="decimal"><span>mm</span></div></div>
 <div class="field"><label class="lbl mono" for="pH">Panel height</label><div class="unit"><input id="pH" type="text" inputmode="decimal"><span>mm</span></div></div>
@@ -142,11 +168,137 @@ var PANELS=[
  ["960 × 960 mm · 6 mm outdoor (160 × 160)",960,960,160,160,30,800],
  ["Custom",0,0,0,0,0,0]
 ];
+// Manufacturer panels: figures from each maker's published datasheet (linked in SRC).
+// [brand, model, w mm, h mm, px w, px h, kg, max W, avg W, source key, published pitch if it differs from w/px]
+// Absen lists power per m², converted here to per panel (W/m² × panel area).
+var SRC={
+ bp2:"https://www.roevisual.com/uploads/files/Product File/Black Pearl/bp2v2-brochure-en-feb.-3-2024.pdf",
+ bp3:"https://www.roevisual.com/uploads/assets/uploads/bp-brochure-preview-mar-29-2022.pdf",
+ bo:"https://www.roevisual.com/uploads/Images/Products/Black Onyx/bo-specs.pdf",
+ ruby:"https://www.roevisual.com/uploads/files/Product File/ruby-brochure-1.5-2.3-2.6-eu-lr-vjul2022.pdf",
+ ruby19:"https://www.roevisual.com/uploads/assets/uploads/ruby-all-specification-1.pdf",
+ cb:"https://www.roevisual.com/uploads/files/Product File/CB MKⅡ/cb-mkll-specifications-jan-13-2023.pdf",
+ cb5l:"https://www.roevisual.com/uploads/files/Product File/CB MKⅡ/cb5l-mkll-brochure-feb-19-2024.pdf",
+ v8t:"https://www.roevisual.com/uploads/files/Product File/Vanish/vanish-brochure-jan-26-2024.pdf",
+ bm4:"https://www.roevisual.com/uploads/Images/Products/Black Marble/black-marble-4-brochure-8-mar-2021.pdf",
+ absen:"https://fullcompass.com/common/files/86826-PL29V10specsheet.pdf",
+ dbmk2:"https://www.infiled.com/products-infiled/il-rss-irdb2-6-mk2/",
+ dbpro:"https://www.infiled.com/products-infiled/il-rss-irdbmk2-2-6-pro/",
+ dbult:"https://www.infiled.com/products-infiled/il-rss-irdb2-6mk2-ultra-mt2/",
+ x2:"https://www.gseav.com/infiled/",
+ upad4:"https://www.unilumin.com/media/upload/UpadIV.pdf",
+ upad3:"https://trinity-led.squarespace.com/s/UPAD-III-specs.pdf",
+ cli:"https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/Planar_CLI2.6_Data_Sheet.pdf"
+};
+var MFR=[
+ ["ROE Visual","Black Pearl BP2V2",500,500,176,176,9.35,190,95,"bp2"],
+ ["ROE Visual","Black Pearl BP3",500,500,128,128,8.7,170,85,"bp3"],
+ ["ROE Visual","Black Onyx BO2",500,500,176,176,9.35,160,80,"bo"],
+ ["ROE Visual","Black Onyx BO3",500,500,144,144,9.35,170,85,"bo"],
+ ["ROE Visual","Ruby RB1.5",500,500,320,320,8.16,210,105,"ruby"],
+ ["ROE Visual","Ruby RB1.9B",500,500,256,256,8.8,160,80,"ruby19"],
+ ["ROE Visual","Ruby RB2.3",500,500,216,216,8.16,180,90,"ruby"],
+ ["ROE Visual","Ruby RB2.6",500,500,192,192,7.56,180,90,"ruby"],
+ ["ROE Visual","Carbon CB3 MKII",600,1200,160,320,14,600,300,"cb"],
+ ["ROE Visual","Carbon CB5 MKII",600,1200,104,208,12.2,480,240,"cb"],
+ ["ROE Visual","Carbon CB5L MKII",600,1200,104,208,11.55,400,200,"cb5l"],
+ ["ROE Visual","Carbon CB8 MKII",600,1200,72,144,11,530,260,"cb"],
+ ["ROE Visual","Vanish V8T (transparent)",1000,1000,112,112,18,480,240,"v8t"],
+ ["ROE Visual","Black Marble BM4 Matte (floor)",609.6,609.6,128,128,16,280,140,"bm4"],
+ ["Absen","PL1.9 Pro V10",500,500,256,256,9,180,60,"absen"],
+ ["Absen","PL2.5 Pro V10",500,500,200,200,8.8,170,58,"absen"],
+ ["Absen","PL2.9 V10",500,500,168,168,8,135,45,"absen",2.97],
+ ["Absen","PL2.9 XL V10",500,1000,168,336,12.6,270,90,"absen",2.97],
+ ["Absen","PL3.9 V10",500,500,128,128,7.7,135,45,"absen",3.9],
+ ["Absen","PL3.9 XL V10",500,1000,128,256,12.6,270,90,"absen",3.9],
+ ["Absen","PL3.9 Pro V10",500,500,128,128,8.4,170,58,"absen",3.9],
+ ["Absen","PL3.9 Pro XL V10",500,1000,128,256,13.7,340,115,"absen",3.9],
+ ["Absen","PL4.8 Pro V10",500,500,104,104,8.1,180,60,"absen",4.8],
+ ["Absen","PL4.8 Pro XL V10",500,1000,104,208,13.7,360,120,"absen",4.8],
+ ["INFiLED","DBmk2 2.6",500,500,192,192,8.4,180,60,"dbmk2"],
+ ["INFiLED","DBmk2 2.6 Pro",500,500,192,192,8,150,50,"dbpro"],
+ ["INFiLED","DBmk2 2.6 Ultra MT2",500,500,192,192,7.8,140,48,"dbult"],
+ ["INFiLED","XII 2.6",500,500,192,192,7.9,180,60,"x2"],
+ ["Unilumin","Upad IV 1.9",500,500,256,256,6.3,150,50,"upad4"],
+ ["Unilumin","Upad IV 2.6",500,500,192,192,6.3,120,40,"upad4"],
+ ["Unilumin","Upad III 2.6",500,500,192,192,9,120,40,"upad3"],
+ ["Planar / Leyard","CarbonLight CLI2.6 (single PSU)",500,500,192,192,3.8,150,75,"cli"]
+];
+function pitchOf(m){return m[10]||+(m[2]/m[4]).toFixed(2)}
+function mfrLabel(m){return m[0]+" · "+m[1]}
+
 var sel=$("preset");
 PANELS.forEach(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=p[0];sel.appendChild(o)});
 sel.value=1;
-function loadPreset(){var p=PANELS[+sel.value];if(!p[1])return;$("pW").value=p[1];$("pH").value=p[2];$("pX").value=p[3];$("pY").value=p[4];$("pKg").value=p[5];$("pWmax").value=p[6]}
-function matchPreset(){var v=[num("pW"),num("pH"),num("pX"),num("pY"),num("pKg"),num("pWmax")];var hit=PANELS.length-1;PANELS.forEach(function(p,i){if(p[1]===v[0]&&p[2]===v[1]&&p[3]===v[2]&&p[4]===v[3]&&p[5]===v[4]&&p[6]===v[5])hit=i});sel.value=hit}
+var curMfr=-1; // index into MFR of the loaded manufacturer panel, or -1
+function setFields(a){$("pW").value=a[0];$("pH").value=a[1];$("pX").value=a[2];$("pY").value=a[3];$("pKg").value=a[4];$("pWmax").value=a[5]}
+function loadPreset(){var p=PANELS[+sel.value];if(!p[1])return;setFields(p.slice(1));clearMfr()}
+function clearMfr(){curMfr=-1;$("mfr").value="";$("src").textContent=""}
+function loadMfr(i){
+  var m=MFR[i];curMfr=i;
+  setFields(m.slice(2,8));
+  $("pAvg").value=Math.round(m[8]/m[7]*100);
+  $("mfr").value=mfrLabel(m);
+  sel.value=PANELS.length-1;
+  showSrc(false);
+}
+function showSrc(edited){
+  var s=$("src"),m=MFR[curMfr];s.textContent="";
+  if(!m)return;
+  s.appendChild(document.createTextNode((edited?"Edited from ":"Datasheet figures for ")+mfrLabel(m)+" · "+pitchOf(m)+" mm · avg "+m[8]+" W of "+m[7]+" W max"+(m[9]==="absen"?" (converted from W/m²)":"")+". "));
+  var a=document.createElement("a");a.href=SRC[m[9]];a.target="_blank";a.rel="noopener";a.textContent="Source";s.appendChild(a);
+}
+function matchPreset(){
+  var v=[num("pW"),num("pH"),num("pX"),num("pY"),num("pKg"),num("pWmax")];
+  if(curMfr>=0){var m=MFR[curMfr];var same=v.every(function(x,k){return x===m[k+2]});showSrc(!same);sel.value=PANELS.length-1;return}
+  var hit=PANELS.length-1;PANELS.forEach(function(p,i){if(p[1]===v[0]&&p[2]===v[1]&&p[3]===v[2]&&p[4]===v[3]&&p[5]===v[4]&&p[6]===v[5])hit=i});sel.value=hit;
+}
+
+// searchable, brand-grouped combobox
+var inp=$("mfr"),list=$("mfrList"),act=-1,shown=[];
+function norm(s){return s.toLowerCase().replace(/[·()\/]/g," ")}
+function filter(q){
+  var t=norm(q).split(/\s+/).filter(Boolean);
+  return MFR.map(function(m,i){return i}).filter(function(i){
+    var m=MFR[i],hay=norm(m[0]+" "+m[1]+" "+pitchOf(m)+"mm "+pitchOf(m)+" "+m[4]+"x"+m[5]);
+    return t.every(function(w){return hay.indexOf(w)>=0});
+  });
+}
+function render(q){
+  shown=filter(q);list.textContent="";act=-1;
+  if(!shown.length){var n=document.createElement("div");n.className="combo-none";n.textContent="No panels match. Type values into the fields below instead.";list.appendChild(n);return}
+  var brand=null,grp=null;
+  shown.forEach(function(i){
+    var m=MFR[i];
+    if(m[0]!==brand){brand=m[0];grp=document.createElement("div");grp.setAttribute("role","group");var h=document.createElement("div");h.className="combo-grp";h.id="g"+i;h.textContent=brand;grp.setAttribute("aria-labelledby",h.id);grp.appendChild(h);list.appendChild(grp)}
+    var o=document.createElement("div");o.className="combo-opt";o.id="o"+i;o.setAttribute("role","option");o.setAttribute("aria-selected","false");o.dataset.i=i;
+    o.appendChild(document.createTextNode(m[1]));
+    var sm=document.createElement("small");sm.textContent=pitchOf(m)+" mm · "+m[2]+"×"+m[3];o.appendChild(sm);
+    o.addEventListener("mousedown",function(e){e.preventDefault()});
+    o.addEventListener("click",function(){pickMfr(i)});
+    grp.appendChild(o);
+  });
+  if(curMfr>=0&&shown.indexOf(curMfr)>=0)setAct(shown.indexOf(curMfr),true);
+}
+function setAct(k,center){
+  var prev=list.querySelector('[aria-selected="true"]');if(prev)prev.setAttribute("aria-selected","false");
+  act=k;if(k<0){inp.removeAttribute("aria-activedescendant");return}
+  var o=$("o"+shown[k]);o.setAttribute("aria-selected","true");inp.setAttribute("aria-activedescendant",o.id);
+  o.scrollIntoView({block:center?"center":"nearest"});
+}
+function open(all){if(!list.hidden)return;list.hidden=false;inp.setAttribute("aria-expanded","true");render(all||(curMfr>=0&&inp.value===mfrLabel(MFR[curMfr]))?"":inp.value)}
+function close(){list.hidden=true;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant")}
+function pickMfr(i){loadMfr(i);close();compute()}
+inp.addEventListener("input",function(){if(list.hidden){list.hidden=false;inp.setAttribute("aria-expanded","true")}render(inp.value)});
+inp.addEventListener("click",function(){open(false)});
+inp.addEventListener("keydown",function(e){
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(list.hidden){open(false);return}if(!shown.length)return;var d=e.key==="ArrowDown"?1:-1;setAct(act<0?(d>0?0:shown.length-1):(act+d+shown.length)%shown.length)}
+  else if(e.key==="Enter"){if(!list.hidden&&shown.length){e.preventDefault();pickMfr(shown[act<0?0:act])}}
+  else if(e.key==="Escape"){if(!list.hidden){e.preventDefault();close()}}
+});
+inp.addEventListener("blur",function(){close();if(curMfr>=0)inp.value=mfrLabel(MFR[curMfr]);else inp.value=""});
+$("mfrBtn").addEventListener("mousedown",function(e){e.preventDefault()});
+$("mfrBtn").addEventListener("click",function(){if(list.hidden){inp.focus();open(true)}else close()});
 function num(id){var s=$(id).value.replace(/[,\s]/g,"");return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
 function mark(id,on){var e=$(id);e.classList.toggle("bad",!!on);if(on)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid")}
 function f(n,dp){return n.toLocaleString("en-US",{minimumFractionDigits:dp||0,maximumFractionDigits:dp||0})}
