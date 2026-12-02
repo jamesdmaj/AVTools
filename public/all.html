@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All tools and resources | AVTOOLS</title>
+<meta name="description" content="Every free AVTOOLS calculator, generator and reference sheet for live AV and video production, in one list.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+.bar{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.96);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:24px}
+.bar .wrap{padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.bar .search{flex:2 1 300px}
+.bar .field input{font-family:'Inter',system-ui,sans-serif;font-size:16px;background:var(--card)}
+.group{padding-top:32px}
+.group h2{margin:0 0 4px;font-size:clamp(22px,3.4vw,28px);display:flex;align-items:baseline;gap:10px}
+.group h2 small{font:500 14px 'JetBrains Mono',monospace;color:var(--muted)}
+.list{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.item{border-bottom:1px solid var(--line)}
+.item>a,.item>div{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:8px 20px;padding:18px 4px;min-height:72px}
+.item>a:hover{background:var(--bg2)}
+.item>a:hover .go{color:var(--accent)}
+.tag{justify-self:start;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.name{display:flex;flex-direction:column;gap:4px;min-width:0}
+.name b{font:700 19px/1.25 'Space Grotesk',sans-serif;color:var(--text)}
+.name span{font-size:15px;line-height:1.5;color:var(--muted)}
+.go{font-size:15px;font-weight:600;color:var(--accent);white-space:nowrap}
+.soon{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.item.off .name b{color:var(--muted)}
+.count{padding:20px 0 0;margin:0;font-size:14px;color:var(--muted)}
+.empty{padding:48px 0;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.empty p{margin:0;color:var(--muted);font-size:17px}
+mark{background:rgba(255,90,71,.25);color:inherit;border-radius:3px;padding:0 1px}
+@media (max-width:640px){
+  .bar{position:static}
+  .item>a,.item>div{grid-template-columns:minmax(0,1fr) auto;padding:16px 2px}
+  .tag{grid-column:1 / -1}
+  .name{grid-column:1}
+}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>All tools and resources</span></div>
+<section class="hero">
+<div class="eyebrow mono">Directory</div>
+<h1 class="disp">All tools and resources</h1>
+<p class="lead">Everything on the site in one list. Search, or pick tools or references only.</p>
+</section>
+</div>
+
+<div class="bar" role="search">
+<div class="wrap">
+<div class="field search">
+<label for="q" class="lbl mono">Search</label>
+<input id="q" type="search" placeholder="e.g. LED, timecode, cable" autocomplete="off">
+</div>
+<div class="seg" role="group" aria-label="Show">
+<button type="button" data-f="all" aria-pressed="true">Everything</button>
+<button type="button" data-f="tool" aria-pressed="false">Tools</button>
+<button type="button" data-f="res" aria-pressed="false">Resources</button>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<p class="count mono" id="count" role="status" aria-live="polite"></p>
+<section class="group" id="gTools" aria-labelledby="hTools"><h2 class="disp" id="hTools">Tools <small id="nTools"></small></h2><ul class="list" id="lTools"></ul></section>
+<section class="group" id="gRes" aria-labelledby="hRes"><h2 class="disp" id="hRes">Resources <small id="nRes"></small></h2><ul class="list" id="lRes"></ul></section>
+<div class="empty" id="empty" hidden>
+<p>Nothing matches that search.</p>
+<button type="button" class="btn2 primary" id="clear">Show everything</button>
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against manufacturer specs.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+{
+// [name, category, link ("" = coming soon), description]
+const TOOLS=[
+ ["Aspect ratio and scaling","Video","aspect.html","Resize any frame size while keeping the ratio, and see how it sits in a different canvas with letterbox or pillarbox."],
+ ["Timecode and frame rate","Video","timecode.html","Convert between timecode, frames and seconds. Add and subtract durations at common broadcast and cinema frame rates."],
+ ["Storage and bitrate","Video","storage.html","Estimate how much drive space a shoot or recording needs from codec, bitrate, duration and number of cameras."],
+ ["Transcode and convert","Video","transcode.html","Convert to ProRes, DNxHR or web MP4, NotchLC to ProRes, WAV to black video, and resize images. Runs in your browser, nothing is uploaded."],
+ ["LED wall calculator","Display","led.html","Work out panel counts, resolution, pixel pitch and viewing distance for an LED wall from your target size."],
+ ["Projector throw distance","Display","projector.html","Find the right projector position for a screen size and throw ratio, or the image size you get from a fixed distance."],
+ ["Test pattern generator","Display","testpattern.html","Full-screen colour bars, grids, gradients and alignment patterns for checking displays, projectors and LED walls."],
+ ["Cable run planner","Signal","cable.html","Check whether a video or audio signal will reach, by format and cable type, and when you need an extender or fibre."]
+];
+const RES=[
+ ["AV glossary","Reference","glossary.html","Plain-English definitions for the jargon you hear in the control room."],
+ ["Connector and cable guide","Reference","","HDMI, SDI, DisplayPort, XLR and the rest, with what each carries."],
+ ["Resolution and frame rate cheat sheet","Reference","","Standard formats, pixel counts and where each is used."],
+ ["Show-day checklist","Checklist","","A load-in to strike list for video, audio and lighting crews."],
+ ["disguise expressions","Media servers","","Copy-ready expression snippets for disguise layers and timelines, with notes on what each does."]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let filter="all";
+function hl(text,toks){
+  let out=esc(text);
+  toks.forEach(t=>{if(!t)return;const re=new RegExp("("+esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");out=out.replace(re,"<mark>$1</mark>")});
+  return out;
+}
+function row(r,toks){
+  const inner=`<span class="tag">${esc(r[1])}</span><span class="name"><b>${hl(r[0],toks)}</b><span>${hl(r[3],toks)}</span></span>`;
+  return r[2]
+    ? `<li class="item"><a href="${esc(r[2])}">${inner}<span class="go">Open →</span></a></li>`
+    : `<li class="item off"><div>${inner}<span class="soon">Coming soon</span></div></li>`;
+}
+function render(){
+  const toks=$("q").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const match=r=>toks.every(t=>(r[0]+" "+r[1]+" "+r[3]).toLowerCase().includes(t));
+  const t=filter==="res"?[]:TOOLS.filter(match), s=filter==="tool"?[]:RES.filter(match);
+  $("lTools").innerHTML=t.map(r=>row(r,toks)).join("");
+  $("lRes").innerHTML=s.map(r=>row(r,toks)).join("");
+  $("gTools").hidden=!t.length; $("gRes").hidden=!s.length;
+  $("nTools").textContent=t.length; $("nRes").textContent=s.length;
+  $("empty").hidden=!!(t.length+s.length);
+  const total=TOOLS.length+RES.length, shown=t.length+s.length;
+  $("count").textContent=shown===total?`${TOOLS.length} tools and ${RES.length} resources`:`Showing ${shown} of ${total}`;
+}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  render();
+}));
+$("q").addEventListener("input",render);
+$("clear").addEventListener("click",()=>{$("q").value="";filter="all";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="all"?"true":"false"));render();$("q").focus()});
+// Allow links like all.html#tools or all.html#resources
+const h=location.hash.replace("#","");
+if(h==="tools"||h==="resources"){const b=document.querySelector(`.seg button[data-f="${h==="tools"?"tool":"res"}"]`);if(b)b.click()}
+render();
+}
+</script>
+<script src="js/share.js" defer></script>
+</body>
+</html>
