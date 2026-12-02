@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timecode and frame rate converter | AVTOOLS</title>
+<meta name="description" content="Free timecode calculator. Convert between timecode, frames and seconds, add and subtract durations, and convert between frame rates including 29.97 and 59.94 drop-frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0F1115;--bg2:#12151B;--card:#171A21;--line:#2A2F3A;--line2:#3A4150;--text:#ECEEF2;--muted:#A3AAB8;--accent:#FF5A47;--err:#FF8A7A;--ok:#3DDC84}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--text);text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.mono{font-family:'JetBrains Mono',monospace}
+.disp{font-family:'Space Grotesk',sans-serif}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{padding-top:20px;padding-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.02em}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:block}
+nav.main{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+nav.main a{padding:12px 16px;font-size:15px;color:var(--muted)}
+nav.main a:hover{color:var(--accent)}
+nav.main a.current{color:var(--text);border-bottom:2px solid var(--accent)}
+nav.main a.btn{background:var(--accent);color:#0F1115;font-weight:600;border-radius:6px;padding:12px 20px}
+nav.main a.btn:hover{color:#0F1115;opacity:.9}
+.crumbs{padding:20px 0 0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crumbs a{color:var(--muted);padding:8px 0;display:inline-block}
+.crumbs a:hover{color:var(--accent)}
+.hero{padding:32px 0 32px}
+.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h1{margin:12px 0 16px;font-weight:700;font-size:clamp(36px,7vw,56px);line-height:1.04;letter-spacing:-.02em}
+.lead{margin:0;font-size:clamp(17px,2.4vw,19px);line-height:1.55;color:var(--muted);max-width:680px}
+
+/* Frame rate bar */
+.bar{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.96);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .wrap{padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.bar .field{flex:0 1 260px}
+.bar .hint{font-size:13px;color:var(--muted);margin:0;padding-bottom:14px;flex:1 1 280px}
+
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label.lbl,.lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.inp{width:100%;min-width:0;height:48px;background:var(--card);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:0 14px;font-size:17px;font-family:'JetBrains Mono',monospace}
+.field select,select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px;font-family:'Inter',system-ui,sans-serif;font-size:16px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23A3AAB8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+select option{background:var(--card);color:var(--text)}
+.field input:focus,.inp:focus{border-color:var(--accent);outline:none}
+.bad{border-color:var(--accent)!important}
+.err{min-height:20px;margin:0;font-size:14px;color:var(--err)}
+
+/* Panels */
+main{padding-bottom:80px}
+.panels{display:flex;flex-direction:column;gap:24px;padding-top:32px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:20px;min-width:0}
+.panel h2{margin:0;font-size:clamp(22px,3.4vw,28px);font-weight:700;line-height:1.15}
+.panel .sub{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.5}
+.field input.big,.big{height:auto;width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px 16px;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:clamp(28px,9vw,64px);line-height:1.15;letter-spacing:.02em}
+.field input.big:focus,.big:focus{border-color:var(--accent);outline:none}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.row>.field{flex:1 1 200px}
+.readouts{display:flex;flex-wrap:wrap;gap:12px}
+.ro{flex:1 1 180px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ro b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:clamp(16px,4.2vw,20px);overflow-wrap:anywhere}
+.ro.hl{border-color:var(--accent)}
+.ro.hl b{font-size:clamp(22px,6.5vw,32px)}
+
+.btn2{min-height:44px;padding:10px 18px;font-size:15px;font-weight:600;font-family:'Inter',system-ui,sans-serif;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--text)}
+.btn2:hover{border-color:var(--muted)}
+.btn2.primary{background:var(--accent);border-color:var(--accent);color:#0F1115}
+.btn2.primary:hover{opacity:.9}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.copied{font-size:13px;color:var(--ok)}
+
+/* Calculator rows */
+.calc{display:flex;flex-direction:column;gap:10px}
+.crow{display:flex;gap:10px;align-items:center}
+.crow .op{flex:0 0 76px;font-family:'JetBrains Mono',monospace;font-size:20px;text-align:center;padding:0 28px 0 14px}
+.crow .op.first{visibility:hidden}
+.crow .tci{flex:1 1 auto}
+.crow .rm{flex:0 0 44px;height:48px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.crow .rm:hover{color:var(--accent);border-color:var(--accent)}
+.crow .rm[disabled]{visibility:hidden}
+
+.notes{display:flex;flex-wrap:wrap;gap:20px;padding-top:8px}
+.note-card{flex:1 1 300px;min-width:0;border-top:1px solid var(--line);padding-top:16px}
+.note-card h3{margin:0 0 6px;font-size:17px}
+.note-card p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+
+footer.foot{border-top:1px solid var(--line);margin-top:auto;background:var(--bg2)}
+footer.foot .wrap{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+footer.foot .links{display:flex;flex-wrap:wrap;gap:8px}
+footer.foot .links a{padding:12px;font-size:14px;color:var(--muted)}
+footer.foot .links a:hover{color:var(--accent)}
+.note{font-size:14px;color:var(--muted)}
+
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .bar{position:static}
+  .bar .hint{padding-bottom:0}
+  .bar .field{flex:1 1 100%}
+  .crow .op{flex-basis:64px;padding:0 22px 0 10px}
+  nav.main a{padding:10px 12px}
+}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Timecode</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Video</div>
+<h1 class="disp">Timecode and frame rate</h1>
+<p class="lead">Convert between timecode, frames and seconds, add and subtract durations, and move timecode between frame rates. Drop-frame is handled for 29.97 and 59.94.</p>
+</section>
+</div>
+
+<div class="bar">
+<div class="wrap">
+<div class="field">
+<label for="rate" class="lbl mono">Project frame rate</label>
+<select id="rate"></select>
+</div>
+<p class="hint">Applies to every section below. Drop-frame timecode uses a semicolon before the frames, e.g. 00:01:00;02.</p>
+</div>
+</div>
+
+<div class="wrap">
+<div class="panels">
+
+<!-- 1. Converter -->
+<section class="panel" aria-labelledby="h-conv">
+<div>
+<h2 class="disp" id="h-conv">Convert</h2>
+<p class="sub">Type in any box and the others update. On a phone you can type digits only: 1234512 becomes 01:23:45:12.</p>
+</div>
+<div class="field">
+<label for="cTc" class="lbl mono">Timecode</label>
+<input id="cTc" class="big" type="text" inputmode="decimal" value="01:00:00:00" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="cErr">
+</div>
+<div class="row">
+<div class="field"><label for="cFr" class="lbl mono">Frames</label><input id="cFr" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="cErr"></div>
+<div class="field"><label for="cSec" class="lbl mono">Seconds (real time)</label><input id="cSec" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="cErr"></div>
+</div>
+<p class="err" id="cErr" role="status" aria-live="polite"></p>
+<div class="readouts">
+<div class="ro"><span class="lbl mono">Real clock time</span><b id="cClock">00:00:00.000</b></div>
+<div class="ro"><span class="lbl mono">Hours</span><b id="cHrs">0</b></div>
+<div class="ro"><span class="lbl mono">Minutes</span><b id="cMins">0</b></div>
+</div>
+<div class="actions">
+<button type="button" class="btn2" id="cCopy">Copy timecode</button>
+<button type="button" class="btn2" id="cReset">Reset</button>
+<span class="copied" id="cCopied" role="status" aria-live="polite"></span>
+</div>
+</section>
+
+<!-- 2. Add / subtract -->
+<section class="panel" aria-labelledby="h-calc">
+<div>
+<h2 class="disp" id="h-calc">Add and subtract</h2>
+<p class="sub">Stack up durations or find the length between an in and out point. Use minus with the out point first to get a duration.</p>
+</div>
+<div class="calc" id="calc"></div>
+<div class="actions">
+<button type="button" class="btn2" id="addRow">+ Add a line</button>
+<button type="button" class="btn2" id="clearCalc">Clear</button>
+</div>
+<p class="err" id="kErr" role="status" aria-live="polite"></p>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Result</span><b id="kTc">00:00:00:00</b></div>
+<div class="ro"><span class="lbl mono">Frames</span><b id="kFr">0</b></div>
+<div class="ro"><span class="lbl mono">Seconds</span><b id="kSec">0.000</b></div>
+</div>
+<div class="actions">
+<button type="button" class="btn2" id="kUse">Send result to Convert</button>
+</div>
+</section>
+
+<!-- 3. Frame rate conversion -->
+<section class="panel" aria-labelledby="h-fr">
+<div>
+<h2 class="disp" id="h-fr">Change frame rate</h2>
+<p class="sub">See what a timecode becomes at another rate. Same real time keeps the moment on the clock; same frame count is what you get when footage is conformed or played back at the new rate.</p>
+</div>
+<div class="row">
+<div class="field"><label for="rTc" class="lbl mono">Timecode at project rate</label><input id="rTc" type="text" inputmode="decimal" value="01:00:00:00" autocomplete="off" spellcheck="false" aria-describedby="rErr"></div>
+<div class="field"><label for="rTo" class="lbl mono">Convert to</label><select id="rTo"></select></div>
+</div>
+<p class="err" id="rErr" role="status" aria-live="polite"></p>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Same real time</span><b id="rTime">-</b></div>
+<div class="ro"><span class="lbl mono">Same frame count</span><b id="rFrames">-</b></div>
+<div class="ro"><span class="lbl mono">Running time change</span><b id="rDrift">-</b></div>
+</div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">What drop-frame does</h3><p>At 29.97 and 59.94 the count would drift behind the clock. Drop-frame skips frame numbers (2 or 4) at the start of every minute except each tenth minute, so timecode stays in step with real time. No actual frames are lost.</p></div>
+<div class="note-card"><h3 class="disp">23.976 vs 24</h3><p>23.976 counts like 24 but runs 0.1% slower, so an hour of 23.976 timecode lasts 1 hour 3.6 seconds of real time. There is no drop-frame version.</p></div>
+<div class="note-card"><h3 class="disp">Check on site</h3><p>Always confirm the rate your source, recorder and media server are actually set to. A mismatch is the most common cause of timecode that drifts during a show.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check critical numbers against your equipment settings.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top" id="toTop">Back to top</a></span>
+</div>
+</footer>
+
+<script src="js/timecode.js"></script>
+<script>
+(function(){
+"use strict";
+var TC=window.AVTimecode;
+function $(id){return document.getElementById(id)}
+
+/* ---------- Shared frame rate (URL ?rate=..&tc=.. from the home page) ---------- */
+var params=new URLSearchParams(location.search);
+var startRate=TC.getRate(params.get("rate")||"25").id;
+var rateSel=$("rate");
+TC.fillRateSelect(rateSel,startRate);
+var rate=TC.getRate(startRate);
+
+function rangeMsg(f,allowNeg){
+  if(!allowNeg&&f<0)return "Use a positive value";
+  if(Math.abs(f)>TC.maxFrames(rate))return "Maximum is "+TC.MAX_HOURS+" hours";
+  return "";
+}
+function mark(el,on){var t=el;t.classList.toggle("bad",!!on);if(on)t.setAttribute("aria-invalid","true");else t.removeAttribute("aria-invalid")}
+
+/* ---------- 1. Converter ---------- */
+var cTc=$("cTc"),cFr=$("cFr"),cSec=$("cSec"),cErr=$("cErr");
+var cFrames=0;
+(function(){var p=params.get("tc");var r=TC.parseTC(p||cTc.value,rate);cFrames=r.ok&&!rangeMsg(r.frames)?r.frames:TC.parseTC("01:00:00:00",rate).frames})();
+
+function cRender(skip){
+  var secs=TC.framesToSeconds(cFrames,rate);
+  if(skip!==cTc)cTc.value=TC.framesToTC(cFrames,rate);
+  if(skip!==cFr)cFr.value=TC.fmtInt(cFrames);
+  if(skip!==cSec)cSec.value=TC.fmtSec(secs,3);
+  $("cClock").textContent=TC.fmtClock(secs);
+  $("cHrs").textContent=TC.fmtSec(secs/3600,4);
+  $("cMins").textContent=TC.fmtSec(secs/60,3);
+}
+function cFail(el,msg){[cTc,cFr,cSec].forEach(function(x){mark(x,x===el)});cErr.textContent=msg}
+function cOk(el){[cTc,cFr,cSec].forEach(function(x){mark(x,false)});cErr.textContent="";cRender(el)}
+cTc.addEventListener("input",function(){var r=TC.parseTC(cTc.value,rate);var m=r.ok?rangeMsg(r.frames):r.error;if(m)return cFail(cTc,m);cFrames=r.frames;cOk(cTc)});
+cFr.addEventListener("input",function(){var r=TC.parseFrames(cFr.value);var m=r.ok?rangeMsg(r.frames):r.error;if(m)return cFail(cFr,m);cFrames=r.frames;cOk(cFr)});
+cSec.addEventListener("input",function(){var r=TC.parseSeconds(cSec.value);if(!r.ok)return cFail(cSec,r.error);var f=TC.secondsToFrames(r.seconds,rate);var m=rangeMsg(f);if(m)return cFail(cSec,m);cFrames=f;cOk(cSec)});
+$("cReset").addEventListener("click",function(){cFrames=0;cOk();cTc.focus()});
+$("cCopy").addEventListener("click",function(){
+  var v=cTc.value,msg=$("cCopied");
+  function done(){msg.textContent="Copied "+v;setTimeout(function(){msg.textContent=""},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){cTc.select();msg.textContent="Press Ctrl+C or Cmd+C to copy"})}
+  else{cTc.select();msg.textContent="Press Ctrl+C or Cmd+C to copy"}
+});
+
+/* ---------- 2. Add / subtract ---------- */
+var calc=$("calc"),kErr=$("kErr"),kFrames=0;
+function addRow(op,val){
+  var row=document.createElement("div");row.className="crow";
+  var sel=document.createElement("select");sel.className="inp op";sel.setAttribute("aria-label","Add or subtract");
+  [["+","+"],["-","−"]].forEach(function(o){var e=document.createElement("option");e.value=o[0];e.textContent=o[1];sel.appendChild(e)});
+  sel.value=op||"+";
+  var inp=document.createElement("input");inp.className="inp tci";inp.type="text";inp.inputMode="decimal";inp.autocomplete="off";inp.spellcheck=false;
+  inp.value=val||"00:00:00:00";inp.setAttribute("aria-label","Timecode");
+  var rm=document.createElement("button");rm.type="button";rm.className="rm";rm.textContent="×";rm.setAttribute("aria-label","Remove line");
+  rm.addEventListener("click",function(){row.remove();refreshRows();kCompute()});
+  sel.addEventListener("change",kCompute);inp.addEventListener("input",kCompute);
+  inp.addEventListener("blur",function(){var r=TC.parseTC(inp.value,rate);if(r.ok)inp.value=TC.framesToTC(r.frames,rate)});
+  row.appendChild(sel);row.appendChild(inp);row.appendChild(rm);calc.appendChild(row);
+  refreshRows();return inp;
+}
+function refreshRows(){
+  var rows=calc.querySelectorAll(".crow");
+  [].forEach.call(rows,function(r,i){
+    r.querySelector(".op").classList.toggle("first",i===0);
+    r.querySelector(".op").tabIndex=i===0?-1:0;
+    r.querySelector(".rm").disabled=rows.length<=2;
+  });
+}
+function kCompute(){
+  var total=0,bad=null;
+  [].forEach.call(calc.querySelectorAll(".crow"),function(r,i){
+    var inp=r.querySelector(".tci"),op=r.querySelector(".op").value;
+    var p=TC.parseTC(inp.value,rate);
+    mark(inp,!p.ok);
+    if(!p.ok){if(!bad)bad="Line "+(i+1)+": "+p.error;return}
+    total+=(i===0||op==="+")?p.frames:-p.frames;
+  });
+  if(!bad&&rangeMsg(total,true))bad=rangeMsg(total,true);
+  kErr.textContent=bad||"";
+  if(bad)return;
+  kFrames=total;
+  $("kTc").textContent=TC.framesToTC(total,rate);
+  $("kFr").textContent=TC.fmtInt(total);
+  $("kSec").textContent=TC.fmtSec(TC.framesToSeconds(total,rate),3);
+}
+function resetCalc(){calc.textContent="";addRow("+","01:00:00:00");addRow("+","00:00:30:00");kCompute()}
+$("addRow").addEventListener("click",function(){var i=addRow("+","00:00:00:00");kCompute();i.focus();i.select()});
+$("clearCalc").addEventListener("click",resetCalc);
+$("kUse").addEventListener("click",function(){
+  if(kErr.textContent)return;
+  if(kFrames<0){cFail(cTc,"The result is negative, so it can't be shown as a timecode position");}
+  else{cFrames=kFrames;cOk()}
+  cTc.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+/* ---------- 3. Frame rate conversion ---------- */
+var rTc=$("rTc"),rTo=$("rTo"),rErr=$("rErr");
+TC.fillRateSelect(rTo,startRate==="23.976"?"24":"23.976");
+function rCompute(){
+  var p=TC.parseTC(rTc.value,rate);var m=p.ok?rangeMsg(p.frames):p.error;
+  mark(rTc,!!m);rErr.textContent=m||"";
+  if(m){$("rTime").textContent=$("rFrames").textContent=$("rDrift").textContent="-";return}
+  var to=TC.getRate(rTo.value);
+  var secs=TC.framesToSeconds(p.frames,rate);
+  var sameTime=TC.secondsToFrames(secs,to);
+  $("rTime").textContent=TC.framesToTC(sameTime,to);
+  $("rFrames").textContent=TC.framesToTC(p.frames,to);
+  var newSecs=TC.framesToSeconds(p.frames,to);
+  var diff=newSecs-secs;
+  $("rDrift").textContent=(Math.abs(diff)<0.0005?"None":(diff>0?"+":"−")+TC.fmtSec(Math.abs(diff),3)+" s");
+}
+rTc.addEventListener("input",rCompute);rTo.addEventListener("change",rCompute);
+rTc.addEventListener("blur",function(){var r=TC.parseTC(rTc.value,rate);if(r.ok)rTc.value=TC.framesToTC(r.frames,rate)});
+
+/* ---------- Tidy-up behaviour shared by inputs ---------- */
+[cTc,cFr,cSec].forEach(function(el){
+  el.addEventListener("blur",function(){if(!cErr.textContent)cRender()});
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT")e.target.blur()});
+document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"){try{e.target.select()}catch(_){}}});
+
+/* ---------- Changing the project rate ---------- */
+rateSel.addEventListener("change",function(){
+  var old=rate,label=cTc.value,secs=TC.framesToSeconds(cFrames,old);
+  rate=TC.getRate(rateSel.value);
+  var r=TC.parseTC(label,rate);
+  cFrames=(r.ok&&!rangeMsg(r.frames))?r.frames:Math.min(TC.secondsToFrames(secs,rate),TC.maxFrames(rate));
+  cOk();
+  // Re-express calculator lines and the rate-change source at the new rate where they still parse; keep text otherwise
+  [].forEach.call(calc.querySelectorAll(".tci"),function(inp){
+    var a=TC.parseTC(inp.value,rate);
+    if(!a.ok){var b=TC.parseTC(inp.value,old);if(b.ok)inp.value=TC.framesToTC(Math.min(TC.secondsToFrames(TC.framesToSeconds(b.frames,old),rate),TC.maxFrames(rate)),rate)}
+  });
+  var s=TC.parseTC(rTc.value,rate);
+  if(!s.ok){var o=TC.parseTC(rTc.value,old);if(o.ok)rTc.value=TC.framesToTC(TC.secondsToFrames(TC.framesToSeconds(o.frames,old),rate),rate)}
+  kCompute();rCompute();
+  try{var u=new URL(location.href);u.searchParams.set("rate",rate.id);history.replaceState(null,"",u)}catch(_){}
+});
+
+$("toTop").addEventListener("click",function(e){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"})});
+
+cOk();resetCalc();rCompute();
+})();
+</script>
+</body>
+</html>

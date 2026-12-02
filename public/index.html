@@ -11,6 +11,45 @@
 body{margin:0;background:#0F1115;font-family:'Inter',system-ui,sans-serif;color:#ECEEF2}
 a{color:#ECEEF2;text-decoration:none}
 a:hover{color:#FF5A47}
+*{box-sizing:border-box}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #FF5A47;outline-offset:2px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Tool filter chips */
+.chip{min-height:44px;padding:10px 16px;font-size:14px;font-family:'Inter',system-ui,sans-serif;background:transparent;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px;cursor:pointer}
+.chip:hover{color:#ECEEF2;border-color:#A3AAB8}
+.chip[aria-pressed="true"]{background:#ECEEF2;border-color:#ECEEF2;color:#0F1115;font-weight:600}
+.tool[hidden]{display:none!important}
+.tool-count{margin:0;font-size:13px;letter-spacing:.06em;color:#A3AAB8}
+
+/* Home page timecode converter */
+.tc-card{flex:1 1 380px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(18px,5vw,28px);display:flex;flex-direction:column;gap:20px}
+.tc-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tc-cap{font-size:12px;letter-spacing:.12em;color:#A3AAB8;text-transform:uppercase}
+.tc-live{display:flex;align-items:center;gap:8px;font-size:12px;color:#A3AAB8}
+.tc-live i{width:8px;height:8px;border-radius:50%;background:#3DDC84;display:block}
+.tc-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tc-lbl{font-size:11px;letter-spacing:.1em;color:#A3AAB8;text-transform:uppercase}
+.tc-big{width:100%;min-width:0;background:transparent;color:#ECEEF2;border:1px solid #2A2F3A;border-radius:8px;padding:6px 12px;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:clamp(28px,9.5vw,52px);line-height:1.15;letter-spacing:.02em}
+.tc-big:hover{border-color:#3A4150}
+.tc-big:focus{border-color:#FF5A47;outline:none}
+.tc-stats{display:flex;flex-wrap:wrap;gap:12px}
+.tc-box{flex:1 1 120px;min-width:0;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.tc-box:focus-within{border-color:#FF5A47}
+.tc-box input,.tc-box select{width:100%;min-width:0;background:transparent;border:0;color:#ECEEF2;font-family:'JetBrains Mono',monospace;font-size:18px;padding:2px 0;outline:none}
+.tc-box select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:18px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23A3AAB8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right center}
+.tc-box select option{background:#171A21;color:#ECEEF2}
+.tc-bad{border-color:#FF5A47!important}
+.tc-err{min-height:18px;margin:0;font-size:13px;color:#FF8A7A}
+.tc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#A3AAB8}
+.tc-open{font-size:15px;font-weight:600;color:#FF5A47;padding:8px 0}
+
+@media (max-width:480px){
+  .tc-box{flex:1 1 calc(50% - 6px);padding:10px 12px}
+  .tc-box.rate{flex-basis:100%}
+  .tc-box input,.tc-box select{font-size:16px}
+  .hero-actions a{flex:1 1 100%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -33,63 +72,64 @@ a:hover{color:#FF5A47}
 </header>
 
 <!-- HERO -->
-<section id="top" style="padding:96px 0 88px">
+<section id="top" style="padding:clamp(48px,10vw,96px) 0 clamp(48px,9vw,88px)">
 <div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;gap:56px">
 <div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:28px">
 <div style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.12em;color:#FF5A47;text-transform:uppercase">Free · No sign-up · Runs in your browser</div>
-<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1.02;letter-spacing:-0.02em">The quick tools and references for live AV and video production.</h1>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(38px,8.5vw,64px);line-height:1.04;letter-spacing:-0.02em">The quick tools and references for live AV and video production.</h1>
 <p style="margin:0;font-size:19px;line-height:1.55;color:#A3AAB8;max-width:560px">Stop digging through spreadsheets at load-in. Pick a tool, plug in your numbers, get an answer you can trust on site.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div class="hero-actions" style="display:flex;flex-wrap:wrap;gap:12px">
 <a href="#tools" style="padding:16px 28px;font-size:16px;font-weight:600;background:#FF5A47;color:#0F1115;border-radius:6px">Browse the tools</a>
 <a href="#resources" style="padding:16px 28px;font-size:16px;font-weight:600;border:1px solid #3A4150;border-radius:6px">Read the references</a>
 </div>
 </div>
 
-<!-- decorative readout -->
-<div style="flex:1 1 380px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:24px">
-<div style="display:flex;align-items:center;justify-content:space-between">
-<span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#A3AAB8;text-transform:uppercase">Timecode converter</span>
-<span style="display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#A3AAB8"><span style="width:8px;height:8px;border-radius:50%;background:#FF5A47;display:block" aria-hidden="true"></span>Preview</span>
+<!-- live timecode converter (shares js/timecode.js with timecode.html) -->
+<div class="tc-card" id="tcMini" role="group" aria-labelledby="tcMiniCap">
+<div class="tc-head">
+<span class="tc-cap mono" id="tcMiniCap">Timecode converter</span>
+<span class="tc-live mono"><i aria-hidden="true"></i>Live</span>
 </div>
-<div style="font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:500;letter-spacing:0.02em;color:#ECEEF2">01:23:45:12</div>
-<div style="display:flex;flex-wrap:wrap;gap:12px">
-<div style="flex:1 1 120px;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
-<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Frame rate</span>
-<span style="font-family:'JetBrains Mono',monospace;font-size:18px">25 fps</span>
+<div class="tc-field">
+<label class="tc-lbl mono" for="miniTc">Timecode</label>
+<input id="miniTc" class="tc-big" type="text" inputmode="decimal" value="01:23:45:12" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="miniErr">
 </div>
-<div style="flex:1 1 120px;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
-<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Frames</span>
-<span style="font-family:'JetBrains Mono',monospace;font-size:18px">124,137</span>
+<div class="tc-stats">
+<label class="tc-box rate"><span class="tc-lbl mono">Frame rate</span><select id="miniRate"></select></label>
+<label class="tc-box"><span class="tc-lbl mono">Frames</span><input id="miniFrames" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="miniErr"></label>
+<label class="tc-box"><span class="tc-lbl mono">Seconds</span><input id="miniSecs" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="miniErr"></label>
 </div>
-<div style="flex:1 1 120px;background:#0F1115;border:1px solid #2A2F3A;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
-<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Seconds</span>
-<span style="font-family:'JetBrains Mono',monospace;font-size:18px">4,965.48</span>
-</div>
+<p class="tc-err" id="miniErr" role="status" aria-live="polite"></p>
+<div class="tc-foot">
+<span>Type in any box. The others update.</span>
+<a href="timecode.html" class="tc-open">Open the full tool →</a>
 </div>
 </div>
 </div>
 </section>
 
 <!-- TOOLS -->
-<section id="tools" style="padding:88px 0;border-top:1px solid #2A2F3A;background:#12151B">
+<section id="tools" style="padding:clamp(56px,9vw,88px) 0;border-top:1px solid #2A2F3A;background:#12151B">
 <div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column;gap:48px">
 <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px">
 <div style="display:flex;flex-direction:column;gap:12px;max-width:620px">
 <div style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.12em;color:#FF5A47;text-transform:uppercase">Tools</div>
 <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1.1;letter-spacing:-0.01em">Built for the questions you ask on site.</h2>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:8px">
-<span style="padding:10px 16px;font-size:14px;font-weight:600;background:#ECEEF2;color:#0F1115;border-radius:999px">All</span>
-<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Video</span>
-<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Display</span>
-<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Audio</span>
-<span style="padding:10px 16px;font-size:14px;border:1px solid #3A4150;color:#A3AAB8;border-radius:999px">Signal</span>
+<div class="chips" role="group" aria-label="Filter tools by category" style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+<button type="button" class="chip" data-filter="video" aria-pressed="false">Video</button>
+<button type="button" class="chip" data-filter="display" aria-pressed="false">Display</button>
+<button type="button" class="chip" data-filter="audio" aria-pressed="false">Audio</button>
+<button type="button" class="chip" data-filter="signal" aria-pressed="false">Signal</button>
 </div>
 </div>
 
-<div style="display:flex;flex-wrap:wrap;gap:20px">
+<p class="tool-count mono" id="toolCount" role="status" aria-live="polite" style="margin-top:-24px"></p>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<div id="toolGrid" style="display:flex;flex-wrap:wrap;gap:20px">
+
+<a class="tool" data-cat="video" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="2"></rect><path d="M11 7v18M21 7v18"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
@@ -99,7 +139,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="video" href="timecode.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"></circle><path d="M16 9v7l5 3"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
@@ -109,7 +149,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="video" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="16" cy="8" rx="11" ry="4"></ellipse><path d="M5 8v8c0 2.2 4.9 4 11 4s11-1.8 11-4V8M5 16v8c0 2.2 4.9 4 11 4s11-1.8 11-4v-8"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Video</span>
@@ -119,7 +159,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="display" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="2"></rect><path d="M3 11h26M11 5v18M20 5v18M12 28h8"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
@@ -129,7 +169,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="display" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l12-6 12 6v10l-12 4-12-4z"></path><path d="M4 12l12 6 12-6M16 18v8"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
@@ -139,7 +179,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="signal" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h4l3-8 5 16 4-12 3 4h7"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Signal</span>
@@ -149,7 +189,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="display" href="#" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="2"></rect><path d="M3 16h26M16 5v22"></path><circle cx="16" cy="16" r="7"></circle></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Display</span>
@@ -159,7 +199,7 @@ a:hover{color:#FF5A47}
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
-<a href="#" style="flex:1 1 340px;min-width:0;border:1px dashed #3A4150;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px">
+<a class="tool" data-cat="always" href="#" style="flex:1 1 340px;min-width:0;border:1px dashed #3A4150;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;align-items:center;justify-content:space-between">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#A3AAB8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6v20M6 16h20"></path></svg>
 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Next up</span>
@@ -230,5 +270,83 @@ a:hover{color:#FF5A47}
 </footer>
 
 </div>
+
+<script src="js/timecode.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------- Tool filter tabs ---------- */
+var chips=[].slice.call(document.querySelectorAll(".chip"));
+var tools=[].slice.call(document.querySelectorAll("#toolGrid .tool"));
+var countEl=document.getElementById("toolCount");
+var names={video:"video",display:"display",audio:"audio",signal:"signal"};
+function applyFilter(f){
+  var shown=0;
+  tools.forEach(function(t){
+    var c=t.getAttribute("data-cat");
+    var on=c==="always"||f==="all"||c===f;
+    t.hidden=!on;
+    if(on&&c!=="always")shown++;
+  });
+  chips.forEach(function(ch){ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")===f?"true":"false")});
+  if(f==="all")countEl.textContent="Showing all "+shown+" tools";
+  else if(shown)countEl.textContent="Showing "+shown+" "+names[f]+" tool"+(shown===1?"":"s");
+  else countEl.textContent="No "+names[f]+" tools yet. They are on the way, or suggest one below.";
+}
+chips.forEach(function(ch){ch.addEventListener("click",function(){applyFilter(ch.getAttribute("data-filter"))})});
+applyFilter("all");
+
+/* ---------- Home page timecode converter ---------- */
+var TC=window.AVTimecode; if(!TC)return;
+var tcIn=document.getElementById("miniTc"),frIn=document.getElementById("miniFrames"),
+    secIn=document.getElementById("miniSecs"),rateSel=document.getElementById("miniRate"),
+    err=document.getElementById("miniErr");
+TC.fillRateSelect(rateSel,"25");
+var rate=TC.getRate("25");
+var frames=TC.parseTC(tcIn.value,rate).frames;
+
+function render(skip){
+  if(skip!==tcIn)tcIn.value=TC.framesToTC(frames,rate);
+  if(skip!==frIn)frIn.value=TC.fmtInt(frames);
+  if(skip!==secIn)secIn.value=TC.fmtSec(TC.framesToSeconds(frames,rate),3);
+  // Carry the current values over when opening the full tool
+  openLink.href="timecode.html?rate="+encodeURIComponent(rate.id)+"&tc="+encodeURIComponent(TC.framesToTC(frames,rate));
+}
+var openLink=document.querySelector("#tcMini .tc-open");
+function setErr(el,msg){
+  [tcIn,frIn,secIn].forEach(function(x){x.classList.remove("tc-bad");if(x.parentNode.classList.contains("tc-box"))x.parentNode.classList.remove("tc-bad")});
+  if(el&&msg){(el===tcIn?el:el.parentNode).classList.add("tc-bad");el.setAttribute("aria-invalid","true")}
+  [tcIn,frIn,secIn].forEach(function(x){if(x!==el)x.removeAttribute("aria-invalid")});
+  err.textContent=msg||"";
+}
+function inRange(f){
+  var max=TC.maxFrames(rate);
+  if(f<0)return "Use a positive value";
+  if(f>max)return "Maximum is "+TC.MAX_HOURS+" hours";
+  return "";
+}
+function onTc(){var r=TC.parseTC(tcIn.value,rate);var m=r.ok?inRange(r.frames):r.error;if(m){setErr(tcIn,m);return}frames=r.frames;setErr();render(tcIn)}
+function onFr(){var r=TC.parseFrames(frIn.value);var m=r.ok?inRange(r.frames):r.error;if(m){setErr(frIn,m);return}frames=r.frames;setErr();render(frIn)}
+function onSec(){var r=TC.parseSeconds(secIn.value);if(!r.ok){setErr(secIn,r.error);return}var f=TC.secondsToFrames(r.seconds,rate);var m=inRange(f);if(m){setErr(secIn,m);return}frames=f;setErr();render(secIn)}
+tcIn.addEventListener("input",onTc);frIn.addEventListener("input",onFr);secIn.addEventListener("input",onSec);
+// Tidy the box you were typing in once you leave it (only if what you typed was valid)
+[tcIn,frIn,secIn].forEach(function(el){
+  el.addEventListener("blur",function(){if(!err.textContent)render()});
+  el.addEventListener("keydown",function(e){if(e.key==="Enter"){el.blur()}});
+  el.addEventListener("focus",function(){try{el.select()}catch(_){}});
+});
+rateSel.addEventListener("change",function(){
+  var secs=TC.framesToSeconds(frames,rate);
+  var label=tcIn.value;
+  rate=TC.getRate(rateSel.value);
+  // Keep the same timecode if it exists at the new rate, otherwise keep the same real time
+  var r=TC.parseTC(label,rate);
+  frames=(r.ok&&!inRange(r.frames))?r.frames:Math.min(TC.secondsToFrames(secs,rate),TC.maxFrames(rate));
+  setErr();render();
+});
+render();
+})();
+</script>
 </body>
 </html>
