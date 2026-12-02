@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show-day checklist | AVTOOLS</title>
+<meta name="description" content="A tickable load-in to strike checklist for video, audio, lighting and media server crews. Progress saves on your device and prints cleanly.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="stylesheet" href="css/resource.css">
+<style>
+.prog{display:flex;flex-direction:column;gap:8px;padding:20px 0 0}
+.prog .track{height:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.prog .fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:16px;overflow:hidden}
+.phase>summary{list-style:none;cursor:pointer;padding:18px clamp(16px,3.6vw,24px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.phase>summary::-webkit-details-marker{display:none}
+.phase>summary h2{flex:1;margin:0;font-size:clamp(20px,3vw,24px);line-height:1.2}
+.phase>summary .pc{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+.phase>summary .pc.done{color:var(--ok)}
+.phase>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-left:4px;flex:none}
+.phase[open]>summary::after{transform:rotate(225deg)}
+.items{list-style:none;margin:0;padding:0 clamp(8px,2vw,12px) 12px;display:flex;flex-direction:column}
+.items li label{display:flex;gap:14px;align-items:flex-start;padding:12px;border-radius:8px;cursor:pointer;line-height:1.45;font-size:16px}
+.items li label:hover{background:rgba(255,255,255,.03)}
+.items input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--line2);border-radius:5px;background:var(--bg);cursor:pointer;display:grid;place-content:center}
+.items input:checked{background:var(--ok);border-color:var(--ok)}
+.items input:checked::after{content:"";width:6px;height:11px;border-right:2.5px solid #0F1115;border-bottom:2.5px solid #0F1115;transform:rotate(45deg) translate(-1px,-1px)}
+.items input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(163,170,184,.5)}
+.items .dept{display:inline-block;margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:2px 7px;vertical-align:2px;text-decoration:none}
+@media print{.phase{border:0}.phase>summary::after{display:none}.items li label{padding:4px 0}.items input{border-color:#000}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#resources">Resources</a><span aria-hidden="true">/</span><span>Show-day checklist</span></div>
+<section class="hero">
+<div class="eyebrow mono">Resources · Checklist</div>
+<h1 class="disp">Show-day checklist</h1>
+<p class="lead">Load-in to strike for video, audio, lighting and playback crews. Tick as you go: progress saves on this device, so you can close the page and come back. Filter to your department, or print it for the clipboard.</p>
+</section>
+</div>
+
+<div class="bar">
+<div class="wrap">
+<div class="field sel">
+<label for="dept" class="lbl mono">Department</label>
+<select id="dept"></select>
+</div>
+<div class="actions no-print" style="padding-bottom:2px">
+<button type="button" class="btn2" id="openAll">Expand all</button>
+<button type="button" class="btn2" onclick="window.print()">Print</button>
+<button type="button" class="btn2" id="reset">Reset ticks</button>
+</div>
+</div>
+</div>
+
+<div class="wrap" style="padding-bottom:80px">
+<div class="prog" aria-live="polite"><div class="track"><div class="fill" id="fill"></div></div><span class="note mono" id="ptext"></span></div>
+<div id="list"></div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">A starting point. Add your venue's and client's own requirements, and follow local safety rules.</span>
+<span class="links"><a href="index.html">Home</a><a href="testpattern.html">Test patterns</a><a href="all.html">All tools and resources</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var D=["All","Video","Audio","Lighting","Playback","Comms","Power"];
+/* phase: [title, [[text, dept index], ...]]  dept 0 = everyone */
+var P=[
+["Before the day",[
+ ["Latest drawings, running order, cue sheet and patch sheets printed and on a device",0],
+ ["Contact list: producer, stage manager, venue tech, power, client lead",0],
+ ["Load-in time, dock access, parking and lift sizes confirmed",0],
+ ["Show content received, checked and transcoded to the server codec",4],
+ ["Content backed up to a second drive and to the backup server",4],
+ ["Frame rate, resolution and colour space agreed with every department",1],
+ ["Network plan with IP ranges, VLANs and Art-Net or sACN universes written down",0],
+ ["Power requirements and distro plan sent to the venue",6],
+ ["Radio frequencies coordinated and licensed where required",2],
+ ["Spares kit packed: cables, adaptors, fuses, lamps, tools, gaffer and labels",0]
+]],
+["Load-in and rig",[
+ ["Safety briefing done and PPE on",0],
+ ["Rigging points checked and signed off; safety bonds on every hung item",3],
+ ["Trusses, LED and projection hung to the drawings and levelled",1],
+ ["Cable paths agreed, ramped and taped; fire exits and walkways clear",0],
+ ["Control positions built: FOH, video world, lighting, playback",0],
+ ["Everything labelled at both ends",0]
+]],
+["Power",[
+ ["Distro tested by a qualified electrician before anything is connected",6],
+ ["Phases balanced and loads checked against the supply",6],
+ ["Audio on a clean supply, separate from lighting dimmers",6],
+ ["Servers, processors and network switches on UPS",6],
+ ["Earth and RCD tests recorded where required",6]
+]],
+["Video",[
+ ["Genlock or reference distributed and everything locked",1],
+ ["LED processors mapped; panel map checked against a test pattern",1],
+ ["Projectors focused, aligned, blended and colour matched",1],
+ ["Every input and output checked through the switcher with test patterns",1],
+ ["Confidence monitors and multiview labelled for the operators",1],
+ ["Cameras white balanced and matched; shading set for the stage lighting",1],
+ ["LED and camera scan checked for flicker or banding at the show rate",1],
+ ["Recording and streaming tested end to end, with space on the media",1]
+]],
+["Audio",[
+ ["Line check: every input from source to desk and back to the speakers",2],
+ ["PA tuned and time aligned; coverage walked",2],
+ ["Radio mics tested with fresh batteries; spares charged",2],
+ ["Playback audio routed and levels set with the video operator",2],
+ ["Recording and broadcast feeds sent and confirmed received",2]
+]],
+["Lighting",[
+ ["Fixtures addressed and patched; DMX terminated",3],
+ ["Focus done and recorded",3],
+ ["Looks checked on camera and on the LED wall",3],
+ ["Haze level agreed with the venue and fire detection isolated if permitted",3]
+]],
+["Playback and media servers",[
+ ["Main and backup servers running the same project and content version",4],
+ ["Backup failover tested",4],
+ ["Timecode or show control received, and every cue fires",4],
+ ["Licence dongles secured and taped",4],
+ ["Auto-updates, screen savers and notifications switched off on every machine",4],
+ ["Expressions and countdowns checked against real clip lengths",4]
+]],
+["Comms",[
+ ["Intercom on every position, including the stage manager and camera ops",5],
+ ["Channels and call signs agreed and labelled",5],
+ ["Backup radio channel and handsets charged",5],
+ ["Program audio fed to the comms system",5]
+]],
+["Rehearsal and show",[
+ ["Tech run through every cue in order",0],
+ ["Notes taken and fixed",0],
+ ["Show file saved and backed up on every desk and server",0],
+ ["Half-hour call: everyone on comms and at position",0],
+ ["Confidence check of every source before doors",0],
+ ["Show call: standby and go from the stage manager only",0]
+]],
+["Strike and load-out",[
+ ["Show files, recordings and logs saved off-site",0],
+ ["Power isolated before anything is unplugged",6],
+ ["De-rig in safe order with the rigging team",3],
+ ["Cables coiled, counted and packed; damage tagged",0],
+ ["Venue walked for left equipment and damage",0],
+ ["Notes and lessons sent to the production manager",0]
+]]
+];
+var KEY="av-checklist-v1";
+var st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var dept=$("dept"),list=$("list");
+dept.innerHTML=D.map(function(d,i){return'<option value="'+i+'">'+(i?d:"Everyone")+'</option>'}).join("");
+try{var sd=localStorage.getItem(KEY+"-d");if(sd)dept.value=sd}catch(e){}
+function render(){
+ var d=+dept.value,html="",open={};
+ list.querySelectorAll("details").forEach(function(x){open[x.dataset.i]=x.open});
+ P.forEach(function(p,pi){
+  var items=p[1].map(function(it,ii){return{t:it[0],d:it[1],k:pi+"-"+ii}}).filter(function(it){return !d||it.d===d||it.d===0});
+  if(!items.length)return;
+  var isOpen=(pi in open)?open[pi]:true;
+  html+='<details class="phase" data-i="'+pi+'"'+(isOpen?" open":"")+'><summary><h2 class="disp">'+p[0]+'</h2><span class="pc" data-pc="'+pi+'"></span></summary><ul class="items">'+
+   items.map(function(it){return'<li><label><input type="checkbox" data-k="'+it.k+'"'+(st[it.k]?" checked":"")+'><span>'+it.t+(it.d?'<span class="dept">'+D[it.d]+'</span>':'')+'</span></label></li>'}).join("")+'</ul></details>';
+ });
+ list.innerHTML=html;tally();
+}
+function tally(){
+ var all=list.querySelectorAll("input[type=checkbox]"),done=0;
+ all.forEach(function(c){if(c.checked)done++});
+ list.querySelectorAll("details").forEach(function(det){
+  var cs=det.querySelectorAll("input"),n=0;cs.forEach(function(c){if(c.checked)n++});
+  var pc=det.querySelector(".pc");pc.textContent=n+" / "+cs.length;pc.classList.toggle("done",n===cs.length);
+ });
+ var pct=all.length?Math.round(done/all.length*100):0;
+ $("fill").style.width=pct+"%";
+ $("ptext").textContent=done+" of "+all.length+" done ("+pct+"%)";
+}
+list.addEventListener("change",function(e){var c=e.target;if(c.dataset.k){if(c.checked)st[c.dataset.k]=1;else delete st[c.dataset.k];save();tally()}});
+dept.addEventListener("change",function(){try{localStorage.setItem(KEY+"-d",dept.value)}catch(e){}render()});
+$("openAll").addEventListener("click",function(){var ds=list.querySelectorAll("details"),anyClosed=[].some.call(ds,function(x){return!x.open});ds.forEach(function(x){x.open=anyClosed});this.textContent=anyClosed?"Collapse all":"Expand all"});
+var rb=$("reset"),rt=null;
+rb.addEventListener("click",function(){
+ if(!rt){rb.textContent="Tap again to reset";rt=setTimeout(function(){rb.textContent="Reset ticks";rt=null},3000);return}
+ clearTimeout(rt);rt=null;rb.textContent="Reset ticks";st={};save();render();
+});
+window.addEventListener("beforeprint",function(){list.querySelectorAll("details").forEach(function(x){x.open=true})});
+render();
+})();
+</script>
+<script src="js/share.js" defer></script>
+</body>
+</html>

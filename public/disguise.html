@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>disguise expressions reference | AVTOOLS</title>
+<meta name="description" content="Copy-ready disguise Designer expressions for countdowns, timecode, fades, layer links, OSC, DMX, MIDI and audio, grouped by use and tagged by the layers they suit.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="stylesheet" href="css/resource.css">
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#resources">Resources</a><span aria-hidden="true">/</span><span>disguise expressions</span></div>
+<section class="hero">
+<div class="eyebrow mono">Resources · Media servers</div>
+<h1 class="disp">disguise expressions</h1>
+<p class="lead">Copy-ready expressions for disguise Designer, grouped by job and tagged with the layers and fields they suit. Set your layer name and frame rate once and every snippet updates to match.</p>
+</section>
+
+<div class="callout no-print-keep">
+<h3 class="disp">Before you paste</h3>
+<ul>
+<li>Right-click a layer property to open its expression. The field turns <b style="color:var(--ok)">green</b> when the expression is understood and red when it isn't. The <code>=</code> button switches to <code>//</code> to pause an expression without losing it.</li>
+<li>Layer names are case-sensitive and can only use letters, numbers and underscores. A layer called <code>video explosions</code> is written <code>video_explosions</code>. The layer name box below does this for you.</li>
+<li>Another layer can only be read while it is under the playhead. Outside its timeline extents the expression fails.</li>
+<li><code>time</code> is track time, so it stops with the timeline. <code>uptime</code> is frame time kept in step across every server, so it keeps running.</li>
+<li>Alt+drag one field onto another to have Designer write a link expression for you. Snippets tagged <span class="tag chk">Check on your build</span> use field names that can differ between software versions.</li>
+</ul>
+</div>
+</div>
+
+<div class="bar" role="search">
+<div class="wrap">
+<div class="field search">
+<label for="q" class="lbl mono">Search</label>
+<input id="q" type="search" placeholder="Search, e.g. countdown, dmx, fade" autocomplete="off">
+</div>
+<div class="field sel">
+<label for="cat" class="lbl mono">Category</label>
+<select id="cat"></select>
+</div>
+<div class="field sel">
+<label for="lay" class="lbl mono">Works with</label>
+<select id="lay"></select>
+</div>
+<div class="field sm">
+<label for="vname" class="lbl mono">Video layer name</label>
+<input id="vname" class="mono" type="text" value="Video" autocomplete="off" spellcheck="false">
+</div>
+<div class="field sm">
+<label for="fps" class="lbl mono">Track fps</label>
+<select id="fps">
+<option>23.976</option><option>24</option><option selected>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="count mono" id="count" role="status" aria-live="polite"></div>
+<div id="list"></div>
+<div class="empty" id="empty">
+<h2 class="disp">No expressions found</h2>
+<p>Nothing matches that search. Try a shorter word, or clear the filters.</p>
+<button type="button" class="btn2 primary" id="clear">Clear search and filters</button>
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Based on the disguise Designer expression docs. Test on your own build before show day.</span>
+<span class="links"><a href="index.html">Home</a><a href="glossary.html">Glossary</a><a href="all.html">All tools and resources</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* Layer / field tags */
+var TXT="Text layer",VID="Video layer",BRI="Brightness (any layer)",NUM="Any numeric field",POS="Position, rotation, scale",VAR="ExpressionVariables";
+var LAYS=[TXT,VID,BRI,POS,NUM,VAR];
+
+/* Categories in display order, with a one-line intro */
+var CATS=[
+ ["Basics and prefixes","The building blocks. Start here if you are new to expressions."],
+ ["Clip countdowns and timers","Put these on a Text layer to read the clip playing on a Video layer. Ideal for confidence monitors, stage managers and presenters."],
+ ["Show clocks and track time","Text layer readouts driven by the timeline or the server clock."],
+ ["Fades and cues from clip position","Put these on a layer's Brightness to fade or switch it based on where the Video layer is in its clip."],
+ ["Linking layers","Make one layer follow, or oppose, another."],
+ ["Motion and looping animation","Procedural movement that runs without keyframes."],
+ ["Live control: OSC, DMX, MIDI, audio","Let an external desk, controller or audio feed drive a field."],
+ ["Variables and reusable logic","Write it once and use it across the project."],
+ ["On-screen debug labels","Text layer readouts for checking live values during programming. Delete before the show."]
+];
+
+/* @V = video layer name, @FPS = track frame rate.
+   t title, c category index, l layers, e expression, d what it does, n what to change, k check-on-build flag, e2/e2l optional second snippet */
+var X=[
+/* 0 BASICS */
+{id:"self",c:0,t:"Use the keyframed value",l:[NUM],e:"self",
+ d:"The default expression. It passes the value from the timeline through unchanged. Delete everything in the expression field and Designer puts <code>self</code> back, which is the quickest way to reset a field."},
+{id:"self-trim",c:0,t:"Trim the keyframed value",l:[NUM,BRI],e:"self * 0.5",
+ d:"Multiplies whatever is keyframed. Handy for pulling a whole layer down by half without touching any keyframes.",n:"Change <code>0.5</code> to the amount you want."},
+{id:"limit",c:0,t:"Keep a result inside the field's range",l:[NUM],e:"limit::self * 1.5",
+ d:"The <code>limit::</code> prefix clamps the result to the field's own minimum and maximum. It's the same as wrapping the expression in <code>clamp(expr, self.min, self.max)</code>."},
+{id:"scale",c:0,t:"Map a 0 to 1 control onto the full field range",l:[NUM,POS],e:"scale::dmx:1.1 / 255",
+ d:"The <code>scale::</code> prefix stretches a 0 to 1 value across the field's minimum to maximum, without limiting it. It's the same as <code>lerp(self.min, self.max, expr)</code>. Useful when a fader has to drive a field with a much bigger range."},
+{id:"bright-cap",c:0,t:"Cap brightness for an LED wall or camera",l:[BRI],e:"min(self, 0.8)",
+ d:"Anything keyframed above 80% is held at 80%. Good when the wall is clipping on camera, or a venue has a brightness limit, and you don't want to edit every cue.",n:"Change <code>0.8</code> to your ceiling."},
+{id:"pixel-snap",c:0,t:"Snap a position to whole pixels",l:[VID,POS],e:"floor(self + 0.5)",
+ d:"Rounds the value to the nearest whole number, so content mapped in pixels never sits on a half pixel and looks soft. Best on position fields that are measured in pixels."},
+
+/* 1 CLIP COUNTDOWNS */
+{id:"remaining-min-sec",c:1,t:"Clip time remaining, minutes and seconds",l:[TXT],
+ e:"format::{floor((module:@V.video.end-module:@V.frameNumberDisplay)/(module:@V.video.fps)/60)} min {floor((module:@V.video.end-module:@V.frameNumberDisplay)/(module:@V.video.fps))-(floor((module:@V.video.end-module:@V.frameNumberDisplay)/(module:@V.video.fps)/60)*60)} sec",
+ d:"Takes the clip's end frame minus the current frame to get frames left, divides by the clip's frame rate to get seconds, then splits that into whole minutes and the seconds left over. Reads like <b>3 min 12 sec</b>. Because it counts from the clip's own end frame it works even if the layer runs longer than the clip.",
+ n:"Reads the layer set in the Video layer name box."},
+{id:"remaining-mmss",c:1,t:"Time remaining as MM:SS",l:[TXT],
+ e:"format::{floor(module:@V.tSecRemaining / 60):02.0f}:{floor(module:@V.tSecRemaining % 60):02.0f}",
+ d:"A shorter way to the same countdown using the Video layer's built-in <code>tSecRemaining</code>. The <code>:02.0f</code> format pads to two digits, so it reads <b>03:07</b> rather than 3:7."},
+{id:"remaining-secs",c:1,t:"Big seconds-only countdown",l:[TXT],
+ e:"format::{ceil(module:@V.tSecRemaining):.0f}",
+ d:"Whole seconds left, rounded up so it shows 1 until the clip actually ends instead of dropping to 0 a second early. Good for a large countdown in the final minute."},
+{id:"remaining-tc",c:1,t:"Countdown as timecode",l:[TXT],
+ e:"format::-{formatTimecode(module:@V.tSecRemaining, module:@V.video.fps)}",
+ d:"Time left in the clip as <b>-hh:mm:ss.ff</b>, at the clip's own frame rate. <code>formatTimecode(seconds, fps)</code> does the conversion."},
+{id:"elapsed-tc",c:1,t:"Elapsed time as timecode",l:[TXT],
+ e:"format::Elapsed: {formatTimecode(module:@V.tSecElapsed, module:@V.video.fps)}",
+ d:"How far into the current clip you are, as timecode. <code>tSecElapsed</code> is seconds since the current clip started."},
+{id:"elapsed-remaining",c:1,t:"Elapsed and remaining on one line",l:[TXT],
+ e:"format::{formatTimecode(module:@V.tSecElapsed, module:@V.video.fps)}   |   -{formatTimecode(module:@V.tSecRemaining, module:@V.video.fps)}",
+ d:"Both readouts side by side, the way most playback software shows them. Handy for a video operator's multiview."},
+{id:"remaining-df",c:1,t:"Drop-frame countdown for 29.97",l:[TXT],
+ e:"format::-{formatTimecodeDF(module:@V.tSecRemaining, module:@V.video.fps)}",
+ d:"Same as the timecode countdown, but in drop-frame format for 29.97 fps clips, so it matches broadcast clocks in North America."},
+{id:"frame-of",c:1,t:"Current frame of total",l:[TXT],
+ e:"format::Frame {module:@V.frameNumberDisplay:.0f} of {module:@V.video.end:.0f}",
+ d:"The playhead frame and the clip's end frame. Useful when someone calls a cue on a frame number."},
+{id:"percent",c:1,t:"Percentage played",l:[TXT],
+ e:"format::{module:@V.tSecElapsed / (module:@V.tSecElapsed + module:@V.tSecRemaining) * 100:.0f}%",
+ d:"Elapsed time divided by the clip's total length (elapsed plus remaining), as a whole percentage."},
+{id:"clip-name",c:1,t:"Name of the clip that's playing",l:[TXT],k:1,
+ e:"format::{module:@V.video.description}",
+ d:"<code>.description</code> returns a resource's real name, so this shows the file currently loaded on the Video layer. Good for an operator label on a multiview."},
+
+/* 2 CLOCKS */
+{id:"track-tc",c:2,t:"Track time as timecode",l:[TXT],
+ e:"format::{formatTimecode(time, @FPS)}",
+ d:"<code>time</code> is seconds since the start of the track. This turns it into timecode at your track frame rate.",n:"Set the frame rate in the Track fps box."},
+{id:"track-mmss",c:2,t:"Track time as MM:SS",l:[TXT],
+ e:"format::{floor(time / 60):02.0f}:{floor(time % 60):02.0f}",
+ d:"Minutes and seconds into the track, padded to two digits. A clean running clock for rehearsals."},
+{id:"uptime",c:2,t:"Server running time",l:[TXT],
+ e:"format::Up {floor(uptime / 3600):.0f}h {floor(uptime % 3600 / 60):02.0f}m",
+ d:"Hours and minutes from <code>uptime</code>, the frame time that is kept in step across every server. Handy for spotting a machine that has restarted."},
+{id:"tc-status",c:2,t:"Timecode source status",l:[TXT],
+ e:"if(transportmanager:default.timecode, \"Timecode assigned\", \"NO TIMECODE SOURCE\")",
+ d:"Checks whether the default transport has a timecode source set and shows a warning if not. Note that this checks the setting is filled in, not that timecode is actually arriving."},
+
+/* 3 FADES */
+{id:"snap-frame",c:3,t:"Snap on at a frame",l:[BRI],
+ e:"if(module:@V.frameNumberDisplay < 50, 0, 1)",
+ d:"Off until the Video layer reaches frame 50, then fully on. Use it to bring in an overlay on an exact frame of the content.",n:"Change <code>50</code> to your frame."},
+{id:"fade-frames",c:3,t:"Fade in over the first 50 frames",l:[BRI],
+ e:"min(1, lerp(0, 1, module:@V.frameNumberDisplay / 50.0))",
+ d:"Ramps from 0 to 1 across frames 0 to 50 of the clip, then holds at 1. <code>min(1, …)</code> stops it overshooting."},
+{id:"fade-in-sec",c:3,t:"Fade in over the first 2 seconds",l:[BRI],
+ e:"self * min(1, module:@V.tSecElapsed / 2)",
+ d:"A time-based fade in that starts every time a new clip starts. Multiplying by <code>self</code> keeps your keyframed level as the top."},
+{id:"fade-out-sec",c:3,t:"Fade out over the last 2 seconds",l:[BRI],
+ e:"self * min(1, module:@V.tSecRemaining / 2)",
+ d:"Fades the layer to black as the clip runs out, whatever length the clip is. Swap clips freely without re-keyframing the tail."},
+{id:"last-30",c:3,t:"Show a layer only in the last 30 seconds",l:[BRI],
+ e:"if(module:@V.tSecRemaining < 30, self, 0)",
+ d:"Keeps a layer hidden until the final 30 seconds of the clip. Good for a wrap-up warning on a presenter's confidence screen.",n:"Change <code>30</code> to suit."},
+{id:"flash-10",c:3,t:"Flash a warning in the last 10 seconds",l:[BRI],
+ e:"self * if(module:@V.tSecRemaining < 10, step(sin(time * 2 * pi * 2), 0), 1)",
+ d:"Normal level until 10 seconds remain, then flashes on and off twice a second. <code>step(x, 0)</code> turns the sine wave into a clean on/off."},
+{id:"cue-5",c:3,t:"Five second cue flag",l:[BRI,NUM],
+ e:"if(module:@V.tSecRemaining < 5, 1, 0)",
+ d:"Outputs 1 in the last five seconds of the clip and 0 otherwise. Use it to switch something on, or have other layers read it."},
+
+/* 4 LINKING */
+{id:"follow",c:4,t:"Follow another layer's brightness",l:[BRI],
+ e:"module:@V.brightness",
+ d:"This layer copies the Video layer's brightness exactly. Alt+drag between the fields writes it for you. Good for masks, borders or a matching IMAG overlay."},
+{id:"follow-trim",c:4,t:"Follow, with your own trim",l:[BRI],
+ e:"self * module:@V.brightness",
+ d:"Follows the other layer's fades, but your own keyframes set this layer's maximum level."},
+{id:"oppose",c:4,t:"Do the opposite of another layer",l:[BRI],
+ e:"1 - module:@V.brightness",
+ d:"As the Video layer fades up, this one fades down. A one-fader crossfade between two layers."},
+{id:"this",c:4,t:"Read this layer's own field",l:[NUM,VAR],
+ e:"module:this.brightness",
+ d:"<code>this</code> means the layer that is running the expression. Use it inside saved variables or functions so the same logic works on whichever layer calls it."},
+
+/* 5 MOTION */
+{id:"drift",c:5,t:"Gentle drift",l:[POS],
+ e:"self + sin(time * 0.5) * 20",
+ d:"Moves 20 units either side of the keyframed value, one full cycle about every 12.6 seconds. Adds slow life to backgrounds.",n:"<code>20</code> is the distance, <code>0.5</code> the speed."},
+{id:"spin",c:5,t:"Constant spin",l:[POS],
+ e:"self + time * 30",
+ d:"Adds 30 per second to the keyframed value. On a rotation field that is a steady 30 degrees per second, starting from your keyframed angle."},
+{id:"pulse",c:5,t:"Breathing pulse",l:[BRI],
+ e:"self * (0.75 + 0.25 * sin(time * 2 * pi / 4))",
+ d:"Brightness swings smoothly between 50% and 100% of the keyframed level over a 4 second cycle.",n:"Change <code>4</code> for a faster or slower breath."},
+{id:"strobe",c:5,t:"Strobe",l:[BRI],
+ e:"self * step(sin(time * 2 * pi * 4), 0)",
+ d:"Hard on and off four times a second. Check your venue's rules and audience warnings before using any strobe effect."},
+{id:"pingpong",c:5,t:"Ping-pong sweep across a field's range",l:[POS,NUM],
+ e:"scale::abs((time / 4) % 2 - 1)",
+ d:"Builds a triangle wave that goes 1 to 0 to 1, taking 4 seconds each way, then <code>scale::</code> stretches it across the field's full range."},
+{id:"uptime-loop",c:5,t:"Loop that stays locked across servers",l:[BRI,NUM],
+ e:"self * (0.5 + 0.5 * sin(uptime * 2 * pi / 8))",
+ d:"Uses <code>uptime</code> instead of <code>time</code>, so the 8 second loop keeps running when the timeline stops and stays in phase on every machine in the session."},
+
+/* 6 LIVE CONTROL */
+{id:"osc-kill",c:6,t:"Emergency fade to black over OSC",l:[BRI],
+ e:"self * (1 - osc:video.emergency_cut_out)",
+ d:"Normal playback while the OSC value is 0. Send 1 to <code>/video/emergency_cut_out</code> and the layer goes to black. Put it on every layer that must be killable."},
+{id:"osc-fallback",c:6,t:"OSC override with timeline fallback",l:[NUM],
+ e:"if(valid_osc:my.address, osc:my.address, self)",
+ d:"Uses the OSC value once anything has been received on that address, otherwise plays the timeline. <code>valid_osc:</code> returns 1 once data has arrived."},
+{id:"osc-text",c:6,t:"Trigger on an OSC text message",l:[NUM,BRI],
+ e:"if(osc:.address == \"go\", 1, 0)",
+ d:"Outputs 1 when the text received on the address is exactly <code>go</code>. In OSC expressions the dots stand in for the slashes in the address."},
+{id:"osc-xy",c:6,t:"OSC XY pad",l:[POS],
+ e:"osc:my.touchpad.xy[0]",e2:"osc:my.touchpad.xy[1]",e2l:"Y axis",
+ d:"Reads X and Y from a touchpad that sends both values in one message. <code>[0]</code> is the first value, <code>[1]</code> the second."},
+{id:"dmx",c:6,t:"DMX channel as 0 to 1",l:[BRI,NUM],
+ e:"dmx:1.28 / 255",
+ d:"Reads universe 1, channel 28 (0 to 255) and scales it to 0 to 1. Universe numbers are Designer's internal ones and start at 1."},
+{id:"dmx16",c:6,t:"16-bit DMX for smooth moves",l:[POS,NUM],
+ e:"dmx16:1.28 / 65535",
+ d:"Reads channels 28 and 29 together as one 16-bit value for smooth position or scale moves from a lighting desk."},
+{id:"dmx-master",c:6,t:"DMX master over the timeline",l:[BRI],
+ e:"self * dmx:1.1 / 255",
+ d:"The timeline runs as programmed, and a console fader on universe 1 channel 1 acts as a master on top."},
+{id:"dmx-fallback",c:6,t:"DMX with fallback to the timeline",l:[BRI,NUM],
+ e:"if(valid_dmx:1.1, dmx:1.1 / 255, self)",
+ d:"Follows DMX while data is arriving. If nothing has been received on that universe for 10 seconds it falls back to your keyframes, so a dropped console doesn't black out the show."},
+{id:"midi",c:6,t:"MIDI fader",l:[NUM,BRI],
+ e:"self * mididevice:bcf2000.c[2]",
+ d:"Multiplies the timeline value by the third control on a MIDI device called bcf2000.",n:"Replace <code>bcf2000</code> with your MIDI device name. <code>c[0]</code> is the first control."},
+{id:"audio",c:6,t:"Audio reactive to the bass",l:[BRI,POS],
+ e:"self * (1 + audioline:line_left.c[0..10])",
+ d:"Pushes the value up with the level in the lowest 10 frequency buckets of an audio line called line_left. Use a range like <code>[100..127]</code> for the highs."},
+
+/* 7 VARIABLES */
+{id:"var",c:7,t:"Store a value once, use it everywhere",l:[VAR],
+ e:"myvar = sin(uptime / 20)",
+ d:"Put this on an ExpressionVariables layer or device, then type <code>myvar</code> in any other expression. Change it in one place and every user follows. Names are case-sensitive."},
+{id:"override-fn",c:7,t:"Show-wide override switch",l:[VAR,NUM],
+ e:"if(osc:show.override, value, self)",e2:"maybe_override(osc:show.field1)",e2l:"Then use it on any field",
+ d:"Create a function variable called <code>maybe_override</code> with a parameter called <code>value</code> and this expression. Any field that calls it plays the timeline normally, but switches to the live value while <code>/show/override</code> is on."},
+{id:"uid",c:7,t:"Reference by UID so renames don't break it",l:[NUM,VAR],
+ e:"getByUID(0x123875234)",
+ d:"Right-click an editor's title bar, choose Copy UID and paste it in. The link survives renaming, but won't follow a duplicate and fails if the resource is deleted. Store long UIDs in a variable.",n:"Replace the number with your copied UID."},
+
+/* 8 DEBUG */
+{id:"dbg-osc",c:8,t:"Show a live OSC value",l:[TXT],
+ e:"format::OSC {osc:my.address:.2f}   received {valid_osc:my.address:.0f}",
+ d:"The current value to two decimals, plus 1 or 0 for whether anything has arrived. A quick way to prove the network is working."},
+{id:"dbg-dmx",c:8,t:"Show a live DMX value",l:[TXT],
+ e:"format::U1 ch1 = {dmx:1.1:.0f}   ({dmx:1.1 / 2.55:.0f}%)",
+ d:"Raw 0 to 255 value and the same as a percentage, so you can check against the lighting desk."},
+{id:"dbg-bright",c:8,t:"Show a layer's brightness",l:[TXT],
+ e:"format::@V brightness {module:@V.brightness * 100:.0f}%",
+ d:"Live readout of another layer's brightness as a percentage. Useful when expressions are stacking and a layer looks dimmer than expected."},
+{id:"dbg-proj",c:8,t:"Projector position readout",l:[TXT],k:1,
+ e:"format::X {projector:projector_1.offset.x:.2f}   Y {projector:projector_1.offset.y:.2f}",
+ d:"Reads a projector's position relative to its parent. Handy when checking a survey against the stage model.",n:"Replace <code>projector_1</code> with your projector's name."},
+{id:"dbg-panel",c:8,t:"Multi-line clip info panel",l:[TXT],k:1,
+ e:"format::Clip: {module:@V.video.description}\nElapsed: {formatTimecode(module:@V.tSecElapsed, module:@V.video.fps)}\nRemaining: {formatTimecode(module:@V.tSecRemaining, module:@V.video.fps)}",
+ d:"Format expressions can run over several lines. This stacks the clip name, elapsed and remaining into one operator label."}
+];
+
+var $=function(id){return document.getElementById(id)};
+var q=$("q"),catSel=$("cat"),laySel=$("lay"),vIn=$("vname"),fpsSel=$("fps"),list=$("list"),count=$("count"),empty=$("empty");
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var strip=function(s){return String(s).replace(/<[^>]+>/g,"")};
+
+/* Restore settings */
+try{var sv=localStorage.getItem("av-dg-v");if(sv)vIn.value=sv;var sf=localStorage.getItem("av-dg-fps");if(sf)fpsSel.value=sf;}catch(e){}
+
+catSel.innerHTML='<option value="">All categories</option>'+CATS.map(function(c,i){return'<option value="'+i+'">'+esc(c[0])+'</option>'}).join("");
+laySel.innerHTML='<option value="">Any layer or field</option>'+LAYS.map(function(l){return'<option>'+esc(l)+'</option>'}).join("");
+
+function vName(){var v=vIn.value.trim().replace(/[^A-Za-z0-9_]/g,"_");return v||"Video"}
+function plain(e){return e.split("@FPS").join(fpsSel.value).split("@V").join(vName())}
+function shown(e){
+ return esc(e).split("@FPS").join('<span class="ph">'+esc(fpsSel.value)+'</span>').split("@V").join('<span class="ph">'+esc(vName())+'</span>');
+}
+function codeBlock(e,label,key){
+ return (label?'<div class="how">'+esc(label)+'</div>':'')+
+ '<div class="code"><pre>'+shown(e)+'</pre><button type="button" class="cp" data-copy="'+key+'" aria-label="Copy expression">Copy</button></div>';
+}
+function card(x){
+ var tags='<span class="tag cat">'+esc(CATS[x.c][0])+'</span>'+x.l.map(function(l){return'<span class="tag">'+esc(l)+'</span>'}).join("")+(x.k?'<span class="tag chk" title="Field names can change between Designer versions">Check on your build</span>':'');
+ return '<article class="snip" id="'+x.id+'">'+
+  '<div class="snip-head"><h3 class="disp">'+esc(x.t)+'</h3></div>'+
+  '<div class="tags">'+tags+'</div>'+
+  codeBlock(x.e,"",x.id+"|1")+
+  (x.e2?codeBlock(x.e2,x.e2l,x.id+"|2"):"")+
+  '<p>'+x.d+'</p>'+
+  '<div class="snip-foot">'+(x.n?'<span class="how">'+x.n+'</span>':'<span></span>')+
+  '<button type="button" class="lnk" data-link="'+x.id+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Copy link</button></div>'+
+ '</article>';
+}
+function render(){
+ var toks=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),c=catSel.value,l=laySel.value;
+ var hits=X.filter(function(x){
+  if(c!==""&&String(x.c)!==c)return false;
+  if(l&&x.l.indexOf(l)<0)return false;
+  var hay=(x.t+" "+strip(x.d)+" "+(x.n?strip(x.n):"")+" "+x.e+" "+(x.e2||"")+" "+CATS[x.c][0]+" "+x.l.join(" ")).toLowerCase();
+  return toks.every(function(t){return hay.indexOf(t)>-1});
+ });
+ var html="";
+ CATS.forEach(function(cat,i){
+  var g=hits.filter(function(x){return x.c===i});
+  if(!g.length)return;
+  html+='<section class="sec" id="cat-'+i+'"><h2 class="disp">'+esc(cat[0])+'</h2><p>'+esc(cat[1])+'</p></section><div class="cards">'+g.map(card).join("")+'</div>';
+ });
+ list.innerHTML=html;
+ count.textContent="Showing "+hits.length+" of "+X.length+" expressions";
+ empty.style.display=hits.length?"none":"flex";
+}
+function copyText(txt,btn,done){
+ function ok(){var o=btn.innerHTML;btn.classList.add("ok");btn.innerHTML=done;setTimeout(function(){btn.classList.remove("ok");btn.innerHTML=o},1400)}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(ok,fallback)}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}
+}
+list.addEventListener("click",function(ev){
+ var b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.copy){
+  var p=b.dataset.copy.split("|"),x=X.filter(function(i){return i.id===p[0]})[0];
+  if(x)copyText(plain(p[1]==="2"?x.e2:x.e),b,"Copied");
+ }else if(b.dataset.link){
+  var url=location.href.split("#")[0]+"#"+b.dataset.link;
+  copyText(url,b,"Link copied");
+  try{history.replaceState(null,"","#"+b.dataset.link)}catch(e){}
+ }
+});
+function save(){try{localStorage.setItem("av-dg-v",vIn.value);localStorage.setItem("av-dg-fps",fpsSel.value)}catch(e){}}
+q.addEventListener("input",render);catSel.addEventListener("change",render);laySel.addEventListener("change",render);
+vIn.addEventListener("input",function(){save();render()});fpsSel.addEventListener("change",function(){save();render()});
+$("clear").addEventListener("click",function(){q.value="";catSel.value="";laySel.value="";render();q.focus()});
+render();
+if(location.hash.length>1){var t=document.getElementById(location.hash.slice(1));if(t)setTimeout(function(){t.scrollIntoView({block:"start"})},60)}
+})();
+</script>
+<script src="js/share.js" defer></script>
+</body>
+</html>

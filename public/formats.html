@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolution and frame rate cheat sheet | AVTOOLS</title>
+<meta name="description" content="Standard broadcast, cinema and computer resolutions with pixel counts and aspect ratios, plus frame rates, interlace notation and where each is used.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="stylesheet" href="css/resource.css">
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#resources">Resources</a><span aria-hidden="true">/</span><span>Resolution and frame rate cheat sheet</span></div>
+<section class="hero">
+<div class="eyebrow mono">Resources · Reference</div>
+<h1 class="disp">Resolution and frame rate cheat sheet</h1>
+<p class="lead">Standard formats, pixel counts and where each one is used. For scaling between them, use the <a href="aspect.html" style="color:var(--accent)">aspect ratio tool</a>; for timecode maths, the <a href="timecode.html" style="color:var(--accent)">timecode converter</a>.</p>
+<div class="jump" style="padding-top:20px"><a href="#res">Resolutions</a><a href="#fr">Frame rates</a><a href="#ar">Aspect ratios</a><a href="#names">Naming</a></div>
+<div class="toolbar"><button type="button" class="btn2" onclick="window.print()">Print this page</button></div>
+</section>
+</div>
+
+<div class="bar" role="search">
+<div class="wrap">
+<div class="field search">
+<label for="q" class="lbl mono">Filter resolutions</label>
+<input id="q" type="search" placeholder="e.g. 1920, UHD, WUXGA" autocomplete="off">
+</div>
+<div class="field sel">
+<label for="fam" class="lbl mono">Family</label>
+<select id="fam"><option value="">All families</option></select>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<section class="sec" id="res"><h2 class="disp">Resolutions</h2><p>Pixel counts are worked out live. Megapixels help when comparing LED canvases and media server output loads.</p></section>
+<div class="panel" style="margin-top:16px"><div class="tscroll"><table class="t" id="rt">
+<thead><tr><th>Name</th><th>Width × height</th><th>Aspect</th><th>Pixels</th><th>Where you'll see it</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="note" id="rcount" style="margin:0"></p></div>
+
+<section class="sec" id="fr"><h2 class="disp">Frame rates</h2><p>The fractional rates (23.976, 29.97, 59.94) exist because of NTSC colour. They are exactly 1000/1001 of the whole number.</p></section>
+<div class="panel" style="margin-top:16px"><div class="tscroll"><table class="t">
+<thead><tr><th>Rate</th><th>Exact value</th><th>Region</th><th>Where you'll see it</th></tr></thead>
+<tbody>
+<tr><td class="num">23.976</td><td class="num">24000/1001</td><td>North America, worldwide streaming</td><td>Film-look content made for NTSC-region delivery, most drama and streaming.</td></tr>
+<tr><td class="num">24</td><td class="num">24</td><td>Worldwide</td><td>Cinema (DCP) projection and true film rate.</td></tr>
+<tr><td class="num">25</td><td class="num">25</td><td>UK, Europe, most of Asia and Africa</td><td>PAL-region broadcast and events. 1080i50 and 1080p25.</td></tr>
+<tr><td class="num">29.97</td><td class="num">30000/1001</td><td>North America, Japan</td><td>NTSC-region broadcast. Often used with drop-frame timecode.</td></tr>
+<tr><td class="num">30</td><td class="num">30</td><td>Worldwide</td><td>Web video, screen recordings, some cameras.</td></tr>
+<tr><td class="num">48</td><td class="num">48</td><td>Worldwide</td><td>High frame rate cinema, some VFX.</td></tr>
+<tr><td class="num">50</td><td class="num">50</td><td>PAL regions</td><td>Live events, sport and LED walls in 50 Hz countries. Smooth motion.</td></tr>
+<tr><td class="num">59.94</td><td class="num">60000/1001</td><td>North America, Japan</td><td>NTSC-region live events, sport and 1080i59.94 broadcast.</td></tr>
+<tr><td class="num">60</td><td class="num">60</td><td>Worldwide</td><td>Computer outputs, gaming, many media server and LED setups.</td></tr>
+<tr><td class="num">100 / 119.88 / 120</td><td class="num">—</td><td>Worldwide</td><td>Slow motion capture, high refresh LED and displays.</td></tr>
+</tbody></table></div></div>
+
+<div class="callout" style="margin-top:20px">
+<h3 class="disp">Match the mains, match the cameras</h3>
+<ul>
+<li>Shoot and run LED at a rate that suits the local mains frequency (50 Hz in the UK and Europe, 60 Hz in North America) to avoid lighting flicker and banding on camera.</li>
+<li>Pick one show rate early and lock every camera, server, processor and recorder to the same reference.</li>
+<li>29.97 drop-frame timecode skips frame numbers 00 and 01 at the start of every minute except every tenth, so the clock matches real time. No frames are actually dropped.</li>
+</ul>
+</div>
+
+<section class="sec" id="ar"><h2 class="disp">Aspect ratios</h2></section>
+<div class="panel" style="margin-top:16px"><div class="tscroll"><table class="t">
+<thead><tr><th>Ratio</th><th>Decimal</th><th>Where you'll see it</th></tr></thead>
+<tbody>
+<tr><td class="num">4:3</td><td class="num">1.33</td><td>Legacy TV, older projectors and lecterns.</td></tr>
+<tr><td class="num">16:10</td><td class="num">1.60</td><td>Laptops, WUXGA projectors.</td></tr>
+<tr><td class="num">16:9</td><td class="num">1.78</td><td>HD and UHD broadcast, most screens and LED walls.</td></tr>
+<tr><td class="num">1.85:1</td><td class="num">1.85</td><td>Cinema flat.</td></tr>
+<tr><td class="num">256:135</td><td class="num">1.90</td><td>DCI 2K and 4K container.</td></tr>
+<tr><td class="num">21:9</td><td class="num">≈ 2.37</td><td>Ultrawide monitors (actually 64:27 or 43:18).</td></tr>
+<tr><td class="num">2.39:1</td><td class="num">2.39</td><td>Cinema scope.</td></tr>
+<tr><td class="num">32:9</td><td class="num">3.56</td><td>Super ultrawide, two 16:9 side by side. Common LED and blend canvas.</td></tr>
+</tbody></table></div></div>
+
+<section class="sec" id="names"><h2 class="disp">Reading format names</h2></section>
+<div class="notes" style="padding-bottom:80px">
+<div class="note-card"><h3>1080p50</h3><p>1080 lines, progressive (whole frames), 50 frames a second.</p></div>
+<div class="note-card"><h3>1080i50</h3><p>1080 lines, interlaced: 50 half-frame fields a second, which is 25 full frames. Some kit writes this as 1080i25.</p></div>
+<div class="note-card"><h3>2160p59.94</h3><p>UHD, progressive, 59.94 frames a second. Needs 12G-SDI, quad-link 3G or HDMI 2.0.</p></div>
+<div class="note-card"><h3>PsF</h3><p>Progressive segmented frame: a progressive picture carried as two fields so interlaced kit will pass it. 1080psf25 looks like 1080p25.</p></div>
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">For quick reference. Check delivery specs with your broadcaster or client.</span>
+<span class="links"><a href="index.html">Home</a><a href="aspect.html">Aspect ratio tool</a><a href="all.html">All tools and resources</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var F=["Broadcast","Cinema","Computer","Mobile and social"];
+/* [name, width, height, family index, use] */
+var R=[
+["SD NTSC",720,480,0,"Legacy broadcast in North America and Japan (non-square pixels, shown as 4:3 or 16:9)."],
+["SD PAL",720,576,0,"Legacy broadcast in the UK and Europe (non-square pixels, shown as 4:3 or 16:9)."],
+["HD 720",1280,720,0,"720p broadcast, some confidence monitors and streams."],
+["Full HD 1080",1920,1080,0,"The workhorse: events, broadcast, IMAG, most media server outputs."],
+["UHD (4K UHD)",3840,2160,0,"UHD broadcast, large LED canvases, 4K TVs."],
+["8K UHD",7680,4320,0,"High-end LED canvases and premium production."],
+["2K DCI",2048,1080,1,"Digital cinema projection."],
+["2K DCI flat",1998,1080,1,"Cinema 1.85:1 in a 2K DCP."],
+["2K DCI scope",2048,858,1,"Cinema 2.39:1 in a 2K DCP."],
+["4K DCI",4096,2160,1,"Digital cinema and cinema cameras."],
+["4K DCI flat",3996,2160,1,"Cinema 1.85:1 in a 4K DCP."],
+["4K DCI scope",4096,1716,1,"Cinema 2.39:1 in a 4K DCP."],
+["XGA",1024,768,2,"Older 4:3 projectors and lecterns."],
+["WXGA",1280,800,2,"Older 16:10 projectors and laptops."],
+["SXGA",1280,1024,2,"Older 5:4 monitors."],
+["WXGA+",1440,900,2,"Older laptops."],
+["WUXGA",1920,1200,2,"Common installation and rental projectors, 16:10 laptops."],
+["QHD (1440p)",2560,1440,2,"Desktop monitors."],
+["WQXGA",2560,1600,2,"16:10 laptops and monitors."],
+["UW-QHD",3440,1440,2,"Ultrawide monitors."],
+["5K",5120,2880,2,"High-resolution desktop monitors."],
+["Vertical HD",1080,1920,3,"Portrait screens, social stories and reels, vertical LED."],
+["Square",1080,1080,3,"Social feed posts."],
+["Portrait 4:5",1080,1350,3,"Social feed posts."]
+];
+function gcd(a,b){return b?gcd(b,a%b):a}
+function ratio(w,h){var g=gcd(w,h),a=w/g,b=h/g,d=(w/h).toFixed(2);return (a<=32?a+":"+b+" ":"")+"("+d+")"}
+var $=function(id){return document.getElementById(id)};
+var q=$("q"),fam=$("fam"),tb=document.querySelector("#rt tbody");
+fam.innerHTML+=F.map(function(f,i){return'<option value="'+i+'">'+f+'</option>'}).join("");
+function render(){
+ var t=q.value.toLowerCase().trim(),f=fam.value;
+ var rows=R.filter(function(r){if(f!==""&&String(r[3])!==f)return false;return !t||(r[0]+" "+r[1]+"x"+r[2]+" "+r[1]+" "+r[2]+" "+r[4]+" "+F[r[3]]).toLowerCase().indexOf(t)>-1});
+ tb.innerHTML=rows.map(function(r){var px=r[1]*r[2];return'<tr><td><b>'+r[0]+'</b><br><span class="note">'+F[r[3]]+'</span></td><td class="num">'+r[1]+' × '+r[2]+'</td><td class="num">'+ratio(r[1],r[2])+'</td><td class="num">'+px.toLocaleString("en")+'<br><span class="note">'+(px/1e6).toFixed(2)+' MP</span></td><td>'+r[4]+'</td></tr>'}).join("")||'<tr><td colspan="5" class="note">No formats match.</td></tr>';
+ $("rcount").textContent="Showing "+rows.length+" of "+R.length+" resolutions";
+}
+q.addEventListener("input",render);fam.addEventListener("change",render);render();
+})();
+</script>
+<script src="js/share.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connector and cable guide | AVTOOLS</title>
+<meta name="description" content="What each AV connector carries and how far it goes: HDMI, SDI, DisplayPort, XLR, etherCON, fibre, DMX and show power, with SDI and HDMI bandwidth tables.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<link rel="stylesheet" href="css/resource.css">
+<style>
+.cgrid{display:flex;flex-wrap:wrap;gap:16px;padding:16px 0 0}
+.con{flex:1 1 340px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.con h3{margin:0;font-size:19px;line-height:1.25}
+.con dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;line-height:1.45}
+.con dt{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.con dd{margin:0;min-width:0}
+.con p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#resources">Resources</a><span aria-hidden="true">/</span><span>Connector and cable guide</span></div>
+<section class="hero">
+<div class="eyebrow mono">Resources · Reference</div>
+<h1 class="disp">Connector and cable guide</h1>
+<p class="lead">What each connector carries, roughly how far it goes, and the gotchas that catch people out on site. Reach figures are typical for good quality cable. For a specific run, check it in the <a href="cable.html" style="color:var(--accent)">cable run planner</a>.</p>
+<div class="toolbar"><button type="button" class="btn2" onclick="window.print()">Print this page</button></div>
+</section>
+</div>
+
+<div class="bar" role="search">
+<div class="wrap">
+<div class="field search">
+<label for="q" class="lbl mono">Search</label>
+<input id="q" type="search" placeholder="Search, e.g. 12G, speakon, 32A" autocomplete="off">
+</div>
+<div class="field sel">
+<label for="cat" class="lbl mono">Area</label>
+<select id="cat"></select>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="count mono" id="count" role="status" aria-live="polite"></div>
+<div id="list"></div>
+<div class="empty" id="empty">
+<h2 class="disp">No connectors found</h2>
+<p>Nothing matches that search. Try a shorter word, or clear the filters.</p>
+<button type="button" class="btn2 primary" id="clear">Clear search and filters</button>
+</div>
+
+<section class="sec" id="sdi-rates"><h2 class="disp">SDI rates at a glance</h2><p>Which SDI flavour you need for a format. Reach is typical on good 75 Ω coax and drops fast with cheaper cable.</p></section>
+<div class="panel" style="margin-top:16px"><div class="tscroll"><table class="t">
+<thead><tr><th>Standard</th><th>Data rate</th><th>Carries</th><th>Typical reach</th></tr></thead>
+<tbody>
+<tr><td>SD-SDI</td><td class="num">270 Mb/s</td><td>576i, 480i</td><td class="num">≈ 300 m</td></tr>
+<tr><td>HD-SDI</td><td class="num">1.485 Gb/s</td><td>720p, 1080i, 1080p up to 30</td><td class="num">≈ 100–140 m</td></tr>
+<tr><td>3G-SDI</td><td class="num">2.97 Gb/s</td><td>1080p50, 1080p59.94, 1080p60</td><td class="num">≈ 80–100 m</td></tr>
+<tr><td>6G-SDI</td><td class="num">5.94 Gb/s</td><td>2160p up to 30</td><td class="num">≈ 50–80 m</td></tr>
+<tr><td>12G-SDI</td><td class="num">11.88 Gb/s</td><td>2160p50, 2160p59.94, 2160p60</td><td class="num">≈ 30–70 m</td></tr>
+<tr><td>Quad-link 3G</td><td class="num">4 × 2.97 Gb/s</td><td>2160p60 over four cables (square division or 2SI)</td><td class="num">as 3G</td></tr>
+</tbody></table></div></div>
+
+<section class="sec" id="hdmi-dp"><h2 class="disp">HDMI and DisplayPort versions</h2><p>The cable and every device in the chain must support the version you need. Passive cables at full bandwidth are short.</p></section>
+<div class="panel" style="margin-top:16px"><div class="tscroll"><table class="t">
+<thead><tr><th>Version</th><th>Max bandwidth</th><th>Headline formats</th><th>Passive reach at full rate</th></tr></thead>
+<tbody>
+<tr><td>HDMI 1.4</td><td class="num">10.2 Gb/s</td><td>1080p60, 4K30</td><td class="num">≈ 10–15 m</td></tr>
+<tr><td>HDMI 2.0</td><td class="num">18 Gb/s</td><td>4K60 8-bit, HDR</td><td class="num">≈ 5–7 m</td></tr>
+<tr><td>HDMI 2.1</td><td class="num">48 Gb/s</td><td>4K120, 8K60, 10/12-bit 4:4:4</td><td class="num">≈ 2–3 m</td></tr>
+<tr><td>DisplayPort 1.2</td><td class="num">21.6 Gb/s</td><td>4K60, MST daisy chain</td><td class="num">≈ 3 m</td></tr>
+<tr><td>DisplayPort 1.4</td><td class="num">32.4 Gb/s</td><td>4K120, 8K60 with DSC</td><td class="num">≈ 2–3 m</td></tr>
+<tr><td>DisplayPort 2.1</td><td class="num">up to 80 Gb/s</td><td>8K and beyond, high refresh</td><td class="num">≈ 1–2 m</td></tr>
+</tbody></table></div></div>
+
+<div class="callout" style="margin:32px 0 80px">
+<h3 class="disp">Habits that save shows</h3>
+<ul>
+<li>Label both ends of every cable with the same ID, and note it on the patch sheet.</li>
+<li>Carry spares of every type you have deployed, plus short barrels and adaptors for the oddball kit that always turns up.</li>
+<li>Over-under coil copper. Never tightly bend fibre or 12G coax; respect the minimum bend radius.</li>
+<li>Cap fibre ends the moment they are unplugged and clean before every mate.</li>
+<li>Keep power and signal runs apart, and cross them at right angles where you have to.</li>
+</ul>
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Figures are typical and depend on cable grade and equipment. Always check manufacturer specs and local electrical rules.</span>
+<span class="links"><a href="index.html">Home</a><a href="cable.html">Cable run planner</a><a href="all.html">All tools and resources</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var CATS=["Video","Audio","Network and data","Fibre","Control","Power: North America","Power: UK and Europe"];
+/* [name, area index, carries, typical reach, notes] */
+var C=[
+["HDMI (Type A)",0,"Video, audio, CEC and HDCP on one cable.","Passive ≈ 3–15 m depending on version. Use active optical (AOC) or HDBaseT beyond that.","No locking. Use a cable lock or strain relief at every end. HDCP can blank a feed into some switchers and recorders."],
+["Mini and micro HDMI",0,"Same signals as full-size HDMI.","As HDMI.","Common on cameras. Fragile sockets, so always use a short adaptor tail rather than putting strain on the camera."],
+["DisplayPort",0,"Video and audio. MST lets one output daisy-chain several displays.","≈ 2–3 m passive at full rate. Active and fibre cables go much further.","Latching connector. Most GPU outputs on media servers are DP, so carry DP to HDMI adaptors that support the resolution you need."],
+["USB-C and Thunderbolt",0,"DisplayPort Alt Mode video, data and power on one connector.","Passive ≈ 1–2 m at full speed.","Not every USB-C port carries video. Look for the DP or lightning bolt symbol."],
+["SDI on BNC",0,"Uncompressed video, embedded audio and timecode on 75 Ω coax.","From ≈ 300 m for SD down to ≈ 30–70 m for 12G. See the SDI table below.","Locking, robust and the broadcast standard. Use cable rated for the speed you need, and keep 75 Ω BNCs, not 50 Ω RF types."],
+["Micro and mini BNC (HD-BNC, DIN 1.0/2.3)",0,"SDI, same as full-size BNC.","Short patch use.","High-density connectors on routers and converters. Keep a bag of adaptor tails."],
+["DVI",0,"Digital video (DVI-D) and sometimes analogue (DVI-I). No audio.","≈ 5 m single-link at 1080p.","Pin-compatible with HDMI video through a passive adaptor."],
+["VGA (HD15)",0,"Analogue RGB video, no audio.","≈ 10–15 m before softening at high resolutions.","Still found on older projectors and lecterns. Carry a VGA to HDMI converter."],
+["HDBaseT over RJ45",0,"Video, audio, control, Ethernet and sometimes power over one Cat cable.","Up to 100 m (150 m for some long-reach modes).","Use solid-core Cat6 or better, avoid patch panels and couplers, and match the transmitter and receiver brand."],
+
+["XLR 3-pin",1,"Balanced mic or line audio. Also phantom power to condenser mics.","100 m+ for balanced line level.","Pin 1 ground, pin 2 hot, pin 3 cold. Never confuse a mic cable with a DMX cable: impedance differs."],
+["AES3 on XLR",1,"Two channels of digital audio.","≈ 100 m on 110 Ω digital cable.","Looks like a mic cable, but needs 110 Ω AES cable to work over distance."],
+["1/4\" TRS jack",1,"Balanced mono line, or stereo headphones.","Long runs fine when balanced.","Same plug as stereo headphones, so confirm which one the device expects."],
+["1/4\" TS jack",1,"Unbalanced mono: instruments, some line outs.","Keep under ≈ 6 m to avoid noise.","Use a DI box to turn it into balanced mic level for long runs to the desk."],
+["3.5 mm mini-jack",1,"Unbalanced stereo from laptops, phones and lecterns.","Short only.","Use a stereo DI for laptops. It also removes ground hum."],
+["RCA (phono)",1,"Unbalanced consumer audio, or S/PDIF digital audio.","Short only.","S/PDIF coax uses 75 Ω cable, the same as video."],
+["Speakon (NL2, NL4, NL8)",1,"Amplifier to passive speaker, high current.","Depends on cable gauge and impedance.","Locking, and safe to touch. NL4 carries two channels or bi-amp. Never use a jack for speaker level."],
+["MADI",1,"Up to 64 audio channels on coax (BNC) or fibre.","≈ 100 m on coax, 2 km on multimode fibre.","Common between broadcast trucks and desks."],
+
+["RJ45 (Cat5e, Cat6, Cat6A)",2,"Ethernet: Dante, AES67, NDI, control, LED processors, PoE.","100 m per copper segment, including patch leads.","Use Cat6 or better for show networks. Stage boxes and LED wall runs should be shielded and on a dedicated network or VLAN."],
+["etherCON",2,"Ethernet in a ruggedised, locking XLR-size shell.","100 m, as Ethernet.","Accepts a plain RJ45 in a pinch, but loses the lock and strain relief."],
+["USB-A and USB-B",2,"Control, licence dongles, keyboards, data.","USB 2.0 ≈ 5 m, USB 3 ≈ 2–3 m passive.","Tape down licence dongles on media servers. Losing one can stop a show."],
+
+["LC duplex",3,"Fibre: 10G Ethernet, SFP video links, network backbones.","Multimode ≈ 300–550 m at 10G. Singlemode many kilometres.","Most common SFP connector. Check single or multimode, and that both ends match."],
+["SC and ST",3,"Fibre, older equipment and building infrastructure.","As LC.","SC is push-pull and square. ST is a bayonet twist."],
+["opticalCON (DUO, QUAD)",3,"Ruggedised multi-channel fibre for touring.","Singlemode or multimode, as LC.","Dust caps on, always. A spot of dirt on a fibre end can drop a link."],
+["SMPTE 311 hybrid fibre",3,"Fibre plus power for broadcast camera chains.","Up to ≈ 2 km depending on power load.","Clean with the correct tools and keep the caps on."],
+
+["DMX 5-pin XLR",4,"DMX512 lighting control, 512 channels per universe.","≈ 300 m per run, up to 32 devices before a splitter.","Terminate the last device with a 120 Ω terminator. Use proper 110–120 Ω DMX cable, not mic cable."],
+["DMX 3-pin XLR",4,"DMX512 on the cheaper fixture standard.","As 5-pin.","Not to the standard, but very common. Carry 3 to 5-pin turnarounds."],
+["Art-Net and sACN",4,"Many DMX universes over Ethernet.","As Ethernet.","How media servers and LED processors usually talk to the lighting desk. Keep universe numbering agreed in writing: Art-Net starts at 0, sACN at 1."],
+["LTC on XLR or BNC",4,"Linear timecode as an audio-style signal.","Long runs fine on balanced cable.","Keep it away from the PA. It sounds like a fax machine if it leaks."],
+["Genlock / tri-level sync on BNC",4,"Reference timing for cameras, servers and processors.","As SDI.","Black burst for SD, tri-level for HD. Lock everything to one reference."],
+
+["NEMA 5-15 / 5-20",5,"Standard 120 V outlets, 15 A or 20 A.","—","5-20 has a T-shaped neutral blade. A 5-15 plug fits a 5-20 socket, not the other way."],
+["NEMA L5-20 / L5-30",5,"Twist-lock 120 V, 20 A or 30 A.","—","Locking. Common on distro and racks."],
+["NEMA L21-30",5,"Twist-lock 3-phase 120/208 V, 30 A.","—","Common feed for video and LED distro."],
+["Cam-Lok (E1016 series)",5,"Single-pole high current feeder, up to 400 A per conductor.","—","Connect ground first, then neutral, then phases. Disconnect in reverse. Qualified electricians only."],
+["Socapex (19-pin)",5,"Six lighting circuits in one multicore.","—","Mainly lighting. Breakout tails at the bar."],
+["IEC C13 / C14",5,"Equipment power, up to 10 A (15 A in North America).","—","The kettle-lead style connector on most servers, switches and processors."],
+
+["UK BS 1363 (13 A)",6,"Standard UK mains, 230 V, fused plug.","—","Each plug has its own fuse. Check it matches the load."],
+["Schuko (CEE 7/4)",6,"Standard mainland Europe outlet, 230 V, 16 A.","—","Unfused. Adaptors to UK do not add a fuse unless built in."],
+["CEE 16 A blue (IEC 60309)",6,"Single-phase 230 V, 16 A.","—","The standard temporary power connector at UK and European venues."],
+["CEE 32 A and 63 A blue",6,"Single-phase 230 V, 32 A or 63 A.","—","Larger single-phase distro feeds."],
+["CEE red 5-pin (16, 32, 63, 125 A)",6,"Three-phase 400 V.","—","Main distro feed. Red means 400 V. Phase balance your loads."],
+["powerCON (blue in, grey out)",6,"Locking equipment power, 20 A (32 A versions exist).","—","Do not make or break under load. Blue is the power in, grey is the link out."],
+["powerCON TRUE1",6,"Locking power, rated to make and break under load.","—","Not compatible with the original blue and grey powerCON."],
+["IEC C19 / C20",6,"Equipment power, 16 A (20 A in North America).","—","Found on big servers, LED processors and PDUs."]
+];
+var $=function(id){return document.getElementById(id)};
+var q=$("q"),cat=$("cat"),list=$("list"),count=$("count"),empty=$("empty");
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+cat.innerHTML='<option value="">All areas</option>'+CATS.map(function(c,i){return'<option value="'+i+'">'+esc(c)+'</option>'}).join("");
+function render(){
+ var toks=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),c=cat.value;
+ var hits=C.filter(function(x){if(c!==""&&String(x[1])!==c)return false;var hay=(x[0]+" "+x[2]+" "+x[3]+" "+x[4]+" "+CATS[x[1]]).toLowerCase();return toks.every(function(t){return hay.indexOf(t)>-1})});
+ var html="";
+ CATS.forEach(function(name,i){
+  var g=hits.filter(function(x){return x[1]===i});if(!g.length)return;
+  html+='<section class="sec"><h2 class="disp">'+esc(name)+'</h2></section><div class="cgrid">'+g.map(function(x){
+   return '<article class="con"><h3 class="disp">'+esc(x[0])+'</h3><dl><dt>Carries</dt><dd>'+esc(x[2])+'</dd>'+(x[3]!=="—"?'<dt>Reach</dt><dd>'+esc(x[3])+'</dd>':'')+'</dl><p>'+esc(x[4])+'</p></article>';
+  }).join("")+'</div>';
+ });
+ list.innerHTML=html;
+ count.textContent="Showing "+hits.length+" of "+C.length+" connectors";
+ empty.style.display=hits.length?"none":"flex";
+}
+q.addEventListener("input",render);cat.addEventListener("change",render);
+$("clear").addEventListener("click",function(){q.value="";cat.value="";render();q.focus()});
+render();
+})();
+</script>
+<script src="js/share.js" defer></script>
+</body>
+</html>
