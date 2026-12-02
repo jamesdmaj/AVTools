@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel mask designer | AVTOOLS</title>
+<meta name="description" content="Free pixel mask designer. Draw masks with shapes, text, brush and pen, add gradients, feathering and falloff, and export PNG mattes at any resolution.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start}
+@media (max-width:1020px){.ws{grid-template-columns:minmax(0,1fr)}}
+.ws-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tbtn{width:48px;height:48px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.tbtn:hover{color:var(--text);border-color:var(--muted)}
+.tbtn[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#0F1115}
+.tbtn:disabled{opacity:.35;cursor:default}
+.tsep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.toolbar select.inp{width:auto;height:48px;font-size:15px}
+.topts{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;min-height:52px;font-size:14px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.topts .sl{flex:1 1 220px;max-width:380px}
+.topts .chk{min-height:40px}
+.stagebox{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:12px;min-height:220px;overflow:hidden}
+.stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 0 0 1px var(--line2)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{cursor:crosshair}
+#ov.sel{cursor:default}
+.penbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
+.penbar .btn2{background:var(--card)}
+.penbar .btn2.primary{background:var(--accent)}
+.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,17,21,.6);font-size:15px;z-index:3}
+.underbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.underbar .seg button{min-height:40px;padding:8px 14px}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.grp{border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.grp>h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grp>h3 small{color:var(--muted);letter-spacing:.04em;text-transform:none;font-size:12px}
+.hint{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.layers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.lyr{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px}
+.lyr.sel{border-color:var(--accent)}
+.lyr.off .nm{opacity:.45}
+.lyr .nm{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--text);font:500 14px 'Inter',system-ui,sans-serif;padding:10px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:36px;height:36px;flex:none;border-radius:6px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ib:hover{color:var(--text);background:var(--card)}
+.ib:disabled{opacity:.3;cursor:default;background:none}
+.mtag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--muted);padding:2px 6px;border:1px solid var(--line2);border-radius:4px;flex:none;text-transform:uppercase}
+.mtag.m-sub{color:var(--err);border-color:rgba(255,138,122,.5)}
+.mtag.m-int{color:var(--warn);border-color:rgba(255,200,87,.5)}
+.props{display:flex;flex-direction:column;gap:12px}
+.pf{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pf .inp,.pf select.inp{height:44px;font-size:15px}
+.pf textarea.inp{height:auto;min-height:72px;padding:10px 12px;font-family:'Inter',system-ui,sans-serif;resize:vertical;line-height:1.4}
+.prow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prow.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sl{display:flex;gap:10px;align-items:center;min-width:0}
+.sl input[type=range]{flex:1;min-width:60px;accent-color:var(--accent);height:36px;margin:0}
+.sl .inp{width:84px!important;flex:none;height:40px!important;font-size:15px!important;padding:0 8px!important}
+.seg.sm button{min-height:38px;padding:7px 12px;font-size:13px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.sub-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.curve{display:block;width:100%;height:56px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.file-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.empty{padding:18px;border:1px dashed var(--line2);border-radius:8px;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
+.status{min-height:20px;margin:0;font-size:14px;color:var(--muted)}
+.status.ok{color:var(--ok)} .status.bad{color:var(--err)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){
+  .tbtn{width:44px;height:44px}
+  .prow.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stagebox{padding:6px}
+}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Pixel masks</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Video</div>
+<h1 class="disp">Pixel mask designer</h1>
+<p class="lead">Build masks and mattes for media servers, LED walls and projection. Stack shapes, text and hand-drawn areas, then add gradients, feathering and falloff. Export a PNG at any resolution. White shows, black hides.</p>
+</section>
+
+<div class="panels">
+
+<!-- 1. Canvas -->
+<section class="panel" aria-labelledby="h-cv">
+<div>
+<h2 class="disp" id="h-cv">Canvas size</h2>
+<p class="sub">Set this to the exact raster of the layer, output or screen the mask is for.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="cvPreset">Preset</label><select id="cvPreset"></select></div>
+<div class="field"><label class="lbl mono" for="cvW">Width</label><div class="unit"><input id="cvW" type="text" inputmode="numeric" value="1920"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="cvH">Height</label><div class="unit"><input id="cvH" type="text" inputmode="numeric" value="1080"><span>px</span></div></div>
+<div class="field"><span class="lbl mono">Start from</span>
+<div class="seg" role="group" aria-label="Base colour" id="baseSeg"><button type="button" data-v="0" aria-pressed="true">Black</button><button type="button" data-v="1" aria-pressed="false">White</button></div>
+</div>
+</div>
+<label class="chk"><input type="checkbox" id="cvScale" checked> Scale existing layers when the size changes</label>
+<p class="err" id="cvErr" role="status" aria-live="polite"></p>
+<div class="readouts">
+<div class="ro hl"><span class="lbl mono">Canvas</span><b id="roSize">1920 × 1080</b><small id="roRatio">16:9</small></div>
+<div class="ro"><span class="lbl mono">Pixels</span><b id="roPx">2.07 MP</b></div>
+<div class="ro"><span class="lbl mono">Layers</span><b id="roLayers">0</b></div>
+</div>
+</section>
+
+<!-- 2. Workspace -->
+<section class="panel" aria-labelledby="h-ws">
+<div>
+<h2 class="disp" id="h-ws">Design</h2>
+<p class="sub">Pick a tool and draw on the canvas with your mouse, finger or pen. Each shape, word or drawing is its own layer you can feather, fade and combine.</p>
+</div>
+
+<div class="ws">
+<div class="ws-main">
+<div class="toolbar" role="toolbar" aria-label="Tools" id="toolbar">
+<button type="button" class="tbtn" data-tool="select" title="Select and move (V)" aria-label="Select and move"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg></button>
+<span class="tsep" aria-hidden="true"></span>
+<button type="button" class="tbtn" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="1.5"/></svg></button>
+<button type="button" class="tbtn" data-tool="ellipse" title="Ellipse (O)" aria-label="Ellipse"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg></button>
+<button type="button" class="tbtn" data-tool="poly" title="Polygon" aria-label="Polygon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8.5 6.2-3.2 9.8H6.7L3.5 9.2z"/></svg></button>
+<button type="button" class="tbtn" data-tool="star" title="Star" aria-label="Star"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+<button type="button" class="tbtn" data-tool="ring" title="Ring" aria-label="Ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></button>
+<button type="button" class="tbtn" data-tool="text" title="Text (T)" aria-label="Text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+<span class="tsep" aria-hidden="true"></span>
+<button type="button" class="tbtn" data-tool="brush" title="Brush (B)" aria-label="Brush"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-5 2-5 5 0 1.5-1 2.5-2 3 4 1 9 0 10-5"/></svg></button>
+<button type="button" class="tbtn" data-tool="eraser" title="Eraser (E)" aria-label="Eraser"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M15 4l6 6-10 10H5l-2-2z"/><path d="M9 10l6 6M11 20h10"/></svg></button>
+<button type="button" class="tbtn" data-tool="lasso" title="Freehand shape (L)" aria-label="Freehand shape"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17c-3-1-4-4-3-7 2-5 12-7 15-3 3 4-2 9-8 9-2 0-4-1-4 1 0 1.5 1 2.5 2 3"/></svg></button>
+<button type="button" class="tbtn" data-tool="pen" title="Pen: click points (P)" aria-label="Pen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 18l4-12 9 3 3 9z"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="17" cy="9" r="1.5" fill="currentColor"/><circle cx="20" cy="18" r="1.5" fill="currentColor"/></svg></button>
+<span class="tsep" aria-hidden="true"></span>
+<select class="inp" id="quick" aria-label="Add a preset layer">
+<option value="">+ Add preset</option>
+<option value="gradL">Full-frame gradient</option>
+<option value="vignette">Soft vignette</option>
+<option value="blendL">Edge blend, left</option>
+<option value="blendR">Edge blend, right</option>
+<option value="blendT">Edge blend, top</option>
+<option value="blendB">Edge blend, bottom</option>
+<option value="corners">Rounded corners</option>
+<option value="spot">Soft spotlight</option>
+<option value="border">Feathered border</option>
+</select>
+</div>
+
+<div class="topts" id="topts" aria-live="polite"></div>
+
+<div class="stagebox" id="stagebox">
+<div class="stage" id="stage">
+<canvas id="pv" aria-hidden="true"></canvas>
+<canvas id="ov" role="img" aria-label="Mask canvas. Use the tools above to draw."></canvas>
+</div>
+<div class="penbar" id="penbar" hidden>
+<button type="button" class="btn2" id="penCancel">Cancel</button>
+<button type="button" class="btn2 primary" id="penDone">Finish shape</button>
+</div>
+<div class="busy" id="busy" hidden>Rendering…</div>
+</div>
+
+<div class="underbar">
+<div class="seg sm" role="group" aria-label="Preview" id="viewSeg">
+<button type="button" data-v="mask" aria-pressed="true">Mask</button>
+<button type="button" data-v="overlay" aria-pressed="false">Overlay</button>
+<button type="button" data-v="alpha" aria-pressed="false">Alpha</button>
+</div>
+<div class="actions">
+<label class="chk"><input type="checkbox" id="invert"> Invert</label>
+<button type="button" class="tbtn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+<button type="button" class="tbtn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+</div>
+</div>
+</div>
+
+<div class="side">
+<div class="grp">
+<h3>Layers <small id="layerHint">Top layer first</small></h3>
+<ul class="layers" id="layers"></ul>
+</div>
+<div class="grp" id="propsBox">
+<h3 id="propsTitle">Layer settings</h3>
+<div class="props" id="props"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3. Reference -->
+<section class="panel" aria-labelledby="h-ref">
+<div>
+<h2 class="disp" id="h-ref">Reference image</h2>
+<p class="sub">Load a screenshot, pixel map or still of your content and draw the mask over it in Overlay view. It's only a guide and is never exported.</p>
+</div>
+<div class="row">
+<div class="field"><span class="lbl mono">Image</span><div class="actions"><span class="btn2 file-btn">Choose image<input type="file" id="refFile" accept="image/*" aria-label="Choose reference image"></span><button type="button" class="btn2" id="refClear" hidden>Remove</button></div></div>
+<div class="field"><label class="lbl mono" for="refFit">Fit</label><select id="refFit"><option value="stretch">Stretch to canvas</option><option value="contain">Fit inside</option><option value="cover">Fill and crop</option></select></div>
+<div class="field"><label class="lbl mono" for="tintCol">Hidden area colour</label><select id="tintCol"><option value="255,64,48">Red</option><option value="0,0,0">Black</option><option value="40,120,255">Blue</option><option value="61,220,132">Green</option></select></div>
+<div class="field"><label class="lbl mono" for="tintOp">Hidden area strength</label><div class="sl"><input type="range" id="tintOp" min="10" max="100" value="65" aria-label="Hidden area strength"><span class="mono" id="tintOpV" style="width:44px;text-align:right">65%</span></div></div>
+</div>
+</section>
+
+<!-- 4. Export -->
+<section class="panel" aria-labelledby="h-ex">
+<div>
+<h2 class="disp" id="h-ex">Export</h2>
+<p class="sub">Renders at the full canvas size, pixel for pixel. Nothing is uploaded.</p>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="exName">File name</label><input id="exName" type="text" value="mask_1920x1080" style="font-family:'Inter',system-ui,sans-serif;font-size:16px"></div>
+<div class="field" style="flex:2 1 300px"><label class="lbl mono" for="exFmt">Format</label><select id="exFmt">
+<option value="luma">PNG: luma matte (white shows, black hides)</option>
+<option value="alpha">PNG: white with transparency (alpha matte)</option>
+<option value="overlay">PNG: black overlay with transparency (sits on top of content)</option>
+<option value="jpg">JPEG: luma matte</option>
+</select></div>
+</div>
+<div class="actions">
+<button type="button" class="btn2 primary" id="exGo">Download mask</button>
+<button type="button" class="btn2" id="exShare">Share file</button>
+<span class="tsep" aria-hidden="true"></span>
+<button type="button" class="btn2" id="pjSave">Save project</button>
+<span class="btn2 file-btn">Open project<input type="file" id="pjOpen" accept=".json,application/json" aria-label="Open project"></span>
+<button type="button" class="btn2" id="pjClear">Clear all</button>
+</div>
+<p class="status" id="exStatus" role="status" aria-live="polite"></p>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3>Which format?</h3><p>Use a luma matte where the server reads brightness (disguise, Resolume, Millumin and most mask slots). Use the alpha PNG where a layer expects transparency, and the black overlay when there's no mask input at all: put it on the top layer and it hides everything under the black.</p></div>
+<div class="note-card"><h3>Feather and falloff</h3><p>Feather softens a layer's edge. Centred spreads the soft edge both ways, Inside keeps it within the shape, Outside grows it beyond. The curve sets how the edge fades: Edge blend (γ 2.2) is a good start for projector overlaps.</p></div>
+<div class="note-card"><h3>Combining layers</h3><p>Add reveals more, Subtract cuts holes, and Intersect keeps only where the layer overlaps what's below. Your work saves in this browser automatically. Save a project file to move it to another machine.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Always check masks on the real output before the show.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script src="js/mask.js"></script>
+<script src="js/share.js" defer></script>
+</body>
+</html>
