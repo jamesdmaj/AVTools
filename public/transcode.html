@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcode and convert | AVTOOLS</title>
+<meta name="description" content="Free in-browser transcoder. Convert video to ProRes, DNxHR or web MP4, NotchLC to ProRes, WAV to black video, and resize or convert images. Files never leave your device.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+.drop{position:relative;border:1.5px dashed var(--line2);border-radius:12px;background:var(--bg);padding:clamp(24px,5vw,40px) 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:#14171D}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop b{font-size:18px}
+.drop span{font-size:14px;color:var(--muted);line-height:1.5}
+.drop svg{display:block}
+.bar{height:10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.bar.ind i{width:30%!important;animation:slide 1.2s linear infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.cmd{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+details.log summary{cursor:pointer;font-size:14px;color:var(--muted);padding:6px 0;min-height:32px}
+details.log pre{max-height:240px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.result{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--bg);border:1px solid rgba(61,220,132,.5);border-radius:10px;padding:14px 16px}
+.result .meta{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.result .meta b{font-size:16px;overflow-wrap:anywhere}
+.result .meta small{color:var(--muted);font-size:13px}
+a.btn2{display:inline-flex;align-items:center;justify-content:center}
+a.btn2.primary:hover{color:#0F1115}
+.imglist{display:flex;flex-direction:column;gap:8px}
+.imgrow{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.imgrow img{width:56px;height:56px;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(#20242c 0 25%,#171a21 0 50%) 0 0/12px 12px;flex:0 0 56px}
+.imgrow .meta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.imgrow .meta b{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imgrow .meta small{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.imgrow .x{background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
+.imgrow .x:hover{color:var(--accent)}
+.imgrow a.dl{font-size:14px;font-weight:600;color:var(--accent);padding:10px 4px;white-space:nowrap}
+.range{display:flex;align-items:center;gap:12px;height:48px}
+.range input{flex:1;accent-color:var(--accent)}
+.range output{font-family:'JetBrains Mono',monospace;min-width:44px;text-align:right}
+.tabbar{padding-top:28px}
+.btn2:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Transcode</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Video</div>
+<h1 class="disp">Transcode and convert</h1>
+<p class="lead">Convert video to ProRes, DNxHR or a web MP4, turn NotchLC into ProRes, put a WAV under black video, and resize or convert images. Everything runs in your browser, so your files never leave your device.</p>
+</section>
+
+<div class="tabbar">
+<div class="seg" role="group" aria-label="Choose what to convert">
+<button type="button" data-tab="av" aria-pressed="true">Video and audio</button>
+<button type="button" data-tab="img" aria-pressed="false">Images</button>
+</div>
+</div>
+
+<div class="panels">
+
+<!-- VIDEO AND AUDIO -->
+<section class="panel" id="tab-av" aria-labelledby="h-av">
+<div>
+<h2 class="disp" id="h-av">Video and audio</h2>
+<p class="sub">Drop in a video, a NotchLC file or an audio file. The converter (about 31 MB) downloads the first time you use it, then your browser keeps it.</p>
+</div>
+
+<label class="drop" id="avDrop">
+<input type="file" id="avFile" accept="video/*,audio/*,.mov,.mxf,.mkv,.avi,.wav,.aif,.aiff,.flac">
+<svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="2"/><path d="M13 12l6 4-6 4z"/></svg>
+<b>Drop a file here or tap to choose</b>
+<span>MOV, MP4, MXF, MKV, AVI, NotchLC, WAV, AIFF, MP3 and more</span>
+</label>
+
+<div id="avInfo" hidden>
+<div class="readouts">
+<div class="ro"><span class="lbl mono">File</span><b id="iName" style="font-size:16px">-</b><small id="iSize"></small></div>
+<div class="ro"><span class="lbl mono">Duration</span><b id="iDur">-</b></div>
+<div class="ro"><span class="lbl mono">Video</span><b id="iVid" style="font-size:16px">-</b><small id="iVidSub"></small></div>
+<div class="ro"><span class="lbl mono">Audio</span><b id="iAud" style="font-size:16px">-</b><small id="iAudSub"></small></div>
+</div>
+</div>
+
+<div class="row">
+<div class="field" style="flex-basis:300px"><label class="lbl mono" for="preset">Convert to</label><select id="preset"></select></div>
+<div class="field"><label class="lbl mono" for="vres">Resolution</label><select id="vres"></select></div>
+<div class="field"><label class="lbl mono" for="vfps">Frame rate</label><select id="vfps"></select></div>
+<div class="field"><label class="lbl mono" for="vaud">Audio</label><select id="vaud"><option value="keep">Keep audio</option><option value="none">Remove audio</option></select></div>
+</div>
+<p class="sub" id="presetNote" style="margin:-6px 0 0"></p>
+
+<div class="actions">
+<button type="button" class="btn2 primary" id="avGo" disabled>Choose a file first</button>
+<button type="button" class="btn2" id="avCancel" hidden>Cancel</button>
+</div>
+
+<div id="avProg" hidden style="display:flex;flex-direction:column;gap:8px">
+<div class="bar" id="avBar"><i></i></div>
+<div class="status"><span id="avStat" role="status" aria-live="polite">Starting</span><span class="mono" id="avTime"></span></div>
+</div>
+<p class="err" id="avErr" role="alert"></p>
+
+<div id="avResult" hidden></div>
+
+<div>
+<span class="lbl mono">Equivalent desktop command</span>
+<pre class="cmd mono" id="avCmd" style="margin-top:6px">Choose a file to see the FFmpeg command.</pre>
+<div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="avCopy">Copy command</button><span class="note" id="avCopyMsg"></span></div>
+</div>
+
+<details class="log"><summary>Converter log</summary><pre class="mono" id="avLog"></pre></details>
+</section>
+
+<!-- IMAGES -->
+<section class="panel" id="tab-img" aria-labelledby="h-img" hidden>
+<div>
+<h2 class="disp" id="h-img">Images</h2>
+<p class="sub">Convert and resize one image or a whole batch. This uses your browser's own image engine, so it's quick and doesn't need the video converter.</p>
+</div>
+
+<label class="drop" id="imgDrop">
+<input type="file" id="imgFile" accept="image/*" multiple>
+<svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="2"/><circle cx="11" cy="12" r="2.5"/><path d="M3 23l8-7 6 5 4-3 8 6"/></svg>
+<b>Drop images here or tap to choose</b>
+<span>PNG, JPEG, WebP, AVIF, GIF, BMP and SVG. Pick as many as you like.</span>
+</label>
+
+<div class="row">
+<div class="field"><label class="lbl mono" for="ifmt">Format</label><select id="ifmt"></select></div>
+<div class="field" style="flex-basis:260px"><label class="lbl mono" for="isize">Size</label><select id="isize"></select></div>
+<div class="field"><label class="lbl mono" for="ifit">Fit</label><select id="ifit">
+<option value="contain">Fit inside, fill the gaps</option>
+<option value="cover">Fill the frame, crop the edges</option>
+<option value="stretch">Stretch to fit</option>
+<option value="scale">Fit inside, no padding</option>
+</select></div>
+</div>
+<div class="row" id="iCustomRow" hidden>
+<div class="field"><label class="lbl mono" for="iw">Width</label><div class="unit"><input id="iw" type="text" inputmode="numeric" value="1920"><span>px</span></div></div>
+<div class="field"><label class="lbl mono" for="ih">Height</label><div class="unit"><input id="ih" type="text" inputmode="numeric" value="1080"><span>px</span></div></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="ibg">Fill colour</label><select id="ibg"><option value="#000000">Black</option><option value="#ffffff">White</option><option value="transparent">Transparent (PNG, WebP, AVIF)</option></select></div>
+<div class="field"><label class="lbl mono" for="iq">Quality</label><div class="range"><input type="range" id="iq" min="40" max="100" value="90"><output id="iqOut" for="iq">90</output></div></div>
+</div>
+<p class="err" id="imgErr" role="alert"></p>
+
+<div class="imglist" id="imgList"></div>
+
+<div class="actions">
+<button type="button" class="btn2 primary" id="imgGo" disabled>Add images first</button>
+<button type="button" class="btn2" id="imgZip" hidden>Download all as ZIP</button>
+<button type="button" class="btn2" id="imgClear" hidden>Clear list</button>
+</div>
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Your files stay with you</h3><p>Nothing is uploaded. Conversion runs on your own computer or phone using FFmpeg compiled for the browser, and the finished file downloads straight from the page.</p></div>
+<div class="note-card"><h3 class="disp">Making NotchLC files</h3><p>This tool can read NotchLC and turn it into ProRes, DNxHR or MP4, but it can't create NotchLC. FFmpeg has no NotchLC encoder. To export NotchLC, use Notch's free plugin for Adobe Media Encoder, Premiere or After Effects, or Notch itself.</p></div>
+<div class="note-card"><h3 class="disp">Speed and size limits</h3><p>Browser conversion is several times slower than desktop FFmpeg, and files over about 2 GB may not load. For long or 4K jobs, copy the command shown and run it with FFmpeg on your computer. Rewrap presets don't re-encode, so they're nearly instant.</p></div>
+<div class="note-card"><h3 class="disp">WAV to black video</h3><p>Drop in an audio file and choose a black video preset. You get a black picture at the resolution and frame rate you pick, with the audio underneath, which is handy for media servers and playback systems that only take video files.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Powered by <a href="https://ffmpeg.org" style="color:var(--muted);text-decoration:underline">FFmpeg</a> and <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" style="color:var(--muted);text-decoration:underline">ffmpeg.wasm</a> (LGPL/GPL, includes x264).</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script src="js/transcode.js"></script>
+</body>
+</html>
