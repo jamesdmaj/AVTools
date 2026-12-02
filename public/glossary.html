@@ -129,7 +129,7 @@ footer.foot .links a:hover{color:var(--accent)}
 
 <script>
 (function(){
-var V="Video",A="Audio",D="Display",S="Signal & Cables",N="Networking",L="Lighting",M="Media Servers",P="Live Production",G="Staging & Power";
+var V="Video",A="Audio",D="Display",S="Signal & Cables",N="Networking",L="Lighting",M="Media Servers",P="Live Production",G="Staging & Power",R="Rigging";
 var T=[
 /* VIDEO */
 ["Aspect ratio",V,"The relationship between an image's width and height, written as two numbers such as 16:9 or 4:3."],
@@ -404,10 +404,69 @@ var T=[
 ["Walk-in loop",P,"Content played while the audience arrives, before the show starts."],
 ["Standby",P,"A warning given just before a cue so the operator is ready to trigger it."],
 ["Streaming",P,"Sending live video over the internet so viewers can watch in real time."],
+/* RIGGING */
+["Rigging",R,"The equipment and methods used to safely suspend loads above a stage or audience."],
+["Truss",R,"A rigid framework, usually aluminium, used to hang lights, speakers and screens."],
+["Spigot truss",R,"Truss that joins sections with conical couplers and pins, so it goes together quickly without bolts. The alternative is bolt-together truss."],
+["Chain hoist (chain motor, motor)",R,"An electric motor that lifts and lowers truss or equipment on a chain. Riggers usually just call them motors."],
+["Chain fall (chain block)",R,"A hand-operated chain hoist. You pull a loop of hand chain to lift or lower the load."],
+["Come-along (lever hoist)",R,"A hand-operated lever hoist used to lift, pull or tension a load over short distances."],
+["Pickle (pendant, banana)",R,"The hand-held push-button controller used to run a chain motor up and down."],
+["Shackle (clevis, D-ring, bow shackle, Crosby)",R,"A U-shaped metal connector closed with a pin or bolt, used to join slings, hoists and hardware. Crosby is a well-known maker, so the name is often used for any shackle."],
+["Crosby (wire rope clip)",R,"Also used for a wire rope clip, the saddle and U-bolt device that clamps the end of a wire rope into a loop. Which one is meant depends on who says it."],
+["Mouse (mousing)",R,"A safety latch on a hook, or wire or tape wrapped round a shackle pin to stop it working loose. Also called a catch or flapper."],
+["Master link (pear link, oblong, ring)",R,"The large link at the top of a sling assembly that goes on the hook of a hoist or crane."],
+["Sling",R,"A strap, rope or cable used to attach a load to a lifting point. Types include wire rope, chain and synthetic."],
+["Spanset (round sling)",R,"A soft, endless fabric sling, widely called a spanset after one brand. Often used to wrap truss or beams."],
+["Web sling (strap, nylon, softie, belt)",R,"A flat or endless synthetic sling made of woven webbing."],
+["Steel (wire rope sling)",R,"A sling made from wire rope. Riggers often just call them steels."],
+["Grommet",R,"An endless wire rope sling formed as a continuous loop."],
+["Stinger",R,"A single-leg wire rope sling with a master link at one end and a hook or shackle at the other."],
+["Choker",R,"A hitch where a sling wraps around the load and passes through its own eye, tightening as the load is lifted."],
+["Basket hitch",R,"A sling passed under the load with both ends going up to the lifting point."],
+["Bridle",R,"Two or more lines running from different points to a single point, holding a load in position and sharing its weight."],
+["Softener",R,"A pad or sleeve that protects a sling from sharp edges or rubbing against a surface."],
+["Soft eye / hard eye",R,"A soft eye is a loop in a rope or sling. A hard eye has a metal thimble inside to protect against wear."],
+["Thimble",R,"A grooved metal insert placed inside a rope eye to protect it from kinking and wear."],
+["Swage (crimp, Nicopress)",R,"A metal sleeve squeezed onto wire rope with a press tool to make a permanent loop or termination."],
+["Pork chop (wire rope grip)",R,"A slang name for a wire rope grip, a device that bites onto a rope so it can be pulled or held under tension. Also called a rope dog or Haven grip."],
+["Wedge socket (becket)",R,"A fitting where wire rope is looped around a wedge to form an end termination that can be attached to equipment."],
+["Headache ball",R,"The heavy overhaul ball attached to a crane hook that keeps the hook line tight."],
+["Carabiner (biner, crab)",R,"A clip with a spring gate for quick connections. Only use ones rated for the load."],
+["Hoist ring (lift ring, load ring)",R,"A swivelling bolt-on lifting eye that bolts into a threaded hole in equipment."],
+["Eye bolt",R,"A bolt with a loop at one end for attaching lifting equipment. Pulling at an angle reduces its rated load."],
+["Beam clamp (girder clamp)",R,"A clamp that grips the flange of a steel I-beam, giving a rigging point without drilling or welding."],
+["Hook clamp (G-clamp, C-clamp)",R,"A clamp that attaches a light or other item to a pipe or truss tube."],
+["Cheeseborough (cheeseboro)",R,"A heavy-duty right-angle clamp that joins two pipes or tubes together. Often shortened to cheeseboro."],
+["Half coupler (scaff clamp)",R,"A single-sided scaffold clamp that fits around a tube and provides a fixing point for other hardware."],
+["Safety bond (safety cable)",R,"A secondary wire or cable that stops a fixture or object from falling if its main attachment fails."],
+["Pick (pick point, rigging point)",R,"A point in a building or structure that is rated to take a load and where rigging is attached."],
+["Working load limit (WLL)",R,"The greatest load a piece of rigging equipment is rated to carry in normal use. Older documents call it safe working load (SWL)."],
+["Safety factor (design factor)",R,"The ratio between the load at which a component would break and the load it is rated to carry."],
+["Dead hung",R,"An object suspended in a fixed position that is not meant to move, as opposed to being raised or lowered by a motor or fly system."],
+["Dead end (bitter end)",R,"The end of a rope that is not carrying load, or the very end of a line."],
+["Fly",R,"To raise or lower scenery or equipment using a rigging system."],
+["Trim (trim height)",R,"The height of a truss, batten or other piece of hanging gear from the floor. To trim is to set it to the right height."],
+["Trim chain",R,"A chain used to connect a lift line to a batten and adjust its height relative to others."],
+["Breasting",R,"Moving a suspended object sideways."],
+["Batten (pipe)",R,"A horizontal pipe, often steel, that is hung in a theatre to carry lights, scenery or curtains. Crews often just call it the pipe."],
+["Line set",R,"A batten with all the lift lines, blocks and controls that make it move."],
+["Lift line",R,"The rope or cable that supports a batten or load and runs through pulleys to the operating system."],
+["Hand line (operating line)",R,"The rope the operator pulls to raise or lower a counterweighted line set."],
+["Loft block / head block",R,"Pulleys in the roof of the stage house that guide lift lines. The head block sits at the top, nearest the arbor, and carries the full load."],
+["Counterweight (brick, pig, weight)",R,"A weight loaded into an arbor to balance the load on a line set. Stage crews call them bricks or pigs."],
+["Arbor",R,"The carriage that holds the counterweight bricks and travels up and down as the batten moves."],
+["Rope lock",R,"A lever on the locking rail that holds a balanced line set in place."],
+["Locking rail",R,"The rail that holds the rope locks for a bank of counterweight line sets."],
+["Bull line",R,"A line used to lift or control a line set that is out of balance."],
+["Gridiron (grid)",R,"The structure above the stage where pulleys and rigging hardware are mounted."],
+["Fly loft (fly tower, flies)",R,"The space above a stage where scenery and equipment are raised out of the audience's view."],
+["Hemp house",R,"A venue with a simple rigging system that uses ropes and sandbags instead of counterweights."],
+["Bull rigging",R,"Rigging by hand with chain falls, come-alongs and winches when a crane or motors cannot be used."],
+["Up-rigger / ground rigger",R,"An up-rigger works at height to attach hardware and motors. A ground rigger works on the floor, preparing equipment and running chain."],
+["ETCP rigger",R,"A rigger certified under the Entertainment Technician Certification Program."],
+["Reflected ceiling plan",R,"A drawing looking up at a venue's ceiling that shows where rigging points and structure are."],
 /* STAGING & POWER */
-["Truss",G,"A rigid framework, usually aluminium, used to hang lights, speakers and screens."],
-["Rigging",G,"The equipment and methods used to safely suspend loads above a stage or audience."],
-["Chain hoist (motor)",G,"An electric motor that lifts and lowers truss or equipment on a chain."],
 ["Riser",G,"A raised platform on a stage, used for performers or equipment."],
 ["Cyc (cyclorama)",G,"A large smooth backdrop at the rear of a stage, often lit to create colour washes."],
 ["Scrim (gauze)",G,"A fabric that looks solid when lit from the front and transparent when lit from behind."],
@@ -427,7 +486,7 @@ var T=[
 ];
 
 var catSel=document.getElementById("cat"),sortSel=document.getElementById("sort"),q=document.getElementById("q"),grid=document.getElementById("grid"),count=document.getElementById("count"),empty=document.getElementById("empty");
-var cats=[V,A,D,S,N,L,M,P,G];
+var cats=[V,A,D,S,N,L,M,P,R,G];
 var all=document.createElement("option");all.value="";all.textContent="All categories ("+T.length+")";catSel.appendChild(all);
 cats.forEach(function(c){var n=T.filter(function(t){return t[1]===c}).length;var o=document.createElement("option");o.value=c;o.textContent=c+" ("+n+")";catSel.appendChild(o)});
 
