@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF editor | AVTOOLS</title>
+<meta name="description" content="Free in-browser PDF editor. Edit existing text, add text, drawings, shapes, images and signatures, fill forms, reorder, rotate, merge and delete pages, then export. Files never leave your device.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+.drop{position:relative;border:1.5px dashed var(--line2);border-radius:12px;background:var(--bg);padding:clamp(28px,6vw,56px) 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:#14171D}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop b{font-size:18px}
+.drop span{font-size:14px;color:var(--muted);line-height:1.5}
+.startrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tbtn{width:44px;height:44px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;position:relative}
+.tbtn:hover{color:var(--text);border-color:var(--muted)}
+.tbtn[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#0F1115}
+.tbtn:disabled{opacity:.35;cursor:default}
+.tsep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.tgrow{flex:1 1 auto}
+.tools{display:contents}
+.zoomv{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);min-width:48px;text-align:center}
+.file-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.btn2.sm{min-height:44px;padding:8px 14px;font-size:14px}
+
+.topts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-height:56px;font-size:14px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.topts label{display:flex;align-items:center;gap:8px}
+.topts select.inp,.topts input.inp{height:40px;font-size:14px;width:auto;padding:0 10px}
+.topts input[type=number].inp{width:72px}
+.topts input[type=color]{width:40px;height:36px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);padding:2px;cursor:pointer}
+.topts input[type=range]{width:110px;accent-color:var(--accent)}
+.topts .tb2{min-height:40px;padding:6px 12px;font-size:14px}
+.topts .hint{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.tgl{min-width:40px;height:40px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer;font:600 15px 'Inter',sans-serif}
+.tgl[aria-pressed="true"]{background:var(--text);color:#0F1115;border-color:var(--text)}
+
+.ws{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;min-height:0}
+.thumbs{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:78vh}
+.th{position:relative;border:2px solid transparent;border-radius:6px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg)}
+.th.cur{border-color:var(--accent)}
+.th.dragover{box-shadow:0 -3px 0 var(--accent)}
+.th canvas{display:block;max-width:100%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.th small{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.th .tsel{position:absolute;top:8px;left:8px;width:20px;height:20px;accent-color:var(--accent);margin:0}
+.viewer{position:relative;background:#262A33;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:78vh;min-height:360px;padding:16px 12px 40px;display:flex;flex-direction:column;align-items:safe center;gap:6px;overscroll-behavior:contain}
+.pbar{display:flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-top:14px}
+.pbar:first-child{margin-top:0}
+.pbar .ib{width:34px;height:34px;border-radius:6px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pbar .ib:hover{color:var(--text);background:var(--card)}
+.pbar .ib:disabled{opacity:.3;cursor:default;background:none}
+.pg{position:relative;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5);flex:none}
+.pg canvas.r{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.ov.t-add,.ov.t-draw,.ov.t-rect,.ov.t-ellipse,.ov.t-line,.ov.t-arrow,.ov.t-hl,.ov.t-white,.ov.t-redact,.ov.t-image,.ov.t-sign{cursor:crosshair}
+.ov.t-add{cursor:text}
+.ob{position:absolute;transform-origin:0 0;box-sizing:border-box}
+.ov.t-select .ob{cursor:move}
+.ob.sel{outline:1.5px solid #2F7CF6;outline-offset:1px}
+.ob.txt{white-space:pre;line-height:1.2;outline-offset:2px;padding:0;margin:0}
+.ob.txt[contenteditable="true"]{cursor:text;outline:1.5px dashed #2F7CF6;min-width:8px}
+.ob.img img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.ob.hl{mix-blend-mode:multiply}
+.ob svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ob.path{pointer-events:none}
+.ob.path svg *{pointer-events:stroke}
+.ov.t-select .ob.path svg *{cursor:move}
+.hd{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:1.5px solid #2F7CF6;border-radius:3px;z-index:5;touch-action:none}
+.hd.nwse{cursor:nwse-resize}.hd.nesw{cursor:nesw-resize}
+.thit{position:absolute;transform-origin:0 0;border:1px dashed rgba(47,124,246,.55);background:rgba(47,124,246,.06);cursor:text;box-sizing:border-box}
+.thit:hover{background:rgba(47,124,246,.18);border-style:solid}
+.fld{position:absolute;box-sizing:border-box;background:rgba(214,229,255,.65);border:1px solid rgba(47,124,246,.6);color:#000;font:13px Arial,Helvetica,sans-serif;padding:0 3px;margin:0;border-radius:2px}
+.fld:focus{outline:2px solid #2F7CF6;background:rgba(214,229,255,.9)}
+input.fld[type=checkbox],input.fld[type=radio]{accent-color:#2F7CF6;padding:0;background:none;border:0;margin:0}
+select.fld{padding:0}
+textarea.fld{resize:none;line-height:1.2}
+.rubber{position:absolute;border:1.5px dashed #2F7CF6;background:rgba(47,124,246,.08);pointer-events:none}
+.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,17,21,.6);font-size:15px;z-index:20;border-radius:10px;color:var(--text)}
+.status{min-height:20px;margin:0;font-size:14px;color:var(--muted);flex:1 1 240px}
+.underbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.zoombar{display:flex;align-items:center;gap:6px}
+.status.ok{color:var(--ok)} .status.bad{color:var(--err)}
+
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line2);border-radius:12px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(5,6,8,.7)}
+.dlg{padding:clamp(18px,4vw,26px);display:flex;flex-direction:column;gap:16px}
+.dlg h2{margin:0;font-size:22px}
+.dlg .row{gap:12px}
+.dlg .chk{display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer;line-height:1.4}
+.dlg .chk input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:1px 0 0}
+.dlg .chk small{display:block;color:var(--muted);font-size:13px}
+.dlg .actions{justify-content:flex-end}
+.sigpad{display:block;width:100%;height:200px;background:#fff;border-radius:8px;touch-action:none;cursor:crosshair}
+.sigopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.sigopts input[type=color]{width:40px;height:36px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);padding:2px}
+.menu{position:absolute;z-index:30;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:6px 0;box-shadow:0 12px 32px rgba(0,0,0,.5);min-width:220px}
+.menu button,.menu label{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:500 15px 'Inter',sans-serif;padding:11px 16px;cursor:pointer;position:relative}
+.menu button:hover,.menu label:hover{background:var(--bg2)}
+.menu input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:820px){
+  .ws{grid-template-columns:1fr}
+  .thumbs{display:none}
+  .ws.showthumbs .thumbs{display:flex;flex-direction:row;overflow-x:auto;max-height:none}
+  .ws.showthumbs .th{flex:0 0 110px}
+  .viewer{max-height:72vh;padding:12px 6px 32px}
+  .toolbar .tools{display:flex;order:5;flex:1 0 100%;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .toolbar .tools .tsep:first-child{display:none}
+  .pbar{gap:0}.pbar span{white-space:nowrap;margin-right:4px}.pbar .ib{width:32px;height:34px}
+}
+@media (min-width:821px){#thumbTgl{display:none}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>PDF editor</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Documents</div>
+<h1 class="disp">PDF editor</h1>
+<p class="lead">Open a PDF and edit it: change existing text, add text, drawings, shapes, highlights, images and signatures, fill in forms, and rotate, reorder, merge or delete pages. Then export a new PDF. Everything runs in your browser, so your files never leave your device.</p>
+</section>
+
+<div class="panels">
+<section class="panel" aria-labelledby="h-doc">
+
+<div id="start">
+<label class="drop" id="drop">
+<input type="file" id="openIn" accept="application/pdf,.pdf" multiple aria-label="Open PDF files">
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4h14l8 8v24H10z"/><path d="M24 4v8h8M20 30V18M15 23l5-5 5 5"/></svg>
+<b id="h-doc">Drop a PDF here or tap to choose</b>
+<span>Pick several to merge them into one document.</span>
+</label>
+<div class="startrow" style="margin-top:14px">
+<button type="button" class="btn2" id="blankBtn">Start with a blank page</button>
+</div>
+</div>
+
+<div id="editor" hidden>
+<div class="toolbar" role="toolbar" aria-label="PDF tools">
+<label class="btn2 sm file-btn" title="Open a different PDF">Open<input type="file" id="openIn2" accept="application/pdf,.pdf" multiple aria-label="Open PDF files"></label>
+<button type="button" class="btn2 sm" id="insBtn" aria-haspopup="true" aria-expanded="false">Insert ▾</button>
+<span class="tools" role="group" aria-label="Editing tools">
+<span class="tsep" aria-hidden="true"></span>
+<button type="button" class="tbtn" data-tool="select" aria-pressed="true" title="Select and move (V)" aria-label="Select and move"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4 2l11 8-5 1 3 6-2 1-3-6-4 3z"/></svg></button>
+<button type="button" class="tbtn" data-tool="edit" aria-pressed="false" title="Edit existing text (E)" aria-label="Edit existing text"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5V3h10v2M8 3v12M6 15h4"/><path d="M12 17l1-3 5-5 2 2-5 5z"/></svg></button>
+<button type="button" class="tbtn" data-tool="add" aria-pressed="false" title="Add text (T)" aria-label="Add text"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 5V3h12v2M10 3v14M7 17h6"/></svg></button>
+<button type="button" class="tbtn" data-tool="draw" aria-pressed="false" title="Draw (D)" aria-label="Draw freehand"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3-6 5 2 8-3s4-6 6-7"/><path d="M3 18h14"/></svg></button>
+<button type="button" class="tbtn" data-tool="hl" aria-pressed="false" title="Highlight (H)" aria-label="Highlight"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="2" y="7" width="16" height="7" rx="1" fill="currentColor" fill-opacity=".3"/><path d="M5 10.5h10"/></svg></button>
+<button type="button" class="tbtn" data-tool="rect" aria-pressed="false" title="Rectangle (R)" aria-label="Rectangle"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="14" height="10" rx="1"/></svg></button>
+<button type="button" class="tbtn" data-tool="ellipse" aria-pressed="false" title="Ellipse (O)" aria-label="Ellipse"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><ellipse cx="10" cy="10" rx="7" ry="5.5"/></svg></button>
+<button type="button" class="tbtn" data-tool="line" aria-pressed="false" title="Line (L)" aria-label="Line"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 16L16 4"/></svg></button>
+<button type="button" class="tbtn" data-tool="arrow" aria-pressed="false" title="Arrow (A)" aria-label="Arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L16 4M9 4h7v7"/></svg></button>
+<button type="button" class="tbtn" data-tool="white" aria-pressed="false" title="Whiteout (W)" aria-label="Whiteout"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3" y="5" width="14" height="10" rx="1" stroke-dasharray="2 2"/><path d="M6 12l3-4 2 3 1-1 2 2" stroke-width="1.25"/></svg></button>
+<button type="button" class="tbtn" data-tool="redact" aria-pressed="false" title="Redact box" aria-label="Redact box"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="7" width="14" height="6" fill="currentColor"/><path d="M3 4h8M3 16h11" stroke-linecap="round"/></svg></button>
+<button type="button" class="tbtn" data-tool="image" aria-pressed="false" title="Image" aria-label="Add image"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 15l5-4 3 2 3-3 3.5 3"/></svg></button>
+<button type="button" class="tbtn" data-tool="sign" aria-pressed="false" title="Signature (S)" aria-label="Add signature"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c2-1 3-7 5-7s0 7 2 7 2-4 3-4 1 3 2 3 2-1 4-2"/><path d="M2 17.5h16"/></svg></button>
+<span class="tsep" aria-hidden="true"></span>
+<button type="button" class="tbtn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h9a5 5 0 010 10H8"/></svg></button>
+<button type="button" class="tbtn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l4 4-4 4"/><path d="M17 8H8a5 5 0 000 10h4"/></svg></button>
+
+</span>
+<span class="tgrow"></span>
+<button type="button" class="btn2 primary sm" id="exportBtn">Export PDF</button>
+</div>
+
+<div class="topts" id="topts" aria-live="polite"></div>
+
+<div class="ws" id="ws">
+<aside class="thumbs" id="thumbs" aria-label="Pages"></aside>
+<div class="viewer" id="viewer" tabindex="-1"></div>
+</div>
+<div class="underbar">
+<div class="zoombar"><button type="button" class="tbtn" id="zOut" title="Zoom out" aria-label="Zoom out"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M6 9h6M13.5 13.5L18 18"/></svg></button>
+<span class="zoomv" id="zoomV" aria-live="polite">100%</span>
+<button type="button" class="tbtn" id="zIn" title="Zoom in" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M6 9h6M9 6v6M13.5 13.5L18 18"/></svg></button>
+<button type="button" class="tbtn" id="zFit" title="Fit width" aria-label="Fit page width"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h16M5 7l-3 3 3 3M15 7l3 3-3 3"/></svg></button>
+<button type="button" class="tbtn" id="thumbTgl" title="Show pages" aria-label="Show page thumbnails" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg></button>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</div>
+</div>
+
+</section>
+
+<section class="notes" aria-label="Notes">
+<div class="note-card"><h3 class="disp">Private by design</h3><p>Your PDF is opened, edited and saved entirely inside this browser tab. Nothing is uploaded, so it's safe for riders, contracts and crew lists.</p></div>
+<div class="note-card"><h3 class="disp">Editing existing text</h3><p>Pick the edit text tool and click any line. The original is covered and your new text is placed on top using the closest standard font, so it can look slightly different from the original typeface. Scanned PDFs are images, so their text can't be edited this way. Cover it with whiteout and add new text instead.</p></div>
+<div class="note-card"><h3 class="disp">Whiteout and redaction</h3><p>Whiteout and redact boxes cover content but the original text is still inside the file. To remove it properly, turn on "Flatten pages to images" when you export. That makes every page a picture, so text can no longer be selected or copied.</p></div>
+<div class="note-card"><h3 class="disp">Shortcuts</h3><p>V select, E edit text, T add text, D draw, H highlight, R rectangle, O ellipse, L line, A arrow, W whiteout, S signature. Delete removes, Ctrl+D duplicates, arrow keys nudge, Ctrl+Z undoes and Esc deselects.</p></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<dialog id="expDlg" aria-labelledby="expH">
+<form method="dialog" class="dlg" id="expForm">
+<h2 class="disp" id="expH">Export PDF</h2>
+<div class="row">
+<div class="field" style="flex-basis:100%"><label class="lbl mono" for="expName">File name</label><input id="expName" type="text" spellcheck="false"></div>
+</div>
+<div class="row">
+<div class="field"><label class="lbl mono" for="expPages">Pages</label><input id="expPages" type="text" placeholder="All, or e.g. 1-3, 5" spellcheck="false"></div>
+<div class="field"><label class="lbl mono" for="expTitle">Document title</label><input id="expTitle" type="text"></div>
+</div>
+<label class="chk" id="flatFormRow"><input type="checkbox" id="expFlatForm"><span>Flatten form fields<small>Fixes your answers into the page so they can't be changed.</small></span></label>
+<label class="chk"><input type="checkbox" id="expRaster"><span>Flatten pages to images<small>Makes whiteout and redaction permanent. Text will no longer be selectable and files get bigger.</small></span></label>
+<div class="row" id="dpiRow" hidden>
+<div class="field"><label class="lbl mono" for="expDpi">Image quality</label><select id="expDpi"><option value="100">Draft (100 dpi)</option><option value="150" selected>Standard (150 dpi)</option><option value="200">High (200 dpi)</option><option value="300">Print (300 dpi)</option></select></div>
+</div>
+<p class="status" id="expErr" role="status"></p>
+<div class="actions">
+<button type="button" class="btn2" id="expCancel">Cancel</button>
+<button type="submit" class="btn2 primary" id="expGo">Download PDF</button>
+</div>
+</form>
+</dialog>
+
+<dialog id="sigDlg" aria-labelledby="sigH">
+<div class="dlg">
+<h2 class="disp" id="sigH">Draw your signature</h2>
+<canvas class="sigpad" id="sigPad" aria-label="Signature drawing area"></canvas>
+<div class="sigopts">
+<label style="display:flex;align-items:center;gap:8px">Ink <input type="color" id="sigColor" value="#1a2a6c"></label>
+<button type="button" class="btn2 sm" id="sigClear">Clear</button>
+<label class="btn2 sm file-btn">Use an image<input type="file" id="sigFile" accept="image/*"></label>
+</div>
+<div class="actions">
+<button type="button" class="btn2" id="sigCancel">Cancel</button>
+<button type="button" class="btn2 primary" id="sigOk">Place signature</button>
+</div>
+</div>
+</dialog>
+
+<input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="sr" tabindex="-1" aria-hidden="true">
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Free to use. Check exported documents before you send them.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script type="module" src="js/pdfedit.js"></script>
+<script src="js/share.js" defer></script>
+</body>
+</html>

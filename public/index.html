@@ -165,6 +165,7 @@ dialog.sg::backdrop{background:rgba(5,6,8,.72)}
 <button type="button" class="chip" data-filter="display" aria-pressed="false">Display</button>
 <button type="button" class="chip" data-filter="audio" aria-pressed="false">Audio</button>
 <button type="button" class="chip" data-filter="signal" aria-pressed="false">Signal</button>
+<button type="button" class="chip" data-filter="docs" aria-pressed="false">Documents</button>
 </div>
 </div>
 
@@ -259,6 +260,16 @@ dialog.sg::backdrop{background:rgba(5,6,8,.72)}
 </div>
 <h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Pixel mask designer</h3>
 <p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Draw masks with shapes, text, brush and pen. Add gradients, feathering and edge blends, then export a PNG matte at any resolution.</p>
+<span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
+</a>
+
+<a class="tool" data-cat="docs" href="pdf.html" style="flex:1 1 340px;min-width:0;background:#171A21;border:1px solid #2A2F3A;border-radius:12px;padding:clamp(20px,5vw,28px);display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h13l6 6v20H7z"></path><path d="M20 3v6h6"></path><path d="M12 24l1.5-4.5 7-7 3 3-7 7z"></path></svg>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#A3AAB8;text-transform:uppercase">Documents</span>
+</div>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">PDF editor</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A3AAB8">Edit text, add notes, drawings, images and signatures, fill forms, and rotate, merge or reorder pages. Runs in your browser, nothing is uploaded.</p>
 <span style="margin-top:auto;font-size:15px;font-weight:600;color:#FF5A47">Open tool →</span>
 </a>
 
@@ -426,7 +437,7 @@ form.addEventListener("submit",function(e){
 var chips=[].slice.call(document.querySelectorAll(".chip"));
 var tools=[].slice.call(document.querySelectorAll("#toolGrid .tool"));
 var countEl=document.getElementById("toolCount");
-var names={video:"video",display:"display",audio:"audio",signal:"signal"};
+var names={video:"video",display:"display",audio:"audio",signal:"signal",docs:"document"};
 function applyFilter(f){
   var shown=0;
   tools.forEach(function(t){
