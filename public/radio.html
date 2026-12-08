@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toronto AM radio tuner | AVTOOLS</title>
-<meta name="description" content="Free AM radio tuner for Toronto and the GTA. Spin the dial to jump between live AM station streams, with steering-wheel and car display support over Bluetooth and CarPlay.">
+<title>Toronto AM and FM radio tuner | AVTOOLS</title>
+<meta name="description" content="Free AM and FM radio tuner for Toronto and the GTA. Spin the dial to jump between live station streams, with steering-wheel and car display support over Bluetooth and CarPlay.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -58,6 +58,8 @@
 .st .fav{flex:0 0 48px;background:none;border:0;border-left:1px solid var(--line);color:var(--line2);cursor:pointer;font-size:20px;border-radius:0 10px 10px 0}
 .st .fav[aria-pressed="true"]{color:var(--warn)}
 .st .fav:hover{color:var(--text)}
+.bandrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bandrow .seg button{min-width:72px;font-family:'JetBrains Mono',monospace;font-size:15px}
 .custom{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .custom .field{flex:1 1 280px}
 /* Car mode */
@@ -95,17 +97,18 @@
 
 <main>
 <div class="wrap">
-<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>AM radio tuner</span></div>
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>Radio tuner</span></div>
 <section class="hero">
 <div class="eyebrow mono">Tools · Audio</div>
-<h1 class="disp">Toronto AM radio tuner</h1>
-<p class="lead">Spin the dial to jump between live streams of AM stations around Toronto and the GTA. Connect your phone to the car and the steering-wheel buttons change station.</p>
+<h1 class="disp">Toronto radio tuner</h1>
+<p class="lead">Spin the dial to jump between live streams of AM and FM stations around Toronto and the GTA. Connect your phone to the car and the steering-wheel buttons change station.</p>
 </section>
 
 <div class="panels">
 
 <section class="face" aria-label="Radio">
-<div class="dial" id="dial" tabindex="0" role="slider" aria-label="AM dial" aria-valuemin="520" aria-valuemax="1710" aria-valuenow="1010" aria-valuetext="1010 kHz">
+<div class="bandrow"><div class="seg" role="group" aria-label="Band"><button type="button" data-band="am" aria-pressed="true">AM</button><button type="button" data-band="fm" aria-pressed="false">FM</button></div><span class="note" id="bandNote"></span></div>
+<div class="dial" id="dial" tabindex="0" role="slider" aria-label="Radio dial" aria-valuemin="520" aria-valuemax="1710" aria-valuenow="1010" aria-valuetext="1010 kHz">
 <svg id="scale" aria-hidden="true"></svg>
 <div class="needle" id="needle"></div>
 <div class="glass"></div>
@@ -120,7 +123,7 @@
 </div>
 
 <div class="lcd" id="lcd" aria-live="polite">
-<div class="f"><b id="fq">1010</b><span>kHz AM</span></div>
+<div class="f"><b id="fq">1010</b><span id="unit">kHz AM</span></div>
 <div class="n" id="nm">CFRB · Newstalk 1010</div>
 <div class="s"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="stat">Press play to listen</span></div>
 </div>
@@ -177,7 +180,7 @@
 <section class="panel" aria-labelledby="h-ab">
 <div><h2 class="disp" id="h-ab">Good to know</h2></div>
 <div class="notes">
-<div class="note-card"><h3>These are internet streams</h3><p>Your phone isn't receiving AM. It plays each station's online stream, so it uses mobile data (roughly 20 to 60 MB an hour) and runs a few seconds to a minute behind the air signal.</p></div>
+<div class="note-card"><h3>These are internet streams</h3><p>Your phone isn't receiving AM or FM. It plays each station's online stream, so it uses mobile data (roughly 20 to 60 MB an hour) and runs a few seconds to a minute behind the air signal.</p></div>
 <div class="note-card"><h3>Some programmes are blocked online</h3><p>Stations can replace live sports or other rights-restricted shows on their stream, and some streams only work in Canada.</p></div>
 <div class="note-card"><h3>Keyboard</h3><p>Click the dial, then use the left and right arrows to tune and the space bar to play or stop.</p></div>
 </div>
@@ -188,7 +191,7 @@
 </main>
 
 <div id="car" hidden role="dialog" aria-modal="true" aria-label="Car mode">
-<div class="top"><span class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true"></span>AVTOOLS AM</span><button type="button" class="btn2" id="carX">Close</button></div>
+<div class="top"><span class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true"></span>AVTOOLS <span id="cBand">AM</span></span><button type="button" class="btn2" id="carX">Close</button></div>
 <div class="mid"><b id="cFq">1010</b><span id="cNm">CFRB</span><small id="cSt">Stopped</small></div>
 <div class="bot"><button type="button" id="cPrev" aria-label="Previous station">◀</button><button type="button" class="mainb" id="cPlay">Play</button><button type="button" id="cNext" aria-label="Next station">▶</button></div>
 </div>
@@ -208,7 +211,7 @@
 "use strict";
 // f = kHz, c = call sign, n = on-air name, t = format, p = city of licence,
 // q = Radio Browser name searches, m = pattern a directory result must match, fb = known fallback streams, cc = country
-const ST=[
+const AM=[
  {f:530,c:"CHLO",n:"CHLO 530",t:"Multilingual",p:"Brampton",q:["CHLO"],m:/CHLO|530/i},
  {f:590,c:"CJCL",n:"Sportsnet 590 The Fan",t:"Sports",p:"Toronto",q:["Sportsnet 590","CJCL","The Fan 590"],m:/590|CJCL/i},
  {f:640,c:"CFMJ",n:"Global News Radio 640",t:"News/talk",p:"Toronto",q:["640 Toronto","Global News Radio 640","CFMJ"],m:/640|CFMJ/i},
@@ -216,7 +219,6 @@ const ST=[
  {f:740,c:"CFZM",n:"Zoomer Radio",t:"Pop standards",p:"Toronto",q:["Zoomer Radio","CFZM"],m:/Zoomer|CFZM|740/i},
  {f:770,c:"WTOR",n:"WTOR 770",t:"Multicultural",p:"Youngstown NY",q:["WTOR"],m:/WTOR|770/i,cc:"US"},
  {f:860,c:"CJBC",n:"Ici Première Toronto",t:"French news/talk",p:"Toronto",q:["CJBC","Première Toronto","Radio-Canada Toronto","Ici Premiere Toronto"],m:/CJBC|Toronto|860/i},
- {f:900,c:"CHML",n:"Global News Radio 900",t:"News/talk",p:"Hamilton",q:["CHML","Global News Radio 900","900 CHML"],m:/900|CHML/i},
  {f:960,c:"CKNT",n:"960 CKNT",t:"Talk",p:"Mississauga",q:["CKNT","960 CKNT"],m:/CKNT|960/i},
  {f:1010,c:"CFRB",n:"Newstalk 1010",t:"News/talk",p:"Toronto",q:["Newstalk 1010","CFRB"],m:/1010|CFRB/i,fb:["https://playerservices.streamtheworld.com/api/livestream-redirect/CFRBAM.mp3"]},
  {f:1050,c:"CHUM",n:"TSN Radio 1050",t:"Sports",p:"Toronto",q:["TSN 1050","TSN Radio 1050","CHUM AM"],m:/1050|CHUM/i,fb:["https://playerservices.streamtheworld.com/api/livestream-redirect/CHUMAM.mp3"]},
@@ -231,7 +233,46 @@ const ST=[
  {f:1650,c:"CINA",n:"CINA 1650",t:"Multicultural",p:"Mississauga",q:["CINA"],m:/CINA|1650/i},
  {f:1690,c:"CHTO",n:"CHTO 1690",t:"Greek",p:"Toronto",q:["CHTO"],m:/CHTO|1690/i}
 ];
-const FMIN=520,FMAX=1710;
+const FM=[
+ {f:88.1,c:"CIND-FM",n:"Indie88",t:"Indie rock",p:"Toronto",q:["Indie88","Indie 88","CIND"],m:/Indie ?88|CIND/i},
+ {f:88.5,c:"CKDX-FM",n:"Hot Country 88.5",t:"Country",p:"Newmarket",q:["Hot Country 88.5","CKDX"],m:/88\.5|CKDX/i},
+ {f:88.9,c:"CIRV-FM",n:"CIRV FM",t:"Multilingual",p:"Toronto",q:["CIRV"],m:/CIRV|88\.9/i},
+ {f:89.5,c:"CIUT-FM",n:"CIUT 89.5",t:"Campus/community",p:"Toronto",q:["CIUT"],m:/CIUT|89\.5/i},
+ {f:90.3,c:"CJBC-FM",n:"Ici Musique Toronto",t:"French music",p:"Toronto",q:["Ici Musique Toronto","CJBC-FM","Ici Musique"],m:/Toronto|CJBC|90\.3/i},
+ {f:91.1,c:"CJRT-FM",n:"JAZZ.FM91",t:"Jazz",p:"Toronto",q:["JAZZ.FM91","Jazz FM 91","CJRT"],m:/jazz\.?\s?fm\s?91|CJRT|91\.1/i},
+ {f:92.5,c:"CKIS-FM",n:"KiSS 92.5",t:"Top 40",p:"Toronto",q:["KiSS 92.5","CKIS"],m:/92\.5|CKIS/i},
+ {f:93.5,c:"CFXJ-FM",n:"New Country 93.5",t:"Country",p:"Toronto",q:["New Country 93.5","CFXJ"],m:/93\.5|CFXJ/i},
+ {f:94.1,c:"CBL-FM",n:"CBC Music",t:"Public music",p:"Toronto",q:["CBC Music Toronto","CBC Music Eastern","CBC Music"],m:/Toronto|Eastern|ET\b/i,fb:["https://cbcradiolive.akamaized.net/hls/live/2041057/ES_R2ETR/master.m3u8"]},
+ {f:94.9,c:"CKGE-FM",n:"94.9 The Rock",t:"Rock",p:"Oshawa",q:["94.9 The Rock","CKGE"],m:/94\.9|CKGE/i},
+ {f:95.3,c:"CING-FM",n:"Energy 95.3",t:"Hot AC",p:"Hamilton",q:["Energy 95.3","CING"],m:/95\.3|CING/i},
+ {f:95.9,c:"CJKX-FM",n:"KX96",t:"Country",p:"Ajax",q:["KX96","KX 96","CJKX"],m:/KX ?96|CJKX|95\.9/i},
+ {f:96.3,c:"CFMZ-FM",n:"Classical 96.3",t:"Classical",p:"Toronto",q:["Classical 96.3","CFMZ"],m:/96\.3|CFMZ/i},
+ {f:96.9,c:"CKHC-FM",n:"Radio Humber",t:"Campus",p:"Toronto",q:["Radio Humber","CKHC"],m:/Humber|CKHC|96\.9/i},
+ {f:97.3,c:"CHBM-FM",n:"Boom 97.3",t:"Adult hits",p:"Toronto",q:["Boom 97.3","CHBM"],m:/97\.3|CHBM/i},
+ {f:98.1,c:"CHFI-FM",n:"98.1 CHFI",t:"Adult contemporary",p:"Toronto",q:["CHFI"],m:/CHFI|98\.1/i},
+ {f:98.7,c:"CKFG-FM",n:"Flow 98.7",t:"Hip-hop/R&B",p:"Toronto",q:["Flow 98.7","CKFG"],m:/98\.7|CKFG/i},
+ {f:99.1,c:"CBLA-FM",n:"CBC Radio One",t:"Public news/talk",p:"Toronto",q:["CBC Radio One Toronto","CBC Radio One - Toronto","CBLA"],m:/Toronto|CBLA/i},
+ {f:99.9,c:"CKFM-FM",n:"Virgin Radio 99.9",t:"Top 40",p:"Toronto",q:["Virgin Radio 99.9","99.9 Virgin","CKFM"],m:/99\.9|CKFM/i,fb:["https://playerservices.streamtheworld.com/api/livestream-redirect/CKFMFM.mp3"]},
+ {f:100.7,c:"CHIN-FM",n:"CHIN Radio 100.7",t:"Multilingual",p:"Toronto",q:["CHIN 100.7","CHIN FM","CHIN Radio"],m:/100\.7|CHIN.?FM/i},
+ {f:101.3,c:"CJSA-FM",n:"Diversity FM",t:"Multilingual",p:"Toronto",q:["CJSA","Diversity FM"],m:/CJSA|101\.3|Diversity/i},
+ {f:102.1,c:"CFNY-FM",n:"102.1 The Edge",t:"Alternative",p:"Toronto",q:["102.1 The Edge","The Edge","CFNY"],m:/102\.1|CFNY|Edge/i},
+ {f:102.7,c:"CJRK-FM",n:"East FM 102.7",t:"Caribbean/multilingual",p:"Toronto",q:["East FM 102.7","East FM","CJRK"],m:/102\.7|CJRK|East FM/i},
+ {f:102.9,c:"CKLH-FM",n:"Bounce 102.9",t:"Adult hits",p:"Hamilton",q:["Bounce 102.9","102.9","CKLH"],m:/102\.9|CKLH/i},
+ {f:103.5,c:"CIDC-FM",n:"Z103.5",t:"Top 40",p:"Orangeville",q:["Z103.5","Z 103.5","CIDC"],m:/103\.5|CIDC/i},
+ {f:104.5,c:"CHUM-FM",n:"CHUM 104.5",t:"Hot AC",p:"Toronto",q:["CHUM 104.5","104.5 CHUM","CHUM FM"],m:/104\.5|CHUM.?FM/i,fb:["https://playerservices.streamtheworld.com/api/livestream-redirect/CHUMFM.mp3"]},
+ {f:105.1,c:"CHOQ-FM",n:"Radio-Toronto",t:"French community",p:"Toronto",q:["CHOQ","Radio-Toronto"],m:/CHOQ|105\.1|Radio.?Toronto/i},
+ {f:105.5,c:"CHRY-FM",n:"Vibe 105",t:"Community/urban",p:"Toronto",q:["Vibe 105","CHRY"],m:/105\.5|CHRY|Vibe 105/i},
+ {f:105.9,c:"CFMS-FM",n:"The Region 105.9",t:"Multilingual",p:"Markham",q:["The Region 105.9","CFMS"],m:/105\.9|CFMS|Region/i},
+ {f:106.5,c:"CFPT-FM",n:"Elmnt FM 106.5",t:"Indigenous/top 40",p:"Toronto",q:["ELMNT FM","Elmnt 106.5","CFPT"],m:/106\.5|CFPT|Elmnt/i},
+ {f:107.1,c:"CILQ-FM",n:"Q107",t:"Classic rock",p:"Toronto",q:["Q107","CILQ"],m:/Q ?107|CILQ/i},
+ {f:107.9,c:"CJXY-FM",n:"Y108",t:"Rock",p:"Burlington",q:["Y108","CJXY"],m:/Y ?108|CJXY|107\.9/i}
+];
+const BANDS={
+ am:{list:AM,min:520,max:1710,unit:"kHz",label:"AM",near:8,def:"CFRB",lastKey:"last",
+   ticks(){const t=[];for(let f=530;f<=1700;f+=10)t.push({f,maj:f%100===0,mid:f%50===0,txt:f%100===0?String(f/10):"",even:f%200===0});return t},end:"kHz×10",fmt:f=>String(Math.round(f))},
+ fm:{list:FM,min:87.5,max:108.3,unit:"MHz",label:"FM",near:.15,def:"CHFI-FM",lastKey:"last.fm",
+   ticks(){const t=[];for(let k=880;k<=1080;k+=2){const f=k/10;t.push({f,maj:k%20===0,mid:k%10===0,txt:k%20===0?String(k/10):"",even:k%40===0})}return t},end:"MHz",fmt:f=>(Math.round(f*10)/10).toFixed(1)}
+};
 const MIRRORS=["https://de1.api.radio-browser.info","https://nl1.api.radio-browser.info","https://at1.api.radio-browser.info","https://de2.api.radio-browser.info"];
 const HLSJS="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js";
 const $=id=>document.getElementById(id);
@@ -239,32 +280,35 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store={get(k,d){try{const v=localStorage.getItem("amt."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("amt."+k,JSON.stringify(v))}catch(e){}}};
 
 const au=$("au"),dial=$("dial"),needle=$("needle"),scale=$("scale");
-let idx=Math.max(0,ST.findIndex(s=>s.c===store.get("last","CFRB")));
+let band=store.get("band","am")==="fm"?"fm":"am";
+let B=BANDS[band],ST=B.list;
+const lastIdx=()=>Math.max(0,ST.findIndex(s=>s.c===store.get(B.lastKey,B.def)));
+let idx=lastIdx();
 let on=false,busy=false,token=0,hls=null,unlocked=false,actx=null,noiseGain=null,wake=null;
 let favs=new Set(store.get("favs",[]));
 $("favOnly").checked=store.get("favOnly",false);
 $("staticOn").checked=store.get("static",true);
 
 /* ---------- Dial drawing ---------- */
-const pct=f=>(f-FMIN)/(FMAX-FMIN)*100;
+const pct=f=>(f-B.min)/(B.max-B.min)*100;
 function drawScale(){
   const W=dial.clientWidth,H=dial.clientHeight,X=f=>pct(f)/100*W;
   let s="";
-  for(let f=530;f<=1700;f+=10){
-    const maj=f%100===0,mid=f%50===0,h=maj?18:mid?12:6,x=X(f).toFixed(1);
-    s+=`<line x1="${x}" y1="${H-26}" x2="${x}" y2="${H-26-h}" stroke="${maj?"#E8C9BF":"#7A5A50"}" stroke-width="${maj?1.5:1}"/>`;
-    if(maj&&(W>420||f%200===0)&&X(f)>26&&X(f)<W-(W>500?64:20))s+=`<text x="${x}" y="${H-8}" fill="#E8C9BF" font-size="12" text-anchor="middle" font-family="JetBrains Mono,monospace">${f/10}</text>`;
-  }
-  if(W>500)s+=`<text x="8" y="${H-8}" fill="#7A5A50" font-size="10" font-family="JetBrains Mono,monospace">AM</text>`;
-  if(W>500)s+=`<text x="${W-8}" y="${H-8}" fill="#7A5A50" font-size="10" text-anchor="end" font-family="JetBrains Mono,monospace">kHz×10</text>`;
+  B.ticks().forEach(k=>{
+    const h=k.maj?18:k.mid?12:6,x=X(k.f).toFixed(1);
+    s+=`<line x1="${x}" y1="${H-26}" x2="${x}" y2="${H-26-h}" stroke="${k.maj?"#E8C9BF":"#7A5A50"}" stroke-width="${k.maj?1.5:1}"/>`;
+    if(k.txt&&(W>420||k.even)&&X(k.f)>(W>500?40:26)&&X(k.f)<W-(W>500?64:20))s+=`<text x="${x}" y="${H-8}" fill="#E8C9BF" font-size="12" text-anchor="middle" font-family="JetBrains Mono,monospace">${k.txt}</text>`;
+  });
+  if(W>500)s+=`<text x="8" y="${H-8}" fill="#7A5A50" font-size="10" font-family="JetBrains Mono,monospace">${B.label}</text>`;
+  if(W>500)s+=`<text x="${W-8}" y="${H-8}" fill="#7A5A50" font-size="10" text-anchor="end" font-family="JetBrains Mono,monospace">${B.end}</text>`;
   // Station marks, labels packed into up to three rows so they never overlap
   const rows=[-1e9,-1e9,-1e9],lw=c=>c.length*7.6+6;
   ST.forEach((st,i)=>{
     const x=X(st.f),cur=i===idx;
     s+=`<circle cx="${x.toFixed(1)}" cy="${H-50}" r="${cur?4:2.5}" fill="${cur?"#FF5A47":"#C9A79C"}"/>`;
-    const w=lw(st.c),lx=Math.min(W-w/2,Math.max(w/2,x));let r=rows.findIndex(e=>e<lx-w/2);
+    const cs=st.c.replace(/-FM$/,""),w=lw(cs),lx=Math.min(W-w/2,Math.max(w/2,x));let r=rows.findIndex(e=>e<lx-w/2);
     if(r<0&&cur)r=0;
-    if(r>=0){rows[r]=lx+w/2;s+=`<text x="${lx.toFixed(1)}" y="${22+r*18}" fill="${cur?"#FFD9D3":"#B08F84"}" font-size="12" font-weight="${cur?600:400}" text-anchor="middle" font-family="JetBrains Mono,monospace">${st.c}</text>`}
+    if(r>=0){rows[r]=lx+w/2;s+=`<text x="${lx.toFixed(1)}" y="${22+r*18}" fill="${cur?"#FFD9D3":"#B08F84"}" font-size="12" font-weight="${cur?600:400}" text-anchor="middle" font-family="JetBrains Mono,monospace">${cs}</text>`}
   });
   scale.innerHTML=s;
 }
@@ -280,16 +324,18 @@ function spinKnob(d){knobAngle+=d;$("knobRot").setAttribute("transform",`rotate(
 function setStat(t,live){$("stat").textContent=t;$("lcd").classList.toggle("live",!!live);$("cSt").textContent=t}
 function show(){
   const st=ST[idx];
-  $("fq").textContent=st.f;$("nm").textContent=st.c+" · "+st.n;
-  $("cFq").textContent=st.f;$("cNm").textContent=st.c+" · "+st.n;
-  $("cuName").textContent=st.c+" "+st.f;
+  $("fq").textContent=B.fmt(st.f);$("nm").textContent=st.c+" · "+st.n;$("unit").textContent=B.unit+" "+B.label;$("cBand").textContent=B.label;
+  $("cFq").textContent=B.fmt(st.f);$("cNm").textContent=st.c+" · "+st.n;
+  $("cuName").textContent=st.c+" "+B.fmt(st.f);
   $("cuUrl").value=store.get("custom."+st.c,"");$("cuErr").textContent="";
-  dial.setAttribute("aria-valuenow",st.f);dial.setAttribute("aria-valuetext",st.f+" kHz, "+st.c+" "+st.n);
+  dial.setAttribute("aria-valuemin",B.min);dial.setAttribute("aria-valuemax",B.max);dial.setAttribute("aria-valuenow",st.f);dial.setAttribute("aria-valuetext",B.fmt(st.f)+" "+B.unit+" "+B.label+", "+st.c+" "+st.n);
+  document.querySelectorAll("[data-band]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.band===band));
+  $("bandNote").textContent=ST.length+" "+B.label+" stations";
   document.querySelectorAll(".st").forEach((el,i)=>el.classList.toggle("on",i===idx));
   setNeedle(st.f);drawScale();
 }
 function renderList(){
-  $("list").innerHTML=ST.map((st,i)=>`<div class="st"><button type="button" class="go" data-i="${i}"><b>${st.f}<small>kHz</small></b><span>${esc(st.c)} · ${esc(st.n)}</span><em>${esc(st.t)} · ${esc(st.p)}</em></button><button type="button" class="fav" data-f="${i}" aria-pressed="${favs.has(st.c)}" aria-label="Favourite ${esc(st.c)}">★</button></div>`).join("");
+  $("list").innerHTML=ST.map((st,i)=>`<div class="st"><button type="button" class="go" data-i="${i}"><b>${B.fmt(st.f)}<small>${B.unit}</small></b><span>${esc(st.c)} · ${esc(st.n)}</span><em>${esc(st.t)} · ${esc(st.p)}</em></button><button type="button" class="fav" data-f="${i}" aria-pressed="${favs.has(st.c)}" aria-label="Favourite ${esc(st.c)}">★</button></div>`).join("");
 }
 function setPwr(){
   $("pwr").setAttribute("aria-pressed",on);$("pwr").setAttribute("aria-label",on?"Stop":"Play");
@@ -376,7 +422,7 @@ function tryUrl(u,my){
 }
 async function tune(){
   const my=++token,st=ST[idx];
-  store.set("last",st.c);show();meta();
+  store.set(B.lastKey,st.c);store.set("band",band);show();meta();
   if(!on)return;
   busy=true;setStat("Tuning…");noise(.05);
   try{await play(st,my)}finally{if(my===token)busy=false}
@@ -414,15 +460,15 @@ const nearest=f=>ST.reduce((b,s,i)=>Math.abs(s.f-f)<Math.abs(ST[b].f-f)?i:b,0);
 
 /* ---------- Dial drag ---------- */
 let dragging=false;
-function fAt(e){const r=dial.getBoundingClientRect();return FMIN+Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(FMAX-FMIN)}
+function fAt(e){const r=dial.getBoundingClientRect();return B.min+Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(B.max-B.min)}
 dial.addEventListener("pointerdown",e=>{unlock();dragging=true;dial.setPointerCapture(e.pointerId);dial.classList.add("drag");au.muted=true;move(e)});
 function move(e){
   if(!dragging)return;
   const f=fAt(e);setNeedle(f);
   const n=nearest(f),dist=Math.abs(ST[n].f-f);
-  $("fq").textContent=Math.round(f/10)*10;
-  $("nm").textContent=dist<=8?ST[n].c+" · "+ST[n].n:"…";
-  noise(dist<=8?.02:.14);
+  $("fq").textContent=band==="am"?String(Math.round(f/10)*10):B.fmt(f);
+  $("nm").textContent=dist<=B.near?ST[n].c+" · "+ST[n].n:"…";
+  noise(dist<=B.near?.02:.14);
 }
 dial.addEventListener("pointermove",move);
 function endDrag(e){
@@ -454,14 +500,14 @@ k.addEventListener("wheel",e=>{e.preventDefault();step(e.deltaY>0?1:-1)},{passiv
 function art(st){
   try{const c=document.createElement("canvas");c.width=c.height=512;const g=c.getContext("2d");
     g.fillStyle="#0F1115";g.fillRect(0,0,512,512);g.fillStyle="#FF5A47";g.fillRect(0,0,512,92);
-    g.fillStyle="#0F1115";g.font="700 48px Space Grotesk, sans-serif";g.fillText("AM",32,64);
-    g.fillStyle="#FFD9D3";g.font="500 170px JetBrains Mono, monospace";g.textAlign="center";g.fillText(String(st.f),256,310);
+    g.fillStyle="#0F1115";g.font="700 48px Space Grotesk, sans-serif";g.fillText(B.label,32,64);
+    g.fillStyle="#FFD9D3";g.font=(band==="fm"&&st.f>=100?"500 130px":"500 150px")+" JetBrains Mono, monospace";g.textAlign="center";g.fillText(B.fmt(st.f),256,310);
     g.fillStyle="#ECEEF2";g.font="700 64px Space Grotesk, sans-serif";g.fillText(st.c,256,420);
     return c.toDataURL("image/png")}catch(e){return ""}
 }
 function meta(){
   if(!("mediaSession" in navigator))return;const st=ST[idx],a=art(st);
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:st.c+" "+st.f+" AM",artist:st.n,album:"AVTOOLS AM tuner",artwork:a?[{src:a,sizes:"512x512",type:"image/png"}]:[]})}catch(e){}
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:st.c+" "+B.fmt(st.f)+" "+B.label,artist:st.n,album:"AVTOOLS radio tuner",artwork:a?[{src:a,sizes:"512x512",type:"image/png"}]:[]})}catch(e){}
 }
 if("mediaSession" in navigator){
   const h=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
@@ -478,6 +524,11 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("car").hidden)closeCar()});
 
 /* ---------- Wiring ---------- */
+function setBand(b){
+  if(b===band)return;band=b;B=BANDS[band];ST=B.list;idx=lastIdx();
+  renderList();drawScale();tune();
+}
+document.querySelectorAll("[data-band]").forEach(b=>b.addEventListener("click",()=>{unlock();setBand(b.dataset.band)}));
 $("pwr").addEventListener("click",toggle);
 $("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>step(1));
 $("carBtn").addEventListener("click",openCar);$("carX").addEventListener("click",closeCar);
