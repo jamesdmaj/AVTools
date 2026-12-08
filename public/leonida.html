@@ -48,6 +48,17 @@ body{background:linear-gradient(180deg,#120B1F 0%,#1B0F2B 40%,#0F1115 100%) fixe
 .mini.on{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
 .mini.lock{border-style:dashed}
 .small{font-size:13px;color:var(--muted)}
+.btn2.spot{background:#1ED760;border-color:#1ED760;color:#0B0D10;font-weight:700}
+.btn2.spot:hover{filter:brightness(1.08)}
+#car{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#1B0F2B,#07080A);display:flex;flex-direction:column;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#car .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#car .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
+#car .mid b{font:700 clamp(40px,11vw,96px)/1.02 'Space Grotesk',sans-serif;text-wrap:balance;background:linear-gradient(90deg,#FFD1E8,#FF9A3C);-webkit-background-clip:text;background-clip:text;color:transparent}
+#car .mid span{font-size:clamp(18px,4vw,28px);color:var(--muted)}
+#car .bot{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px}
+#car .bot button,#car .bot a{min-height:clamp(88px,18vh,140px);border-radius:16px;border:1px solid #3A2A4F;background:#1A1426;color:var(--text);font:700 clamp(18px,4vw,28px) 'Space Grotesk',sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none;text-align:center;padding:8px}
+#car .bot a{background:#1ED760;border-color:#1ED760;color:#0B0D10}
+#car .bot a[aria-disabled="true"]{background:#1A1426;border-color:#3A2A4F;color:var(--muted);pointer-events:none}
 @media (max-width:760px){.stage{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -88,8 +99,9 @@ body{background:linear-gradient(180deg,#120B1F 0%,#1B0F2B 40%,#0F1115 100%) fixe
 <h2 id="cName"></h2>
 <dl class="kv"><dt>Hosts</dt><dd id="cHosts"></dd><dt>Songs</dt><dd id="cCount"></dd></dl>
 <div id="cSongsWrap"><div class="small">Songs spotted so far</div><ul class="songs" id="cSongs"></ul></div>
+<div class="navs"><a class="btn2 spot" id="cSpot" href="#" target="_blank" rel="noopener">▶ Play on Spotify</a><button type="button" class="btn2" id="carBtn">Car mode</button></div>
 <p class="links small" id="cLinks"></p>
-<div class="navs"><button type="button" class="btn2" id="prev">◀ Previous</button><button type="button" class="btn2 primary" id="next">Next ▶</button></div>
+<div class="navs"><button type="button" class="btn2" id="prev">◀ Previous</button><button type="button" class="btn2" id="next">Next ▶</button></div>
 </article>
 </section>
 
@@ -107,13 +119,20 @@ body{background:linear-gradient(180deg,#120B1F 0%,#1B0F2B 40%,#0F1115 100%) fixe
 <div><h2 class="disp" id="h-n">About this page</h2></div>
 <div class="notes">
 <div class="note-card"><h3>Unofficial</h3><p>A fan guide, not made by or linked to Rockstar Games. The stations, songs and voices belong to Rockstar and the artists, so nothing plays here.</p></div>
-<div class="note-card"><h3>Where to listen</h3><p>Rockstar's music page has station previews. Each card also links to a song search on Spotify.</p></div>
+<div class="note-card"><h3>Playing it in the car</h3><p>Play on Spotify opens the station's playlist in the Spotify app, which runs on CarPlay and Android Auto, so the car screen and steering-wheel buttons control it. Pick the station before you drive, or use car mode's big buttons.</p></div>
+<div class="note-card"><h3>What you get</h3><p>The playlists are the stations' songs, without the DJs, ads and talk segments from the game. Talk stations aren't on Spotify. Rockstar's music page has official previews too.</p></div>
 <div class="note-card"><h3>Song counts</h3><p>Counts are songs fans have logged since launch on November 19, 2026, and may still change.</p></div>
 </div>
 </section>
 </div>
 </div>
 </main>
+
+<div id="car" hidden role="dialog" aria-modal="true" aria-label="Car mode">
+<div class="top"><span class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true"></span>Leonida radio</span><button type="button" class="btn2" id="carX">Close</button></div>
+<div class="mid"><b id="kName"></b><span id="kGenre"></span></div>
+<div class="bot"><button type="button" id="kPrev" aria-label="Previous station">◀</button><a id="kSpot" href="#" target="_blank" rel="noopener">▶ Play on Spotify</a><button type="button" id="kNext" aria-label="Next station">▶</button></div>
+</div>
 
 <footer class="foot">
 <div class="wrap">
@@ -156,6 +175,9 @@ const HID=[
  {n:"The Sniper of La Perle",g:"Hip-hop",h:"Kodak Black",k:22,note:"Guides disagree on whether it's a secret station or a mix show."}
 ];
 const MUSIC="https://www.rockstargames.com/VI/music";
+// Direct playlist links can go in PL ("Station name":"https://open.spotify.com/playlist/..."); otherwise Spotify search finds the official playlist
+const PL={};
+const spotify=s=>s.talk?"":(PL[s.n]||"https://open.spotify.com/search/"+encodeURIComponent("Grand Theft Auto VI "+s.n)+"/playlists");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let idx=0;try{idx=Math.min(ST.length-1,Math.max(0,+(localStorage.getItem("leo.idx")||0)))}catch(e){}
@@ -191,8 +213,11 @@ function card(s,hidden){
   $("cHosts").textContent=s.h;
   $("cCount").textContent=s.talk?"Talk shows, no music":s.k+" logged so far";
   $("cSongsWrap").hidden=!s.s;$("cSongs").innerHTML=(s.s||[]).map(x=>`<li>${esc(x)}</li>`).join("");
-  const q=encodeURIComponent("GTA 6 "+s.n);
-  $("cLinks").innerHTML=(s.note?esc(s.note)+" ":"")+`<a href="${MUSIC}" target="_blank" rel="noopener">Rockstar previews</a> · <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Search Spotify</a>`;
+  const u=spotify(s);
+  [$("cSpot"),$("kSpot")].forEach(el=>{if(u){el.href=u;el.removeAttribute("aria-disabled");el.textContent="▶ Play on Spotify"}else{el.removeAttribute("href");el.setAttribute("aria-disabled","true");el.textContent="Not on Spotify"}});
+  $("cSpot").hidden=!u;
+  $("cLinks").innerHTML=(s.note?esc(s.note)+" ":"")+(s.talk?"Talk stations aren't on Spotify. ":"")+`<a href="${MUSIC}" target="_blank" rel="noopener">Rockstar's official previews</a>`;
+  $("kName").textContent=s.n;$("kGenre").textContent=s.g+(hidden?" · hidden station":"");
 }
 function show(i,sound){
   idx=(i+N)%N;const s=ST[idx];
@@ -230,6 +255,14 @@ $("hid").addEventListener("click",e=>{const b=e.target.closest(".mini");if(!b)re
   document.querySelectorAll("#hid .mini").forEach(g=>g.classList.toggle("on",g===b));
   const s=HID[+b.dataset.h];$("hubN").textContent="Hidden";$("hubT").textContent=s.n;$("hubG").textContent=s.g;card(s,true);blip();
   W.scrollIntoView({behavior:"smooth",block:"center"})});
+let wake=null,hidSel=null;
+async function wakeUp(){try{if(!$("car").hidden&&"wakeLock" in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
+function openCar(){$("car").hidden=false;document.body.style.overflow="hidden";try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}wakeUp();$("kSpot").focus()}
+function closeCar(){$("car").hidden=true;document.body.style.overflow="";try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}$("carBtn").focus()}
+$("carBtn").addEventListener("click",openCar);$("carX").addEventListener("click",closeCar);
+$("kPrev").addEventListener("click",()=>show(idx-1,true));$("kNext").addEventListener("click",()=>show(idx+1,true));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("car").hidden)closeCar()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wakeUp()});
 show(idx,false);
 }
 </script>
