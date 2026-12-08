@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toronto AM radio tuner | AVTOOLS</title>
+<meta name="description" content="Free AM radio tuner for Toronto and the GTA. Spin the dial to jump between live AM station streams, with steering-wheel and car display support over Bluetooth and CarPlay.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AVTOOLS">
+<meta name="theme-color" content="#0F1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tool.css">
+<style>
+/* Radio faceplate */
+.face{background:linear-gradient(180deg,#1B1F27,#13161C);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3.5vw,28px);display:flex;flex-direction:column;gap:clamp(16px,3vw,24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 20px 60px rgba(0,0,0,.35)}
+.dial{position:relative;height:150px;border-radius:10px;background:radial-gradient(120% 140% at 50% 0%,#2A1A14 0%,#120D0B 55%,#0A0908 100%);border:1px solid #3A2A22;box-shadow:inset 0 0 40px rgba(255,90,71,.10),inset 0 2px 8px rgba(0,0,0,.8);overflow:hidden;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.dial:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.needle{position:absolute;top:8px;bottom:8px;width:3px;margin-left:-1.5px;background:var(--accent);border-radius:2px;box-shadow:0 0 12px rgba(255,90,71,.9),0 0 3px #fff;transition:left .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.dial.drag .needle{transition:none}
+.dial .glass{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%);pointer-events:none}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,3vw,24px);align-items:center}
+.lcd{background:#0B0D10;border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.lcd .f{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lcd .f b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:clamp(38px,9vw,60px);line-height:1;color:#FFD9D3;text-shadow:0 0 18px rgba(255,90,71,.45)}
+.lcd .f span{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:14px}
+.lcd .n{font-family:'Space Grotesk',sans-serif;font-size:clamp(18px,3.6vw,22px);font-weight:700;overflow-wrap:anywhere}
+.lcd .s{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-height:20px}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.bars i{width:3px;background:var(--line2);border-radius:1px;display:block}
+.bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:11px}.bars i:nth-child(4){height:14px}
+.live .bars i{background:var(--ok);animation:bl 1.2s ease-in-out infinite}
+.live .bars i:nth-child(2){animation-delay:.15s}.live .bars i:nth-child(3){animation-delay:.3s}.live .bars i:nth-child(4){animation-delay:.45s}
+@keyframes bl{50%{opacity:.35}}
+.knob{width:clamp(92px,20vw,120px);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab;flex:none;position:relative}
+.knob:active{cursor:grabbing}
+.knob svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.knob .lbl{position:absolute;left:0;right:0;bottom:-22px;text-align:center}
+.pwr{width:clamp(64px,14vw,80px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line2);background:#0B0D10;color:var(--text);display:grid;place-items:center;cursor:pointer}
+.pwr:hover{border-color:var(--muted)}
+.pwr[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#0F1115;box-shadow:0 0 24px rgba(255,90,71,.45)}
+.seekrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seekrow .actions{flex:1 1 auto}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--muted);cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.st{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+.st.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.st .go{flex:1;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;background:none;border:0;color:var(--text);cursor:pointer;min-width:0;font-family:inherit}
+.st .go b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:20px}
+.st .go b small{font-size:12px;color:var(--muted);margin-left:6px}
+.st .go span{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.st .go em{font-style:normal;font-size:12px;color:var(--muted)}
+.st .fav{flex:0 0 48px;background:none;border:0;border-left:1px solid var(--line);color:var(--line2);cursor:pointer;font-size:20px;border-radius:0 10px 10px 0}
+.st .fav[aria-pressed="true"]{color:var(--warn)}
+.st .fav:hover{color:var(--text)}
+.custom{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.custom .field{flex:1 1 280px}
+/* Car mode */
+#car{position:fixed;inset:0;z-index:50;background:#07080A;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:16px}
+#car .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#car .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:0}
+#car .mid b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:clamp(72px,24vw,200px);line-height:1;color:#FFD9D3;text-shadow:0 0 30px rgba(255,90,71,.5)}
+#car .mid span{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,5vw,40px);font-weight:700}
+#car .mid small{font-size:16px;color:var(--muted)}
+#car .bot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#car .bot button{min-height:clamp(88px,18vh,140px);border-radius:16px;border:1px solid var(--line2);background:#14171D;color:var(--text);font:700 clamp(18px,4vw,28px) 'Space Grotesk',sans-serif;cursor:pointer}
+#car .bot button.mainb{background:var(--accent);border-color:var(--accent);color:#0F1115}
+@media (max-width:560px){
+  .ctrl{grid-template-columns:1fr 1fr;grid-template-areas:"lcd lcd" "knob pwr"}
+  .ctrl .lcd{grid-area:lcd}.ctrl .knob{grid-area:knob;justify-self:center}.ctrl .pwr{grid-area:pwr;justify-self:center}
+  .dial{height:128px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+<div class="wrap">
+<a href="index.html" class="logo disp" aria-label="AVTOOLS home"><span class="dot" aria-hidden="true"></span><span>AVTOOLS</span></a>
+<nav class="main" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="index.html#tools" class="current">Tools</a>
+<a href="index.html#resources">Resources</a>
+<a href="glossary.html">Glossary</a>
+<a href="index.html" class="btn">Back to home</a>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="crumbs mono" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#tools">Tools</a><span aria-hidden="true">/</span><span>AM radio tuner</span></div>
+<section class="hero">
+<div class="eyebrow mono">Tools · Audio</div>
+<h1 class="disp">Toronto AM radio tuner</h1>
+<p class="lead">Spin the dial to jump between live streams of AM stations around Toronto and the GTA. Connect your phone to the car and the steering-wheel buttons change station.</p>
+</section>
+
+<div class="panels">
+
+<section class="face" aria-label="Radio">
+<div class="dial" id="dial" tabindex="0" role="slider" aria-label="AM dial" aria-valuemin="520" aria-valuemax="1710" aria-valuenow="1010" aria-valuetext="1010 kHz">
+<svg id="scale" aria-hidden="true"></svg>
+<div class="needle" id="needle"></div>
+<div class="glass"></div>
+</div>
+
+<div class="ctrl">
+<div class="knob" id="knob" role="group" aria-label="Tuning knob. Drag round to change station">
+<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="kg" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#4A505C"/><stop offset=".6" stop-color="#22262E"/><stop offset="1" stop-color="#121418"/></radialGradient></defs>
+<circle cx="60" cy="60" r="56" fill="#0B0D10" stroke="#2A2F3A"/>
+<g id="knobRot"><circle cx="60" cy="60" r="48" fill="url(#kg)" stroke="#3A4150"/><g id="grips"></g><circle cx="60" cy="22" r="4" fill="#FF5A47"/></g>
+<circle cx="60" cy="60" r="20" fill="#1A1D23" stroke="#2A2F3A"/></svg>
+</div>
+
+<div class="lcd" id="lcd" aria-live="polite">
+<div class="f"><b id="fq">1010</b><span>kHz AM</span></div>
+<div class="n" id="nm">CFRB · Newstalk 1010</div>
+<div class="s"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="stat">Press play to listen</span></div>
+</div>
+
+<button type="button" class="pwr" id="pwr" aria-pressed="false" aria-label="Play">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="pwrIco"><path d="M8 5v14l11-7z"/></svg>
+</button>
+</div>
+
+<div class="seekrow">
+<div class="actions">
+<button type="button" class="btn2" id="prev">◀ Seek</button>
+<button type="button" class="btn2" id="next">Seek ▶</button>
+<button type="button" class="btn2 primary" id="carBtn">Car mode</button>
+</div>
+<label class="sw"><input type="checkbox" id="favOnly"> Seek favourites only</label>
+<label class="sw"><input type="checkbox" id="staticOn" checked> Tuning static</label>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="h-st">
+<div>
+<h2 class="disp" id="h-st">Stations</h2>
+<p class="sub">Tap a station to tune, or star it. With favourites starred, seek and your steering-wheel buttons can skip straight between them.</p>
+</div>
+<div class="stations" id="list"></div>
+</section>
+
+<section class="panel" aria-labelledby="h-cu">
+<div>
+<h2 class="disp" id="h-cu">Station not playing?</h2>
+<p class="sub">Streams are looked up live from the community Radio Browser directory, and stations sometimes move them. If you have a working stream address for <b id="cuName">this station</b>, paste it here. It is saved in this browser only.</p>
+</div>
+<div class="custom">
+<div class="field"><label class="lbl mono" for="cuUrl">Stream URL (https)</label><input id="cuUrl" class="inp" type="url" placeholder="https://..." autocomplete="off" spellcheck="false"></div>
+<div class="actions"><button type="button" class="btn2 primary" id="cuSave">Save and play</button><button type="button" class="btn2" id="cuClear">Use directory</button></div>
+</div>
+<p class="err" id="cuErr" role="status" aria-live="polite"></p>
+</section>
+
+<section class="panel" aria-labelledby="h-car">
+<div>
+<h2 class="disp" id="h-car">Playing it through your car</h2>
+<p class="sub">Set the station before you pull away, then use the car's own controls on the move.</p>
+</div>
+<div class="notes">
+<div class="note-card"><h3>Bluetooth</h3><p>Pair your phone with the car and pick Bluetooth audio as the source. Press play here and the station comes out of the car speakers.</p></div>
+<div class="note-card"><h3>CarPlay and Android Auto</h3><p>Audio playing on your phone routes to the car. The station name and frequency show on the car's now playing screen where it supports it.</p></div>
+<div class="note-card"><h3>Steering-wheel buttons</h3><p>Next and previous track change station up and down the dial (or between favourites). Play and pause work too.</p></div>
+<div class="note-card"><h3>Keep it one tap away</h3><p>Add this page to your home screen from the browser's share menu. Car mode gives big buttons and keeps the screen awake on a dash mount.</p></div>
+</div>
+</section>
+
+<section class="panel" aria-labelledby="h-ab">
+<div><h2 class="disp" id="h-ab">Good to know</h2></div>
+<div class="notes">
+<div class="note-card"><h3>These are internet streams</h3><p>Your phone isn't receiving AM. It plays each station's online stream, so it uses mobile data (roughly 20 to 60 MB an hour) and runs a few seconds to a minute behind the air signal.</p></div>
+<div class="note-card"><h3>Some programmes are blocked online</h3><p>Stations can replace live sports or other rights-restricted shows on their stream, and some streams only work in Canada.</p></div>
+<div class="note-card"><h3>Keyboard</h3><p>Click the dial, then use the left and right arrows to tune and the space bar to play or stop.</p></div>
+</div>
+</section>
+
+</div>
+</div>
+</main>
+
+<div id="car" hidden role="dialog" aria-modal="true" aria-label="Car mode">
+<div class="top"><span class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true"></span>AVTOOLS AM</span><button type="button" class="btn2" id="carX">Close</button></div>
+<div class="mid"><b id="cFq">1010</b><span id="cNm">CFRB</span><small id="cSt">Stopped</small></div>
+<div class="bot"><button type="button" id="cPrev" aria-label="Previous station">◀</button><button type="button" class="mainb" id="cPlay">Play</button><button type="button" id="cNext" aria-label="Next station">▶</button></div>
+</div>
+
+<footer class="foot">
+<div class="wrap">
+<a href="index.html" class="logo disp" style="font-size:16px"><span class="dot" aria-hidden="true" style="width:10px;height:10px"></span>AVTOOLS</a>
+<span class="note">Streams belong to their stations. Listings via the community Radio Browser directory.</span>
+<span class="links"><a href="index.html">Home</a><a href="index.html#tools">Tools</a><a href="#top">Back to top</a></span>
+</div>
+</footer>
+
+<audio id="au" preload="none" playsinline></audio>
+
+<script>
+{
+"use strict";
+// f = kHz, c = call sign, n = on-air name, t = format, p = city of licence,
+// q = Radio Browser name searches, m = pattern a directory result must match, fb = known fallback streams, cc = country
+const ST=[
+ {f:530,c:"CHLO",n:"CHLO 530",t:"Multilingual",p:"Brampton",q:["CHLO"],m:/CHLO|530/i},
+ {f:590,c:"CJCL",n:"Sportsnet 590 The Fan",t:"Sports",p:"Toronto",q:["Sportsnet 590","CJCL","The Fan 590"],m:/590|CJCL/i},
+ {f:640,c:"CFMJ",n:"Global News Radio 640",t:"News/talk",p:"Toronto",q:["640 Toronto","Global News Radio 640","CFMJ"],m:/640|CFMJ/i},
+ {f:680,c:"CFTR",n:"CityNews 680",t:"All news",p:"Toronto",q:["CityNews 680","680 News","CFTR","CityNews Toronto"],m:/680|CFTR|CityNews Toronto/i},
+ {f:740,c:"CFZM",n:"Zoomer Radio",t:"Pop standards",p:"Toronto",q:["Zoomer Radio","CFZM"],m:/Zoomer|CFZM|740/i},
+ {f:770,c:"WTOR",n:"WTOR 770",t:"Multicultural",p:"Youngstown NY",q:["WTOR"],m:/WTOR|770/i,cc:"US"},
+ {f:860,c:"CJBC",n:"Ici Première Toronto",t:"French news/talk",p:"Toronto",q:["CJBC","Première Toronto","Radio-Canada Toronto","Ici Premiere Toronto"],m:/CJBC|Toronto|860/i},
+ {f:900,c:"CHML",n:"Global News Radio 900",t:"News/talk",p:"Hamilton",q:["CHML","Global News Radio 900","900 CHML"],m:/900|CHML/i},
+ {f:960,c:"CKNT",n:"960 CKNT",t:"Talk",p:"Mississauga",q:["CKNT","960 CKNT"],m:/CKNT|960/i},
+ {f:1010,c:"CFRB",n:"Newstalk 1010",t:"News/talk",p:"Toronto",q:["Newstalk 1010","CFRB"],m:/1010|CFRB/i,fb:["https://playerservices.streamtheworld.com/api/livestream-redirect/CFRBAM.mp3"]},
+ {f:1050,c:"CHUM",n:"TSN Radio 1050",t:"Sports",p:"Toronto",q:["TSN 1050","TSN Radio 1050","CHUM AM"],m:/1050|CHUM/i,fb:["https://playerservices.streamtheworld.com/api/livestream-redirect/CHUMAM.mp3"]},
+ {f:1250,c:"CJYE",n:"Joy 1250",t:"Christian",p:"Oakville",q:["Joy 1250","CJYE","Joy Radio"],m:/1250|CJYE|Joy/i},
+ {f:1280,c:"CJRU",n:"CJRU",t:"Campus/community",p:"Toronto",q:["CJRU"],m:/CJRU|1280/i},
+ {f:1320,c:"CJMR",n:"CJMR 1320",t:"Multilingual",p:"Mississauga",q:["CJMR"],m:/CJMR|1320/i},
+ {f:1350,c:"CIRF",n:"Radio Humsafar",t:"South Asian",p:"Brampton",q:["Humsafar","CIRF"],m:/Humsafar|CIRF|1350/i},
+ {f:1430,c:"CHKT",n:"Fairchild Radio 1430",t:"Chinese",p:"Toronto",q:["CHKT","Fairchild Radio Toronto","Fairchild 1430"],m:/CHKT|1430|Toronto/i},
+ {f:1540,c:"CHIN",n:"CHIN Radio",t:"Multilingual",p:"Toronto",q:["CHIN Radio","CHIN 1540"],m:/1540|CHIN Radio|CHIN AM/i},
+ {f:1580,c:"CKDO",n:"CKDO 1580",t:"Oldies",p:"Oshawa",q:["CKDO"],m:/CKDO|1580/i},
+ {f:1610,c:"CHHA",n:"Voces Latinas",t:"Spanish",p:"Toronto",q:["Voces Latinas","CHHA"],m:/Voces|CHHA|1610/i},
+ {f:1650,c:"CINA",n:"CINA 1650",t:"Multicultural",p:"Mississauga",q:["CINA"],m:/CINA|1650/i},
+ {f:1690,c:"CHTO",n:"CHTO 1690",t:"Greek",p:"Toronto",q:["CHTO"],m:/CHTO|1690/i}
+];
+const FMIN=520,FMAX=1710;
+const MIRRORS=["https://de1.api.radio-browser.info","https://nl1.api.radio-browser.info","https://at1.api.radio-browser.info","https://de2.api.radio-browser.info"];
+const HLSJS="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("amt."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("amt."+k,JSON.stringify(v))}catch(e){}}};
+
+const au=$("au"),dial=$("dial"),needle=$("needle"),scale=$("scale");
+let idx=Math.max(0,ST.findIndex(s=>s.c===store.get("last","CFRB")));
+let on=false,busy=false,token=0,hls=null,unlocked=false,actx=null,noiseGain=null,wake=null;
+let favs=new Set(store.get("favs",[]));
+$("favOnly").checked=store.get("favOnly",false);
+$("staticOn").checked=store.get("static",true);
+
+/* ---------- Dial drawing ---------- */
+const pct=f=>(f-FMIN)/(FMAX-FMIN)*100;
+function drawScale(){
+  const W=dial.clientWidth,H=dial.clientHeight,X=f=>pct(f)/100*W;
+  let s="";
+  for(let f=530;f<=1700;f+=10){
+    const maj=f%100===0,mid=f%50===0,h=maj?18:mid?12:6,x=X(f).toFixed(1);
+    s+=`<line x1="${x}" y1="${H-26}" x2="${x}" y2="${H-26-h}" stroke="${maj?"#E8C9BF":"#7A5A50"}" stroke-width="${maj?1.5:1}"/>`;
+    if(maj&&(W>420||f%200===0)&&X(f)>26&&X(f)<W-(W>500?64:20))s+=`<text x="${x}" y="${H-8}" fill="#E8C9BF" font-size="12" text-anchor="middle" font-family="JetBrains Mono,monospace">${f/10}</text>`;
+  }
+  if(W>500)s+=`<text x="8" y="${H-8}" fill="#7A5A50" font-size="10" font-family="JetBrains Mono,monospace">AM</text>`;
+  if(W>500)s+=`<text x="${W-8}" y="${H-8}" fill="#7A5A50" font-size="10" text-anchor="end" font-family="JetBrains Mono,monospace">kHz×10</text>`;
+  // Station marks, labels packed into up to three rows so they never overlap
+  const rows=[-1e9,-1e9,-1e9],lw=c=>c.length*7.6+6;
+  ST.forEach((st,i)=>{
+    const x=X(st.f),cur=i===idx;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${H-50}" r="${cur?4:2.5}" fill="${cur?"#FF5A47":"#C9A79C"}"/>`;
+    const w=lw(st.c),lx=Math.min(W-w/2,Math.max(w/2,x));let r=rows.findIndex(e=>e<lx-w/2);
+    if(r<0&&cur)r=0;
+    if(r>=0){rows[r]=lx+w/2;s+=`<text x="${lx.toFixed(1)}" y="${22+r*18}" fill="${cur?"#FFD9D3":"#B08F84"}" font-size="12" font-weight="${cur?600:400}" text-anchor="middle" font-family="JetBrains Mono,monospace">${st.c}</text>`}
+  });
+  scale.innerHTML=s;
+}
+const ro=new ResizeObserver(drawScale);ro.observe(dial);
+function setNeedle(f){needle.style.left=pct(f)+"%"}
+
+/* ---------- Knob grips ---------- */
+{let g="";for(let a=0;a<360;a+=15){const r=a*Math.PI/180;g+=`<line x1="${60+40*Math.sin(r)}" y1="${60-40*Math.cos(r)}" x2="${60+46*Math.sin(r)}" y2="${60-46*Math.cos(r)}" stroke="#555C69" stroke-width="2" stroke-linecap="round"/>`}$("grips").innerHTML=g}
+let knobAngle=0;
+function spinKnob(d){knobAngle+=d;$("knobRot").setAttribute("transform",`rotate(${knobAngle} 60 60)`)}
+
+/* ---------- Display ---------- */
+function setStat(t,live){$("stat").textContent=t;$("lcd").classList.toggle("live",!!live);$("cSt").textContent=t}
+function show(){
+  const st=ST[idx];
+  $("fq").textContent=st.f;$("nm").textContent=st.c+" · "+st.n;
+  $("cFq").textContent=st.f;$("cNm").textContent=st.c+" · "+st.n;
+  $("cuName").textContent=st.c+" "+st.f;
+  $("cuUrl").value=store.get("custom."+st.c,"");$("cuErr").textContent="";
+  dial.setAttribute("aria-valuenow",st.f);dial.setAttribute("aria-valuetext",st.f+" kHz, "+st.c+" "+st.n);
+  document.querySelectorAll(".st").forEach((el,i)=>el.classList.toggle("on",i===idx));
+  setNeedle(st.f);drawScale();
+}
+function renderList(){
+  $("list").innerHTML=ST.map((st,i)=>`<div class="st"><button type="button" class="go" data-i="${i}"><b>${st.f}<small>kHz</small></b><span>${esc(st.c)} · ${esc(st.n)}</span><em>${esc(st.t)} · ${esc(st.p)}</em></button><button type="button" class="fav" data-f="${i}" aria-pressed="${favs.has(st.c)}" aria-label="Favourite ${esc(st.c)}">★</button></div>`).join("");
+}
+function setPwr(){
+  $("pwr").setAttribute("aria-pressed",on);$("pwr").setAttribute("aria-label",on?"Stop":"Play");
+  $("pwrIco").innerHTML=on?'<rect x="6" y="6" width="12" height="12" rx="1"/>':'<path d="M8 5v14l11-7z"/>';
+  $("cPlay").textContent=on?"Stop":"Play";
+  if("mediaSession" in navigator)navigator.mediaSession.playbackState=on?"playing":"paused";
+}
+
+/* ---------- Audio unlock and tuning static ---------- */
+function unlock(){
+  if(unlocked)return;unlocked=true;
+  try{ // play a tiny silent clip inside the tap so iPhone lets this player start streams later
+    const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    au.src=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));au.play().catch(()=>{});
+  }catch(e){}
+  try{
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    const len=actx.sampleRate*2,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=actx.createBufferSource();src.buffer=buf;src.loop=true;
+    const bp=actx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800;bp.Q.value=.6;
+    noiseGain=actx.createGain();noiseGain.gain.value=0;
+    src.connect(bp).connect(noiseGain).connect(actx.destination);src.start();
+  }catch(e){actx=null}
+}
+function noise(level){
+  if(!actx||!noiseGain)return;
+  if(actx.state==="suspended")actx.resume();
+  noiseGain.gain.setTargetAtTime($("staticOn").checked?level:0,actx.currentTime,.03);
+}
+
+/* ---------- Stream lookup ---------- */
+async function getJSON(path){
+  for(const m of MIRRORS){
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    try{const r=await fetch(m+path,{signal:ac.signal});clearTimeout(t);if(r.ok)return await r.json()}catch(e){clearTimeout(t)}
+  }
+  return null;
+}
+async function resolve(st){
+  const custom=store.get("custom."+st.c,"");
+  if(custom)return [custom];
+  const c=store.get("url."+st.c,null);
+  if(c&&Date.now()-c.t<12*3600e3&&c.u.length)return c.u;
+  let found=[],reached=false;
+  for(const q of st.q){
+    const res=await getJSON(`/json/stations/search?name=${encodeURIComponent(q)}&countrycode=${st.cc||"CA"}&hidebroken=true&order=clickcount&reverse=true&limit=25`);
+    if(!res)continue;reached=true;
+    res.filter(r=>st.m.test(r.name+" "+(r.tags||"")+" "+(r.homepage||""))).forEach(r=>found.push({u:r.url_resolved||r.url,ok:r.lastcheckok,cl:r.clickcount||0}));
+    if(found.length)break;
+  }
+  found.sort((a,b)=>(b.ok-a.ok)||(b.cl-a.cl));
+  let urls=found.map(x=>x.u);
+  urls=urls.concat(st.fb||[]);
+  // A secure page can only play secure streams, so try an https version of any plain http one
+  urls=urls.map(u=>u.replace(/^http:\/\//i,"https://"));
+  urls=[...new Set(urls)].slice(0,5);
+  if(urls.length)store.set("url."+st.c,{t:Date.now(),u:urls});
+  urls.reached=reached;return urls;
+}
+
+/* ---------- Playback ---------- */
+function stopHls(){if(hls){try{hls.destroy()}catch(e){}hls=null}}
+function loadHlsJs(){return window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=HLSJS;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function tryUrl(u,my){
+  return new Promise(async(ok,no)=>{
+    let done=false;const fin=(f,x)=>{if(done)return;done=true;clearTimeout(t);au.removeEventListener("playing",onP);au.removeEventListener("error",onE);f(x)};
+    const onP=()=>fin(ok),onE=()=>fin(no,new Error("error"));
+    const t=setTimeout(()=>fin(no,new Error("timeout")),12000);
+    au.addEventListener("playing",onP);au.addEventListener("error",onE);
+    stopHls();
+    const isHls=/\.m3u8(\?|$)/i.test(u);
+    if(isHls&&!au.canPlayType("application/vnd.apple.mpegurl")){
+      try{await loadHlsJs()}catch(e){return fin(no,e)}
+      if(my!==token)return fin(no,new Error("stale"));
+      if(!window.Hls||!Hls.isSupported())return fin(no,new Error("no hls"));
+      hls=new Hls({liveDurationInfinity:true});hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fin(no,new Error("hls"))});
+      hls.loadSource(u);hls.attachMedia(au);
+    }else{au.src=u}
+    au.muted=false;
+    au.play().catch(e=>{if(e&&e.name!=="AbortError")fin(no,e)});
+  });
+}
+async function tune(){
+  const my=++token,st=ST[idx];
+  store.set("last",st.c);show();meta();
+  if(!on)return;
+  busy=true;setStat("Tuning…");noise(.05);
+  try{await play(st,my)}finally{if(my===token)busy=false}
+}
+async function play(st,my){
+  const urls=await resolve(st);
+  if(my!==token)return;
+  if(!urls.length){noise(0);setStat(urls.reached===false?"Can't reach the station directory. Check your connection":"No stream found for this station. Paste one below");return}
+  for(const u of urls){
+    try{await tryUrl(u,my);if(my!==token)return;noise(0);setStat("Live",true);return}
+    catch(e){if(my!==token)return;if(e&&e.name==="NotAllowedError"){noise(0);setStat("Tap play to start");on=false;setPwr();return}}
+  }
+  noise(0);stopHls();au.removeAttribute("src");au.load();
+  store.set("url."+st.c,null);
+  setStat("Stream unavailable right now. Try again shortly, or paste a stream below");
+}
+function powerOn(){unlock();on=true;setPwr();tune();wakeUp()}
+function powerOff(){on=false;busy=false;token++;setPwr();noise(0);stopHls();au.pause();au.removeAttribute("src");au.load();setStat("Stopped")}
+function toggle(){on?powerOff():powerOn()}
+au.addEventListener("waiting",()=>{if(on&&$("lcd").classList.contains("live"))setStat("Buffering…")});
+au.addEventListener("playing",()=>{if(on)setStat("Live",true)});
+au.addEventListener("pause",()=>{if(on&&!busy&&!dragging&&!au.ended&&$("lcd").classList.contains("live")){/* paused by the system, e.g. a phone call */on=false;setPwr();setStat("Paused")}});
+
+/* ---------- Seeking ---------- */
+function step(d){
+  unlock();
+  const all=ST.map((s,i)=>i),fp=all.filter(i=>favs.has(ST[i].c));
+  const pool=$("favOnly").checked&&fp.length?fp:all;
+  const k=pool.indexOf(idx);
+  if(k>=0)idx=pool[(k+d+pool.length)%pool.length];
+  else{const f=ST[idx].f,nx=d>0?pool.find(i=>ST[i].f>f):[...pool].reverse().find(i=>ST[i].f<f);idx=nx!=null?nx:(d>0?pool[0]:pool[pool.length-1])}
+  spinKnob(d*24);tune();
+}
+const nearest=f=>ST.reduce((b,s,i)=>Math.abs(s.f-f)<Math.abs(ST[b].f-f)?i:b,0);
+
+/* ---------- Dial drag ---------- */
+let dragging=false;
+function fAt(e){const r=dial.getBoundingClientRect();return FMIN+Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(FMAX-FMIN)}
+dial.addEventListener("pointerdown",e=>{unlock();dragging=true;dial.setPointerCapture(e.pointerId);dial.classList.add("drag");au.muted=true;move(e)});
+function move(e){
+  if(!dragging)return;
+  const f=fAt(e);setNeedle(f);
+  const n=nearest(f),dist=Math.abs(ST[n].f-f);
+  $("fq").textContent=Math.round(f/10)*10;
+  $("nm").textContent=dist<=8?ST[n].c+" · "+ST[n].n:"…";
+  noise(dist<=8?.02:.14);
+}
+dial.addEventListener("pointermove",move);
+function endDrag(e){
+  if(!dragging)return;dragging=false;dial.classList.remove("drag");
+  const n=nearest(fAt(e));const same=n===idx&&on&&au.src;
+  idx=n;au.muted=false;noise(0);
+  if(same){show();if($("lcd").classList.contains("live"))setStat("Live",true)}else tune();
+}
+dial.addEventListener("pointerup",endDrag);dial.addEventListener("pointercancel",endDrag);
+dial.addEventListener("wheel",e=>{e.preventDefault();step(e.deltaY>0||e.deltaX>0?1:-1)},{passive:false});
+dial.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();step(1)}
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();step(-1)}
+  else if(e.key===" "||e.key==="Enter"){e.preventDefault();toggle()}
+  else if(e.key==="Home"){e.preventDefault();idx=0;tune()}
+  else if(e.key==="End"){e.preventDefault();idx=ST.length-1;tune()}
+});
+
+/* ---------- Knob drag ---------- */
+{const k=$("knob");let last=null,acc=0;
+const ang=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+k.addEventListener("pointerdown",e=>{unlock();k.setPointerCapture(e.pointerId);last=ang(e);acc=0});
+k.addEventListener("pointermove",e=>{if(last==null)return;let a=ang(e),d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;acc+=d;knobAngle+=d;$("knobRot").setAttribute("transform",`rotate(${knobAngle} 60 60)`);
+  while(acc>=30){acc-=30;step(1);knobAngle-=24}while(acc<=-30){acc+=30;step(-1);knobAngle+=24}});
+const up=()=>{last=null};k.addEventListener("pointerup",up);k.addEventListener("pointercancel",up);
+k.addEventListener("wheel",e=>{e.preventDefault();step(e.deltaY>0?1:-1)},{passive:false});}
+
+/* ---------- Car display and steering-wheel buttons ---------- */
+function art(st){
+  try{const c=document.createElement("canvas");c.width=c.height=512;const g=c.getContext("2d");
+    g.fillStyle="#0F1115";g.fillRect(0,0,512,512);g.fillStyle="#FF5A47";g.fillRect(0,0,512,92);
+    g.fillStyle="#0F1115";g.font="700 48px Space Grotesk, sans-serif";g.fillText("AM",32,64);
+    g.fillStyle="#FFD9D3";g.font="500 170px JetBrains Mono, monospace";g.textAlign="center";g.fillText(String(st.f),256,310);
+    g.fillStyle="#ECEEF2";g.font="700 64px Space Grotesk, sans-serif";g.fillText(st.c,256,420);
+    return c.toDataURL("image/png")}catch(e){return ""}
+}
+function meta(){
+  if(!("mediaSession" in navigator))return;const st=ST[idx],a=art(st);
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:st.c+" "+st.f+" AM",artist:st.n,album:"AVTOOLS AM tuner",artwork:a?[{src:a,sizes:"512x512",type:"image/png"}]:[]})}catch(e){}
+}
+if("mediaSession" in navigator){
+  const h=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
+  h("play",()=>{if(!on)powerOn()});h("pause",()=>{if(on)powerOff()});h("stop",powerOff);
+  h("nexttrack",()=>step(1));h("previoustrack",()=>step(-1));
+  h("seekforward",()=>step(1));h("seekbackward",()=>step(-1));
+}
+
+/* ---------- Car mode ---------- */
+async function wakeUp(){try{if(!$("car").hidden&&"wakeLock" in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
+function openCar(){unlock();$("car").hidden=false;document.body.style.overflow="hidden";const el=document.documentElement;try{el.requestFullscreen&&el.requestFullscreen().catch(()=>{})}catch(e){}wakeUp();$("cPlay").focus()}
+function closeCar(){$("car").hidden=true;document.body.style.overflow="";try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}if(wake){wake.release().catch(()=>{});wake=null}$("carBtn").focus()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wakeUp()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("car").hidden)closeCar()});
+
+/* ---------- Wiring ---------- */
+$("pwr").addEventListener("click",toggle);
+$("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>step(1));
+$("carBtn").addEventListener("click",openCar);$("carX").addEventListener("click",closeCar);
+$("cPrev").addEventListener("click",()=>step(-1));$("cNext").addEventListener("click",()=>step(1));$("cPlay").addEventListener("click",toggle);
+$("favOnly").addEventListener("change",e=>store.set("favOnly",e.target.checked));
+$("staticOn").addEventListener("change",e=>store.set("static",e.target.checked));
+$("list").addEventListener("click",e=>{
+  const g=e.target.closest(".go"),f=e.target.closest(".fav");
+  if(g){unlock();idx=+g.dataset.i;if(!on)powerOn();else tune();window.scrollTo({top:0,behavior:"smooth"})}
+  if(f){const c=ST[+f.dataset.f].c;favs.has(c)?favs.delete(c):favs.add(c);store.set("favs",[...favs]);f.setAttribute("aria-pressed",favs.has(c))}
+});
+$("cuSave").addEventListener("click",()=>{
+  const v=$("cuUrl").value.trim();
+  if(!/^https:\/\/\S+$/i.test(v)){$("cuErr").textContent="Use a full https:// address. This page is secure, so browsers block plain http streams.";return}
+  store.set("custom."+ST[idx].c,v);$("cuErr").textContent="";unlock();if(on)tune();else powerOn();
+});
+$("cuClear").addEventListener("click",()=>{store.set("custom."+ST[idx].c,"");store.set("url."+ST[idx].c,null);$("cuUrl").value="";$("cuErr").textContent="";if(on)tune()});
+
+renderList();show();meta();setPwr();
+}
+</script>
+<script src="js/share.js" defer></script>
+</body>
+</html>
